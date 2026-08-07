@@ -4692,6 +4692,9 @@
   " Undead and  Skeletal mobs by": " Undead и  Skeletal мобам на",
   " Woodland,  Aquatic": " Лесной,  Водный",
   "This item can be reclaimed! Use": "Этот предмет можно вернуть! Используй",
-  "/reclaim to take back what's rightfully yours!": "/reclaim, чтобы забрать своё по праву!"
+  "/reclaim to take back what's rightfully yours!": "/reclaim, чтобы забрать своё по праву!",
+  "{s}' Profile": "Профиль {s}",
+  "To {s}'s Profile": "К профилю {s}",
+  "{s}'s Profile [GUEST]": "Профиль {s} [GUEST]"
  }
 }
