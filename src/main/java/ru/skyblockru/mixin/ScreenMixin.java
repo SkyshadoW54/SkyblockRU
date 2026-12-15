@@ -52,6 +52,17 @@ public class ScreenMixin implements TitleSwap {
 	@Unique
 	private boolean skyblockru$titleActive;
 
+	/**
+	 * Поколение кэша перевода, при котором посчитан перевод.
+	 *
+	 * <p>⚠️ Без него (до 11.11) свой кэш заголовка не видел перезагрузку
+	 * словарей: обновление из облака, {@code /skyblockru full on}, переключение
+	 * пакета — а в открытом окне оставался прежний перевод до повторного
+	 * открытия. Счётчик ведёт {@link TextTranslator#clearCache}.
+	 */
+	@Unique
+	private int skyblockru$titleGeneration;
+
 	// Конструкторов у Screen два, с разными аргументами. Хендлер без аргументов
 	// подходит к обоим — иначе пришлось бы дублировать метод под каждую сигнатуру.
 	@Inject(method = "<init>", at = @At("TAIL"))
@@ -80,11 +91,14 @@ public class ScreenMixin implements TitleSwap {
 			this.skyblockru$shownTitle = null;
 		}
 		boolean active = RuConfig.get().enabled && Hypixel.isActive();
-		if (this.skyblockru$shownTitle == null || this.skyblockru$titleActive != active) {
+		int generation = TextTranslator.cacheGeneration();
+		if (this.skyblockru$shownTitle == null || this.skyblockru$titleActive != active
+				|| this.skyblockru$titleGeneration != generation) {
 			this.skyblockru$shownTitle = active
 					? TextTranslator.translate(this.skyblockru$rawTitle, TextTranslator.SRC_SCREEN)
 					: this.skyblockru$rawTitle;
 			this.skyblockru$titleActive = active;
+			this.skyblockru$titleGeneration = generation;
 		}
 		this.title = this.skyblockru$shownTitle;
 	}

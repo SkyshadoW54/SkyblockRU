@@ -56,6 +56,8 @@ public final class Diagnostics {
 	public static final String KIND_BY_ITEM = "per-item override";
 	public static final String KIND_COLUMNS = "by columns";
 	public static final String KIND_PARAGRAPH = "whole paragraph";
+	/** Абзац по шаблону семьи с дыркой имени ({x}/{s}), 13.12. */
+	public static final String KIND_PARAGRAPH_NAMED = "paragraph template with a name";
 
 	private Diagnostics() {
 	}

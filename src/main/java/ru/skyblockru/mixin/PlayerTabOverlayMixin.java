@@ -61,6 +61,17 @@ public abstract class PlayerTabOverlayMixin {
 	private boolean skyblockru$shownActive;
 
 	/**
+	 * Поколение кэша перевода, при котором посчитан показанный текст.
+	 *
+	 * <p>⚠️ Без него (до 11.11) шапка и подвал таба не видели перезагрузку
+	 * словарей — обновление из облака при входе, {@code /skyblockru full on},
+	 * переключение пакета — и держали прежний перевод до следующего пакета
+	 * сервера. Счётчик ведёт {@link TextTranslator#clearCache}.
+	 */
+	@Unique
+	private int skyblockru$shownGeneration;
+
+	/**
 	 * Строки внутри списка игроков — у Hypixel это не только ники, но и целые
 	 * панели статистики: «Area: Hub», «Profile: Papaya», «Mining 30: 12.0%».
 	 *
@@ -121,18 +132,22 @@ public abstract class PlayerTabOverlayMixin {
 		boolean active = RuConfig.get().enabled
 				&& RuConfig.get().targets.tabList
 				&& Hypixel.isActive();
+		int generation = TextTranslator.cacheGeneration();
+		boolean stale = this.skyblockru$shownActive != active
+				|| this.skyblockru$shownGeneration != generation;
 
-		if (this.skyblockru$shownHeader == null || this.skyblockru$shownActive != active) {
+		if (this.skyblockru$shownHeader == null || stale) {
 			this.skyblockru$shownHeader = this.skyblockru$rawHeader == null ? null
 					: (active ? TextTranslator.translate(this.skyblockru$rawHeader,
 							TextTranslator.SRC_TAB) : this.skyblockru$rawHeader);
 		}
-		if (this.skyblockru$shownFooter == null || this.skyblockru$shownActive != active) {
+		if (this.skyblockru$shownFooter == null || stale) {
 			this.skyblockru$shownFooter = this.skyblockru$rawFooter == null ? null
 					: (active ? TextTranslator.translate(this.skyblockru$rawFooter,
 							TextTranslator.SRC_TAB) : this.skyblockru$rawFooter);
 		}
 		this.skyblockru$shownActive = active;
+		this.skyblockru$shownGeneration = generation;
 
 		// ⚠️ ПОДМЕНА ЖИВЁТ РОВНО НА ВРЕМЯ ОТРИСОВКИ. Раньше мы клали перевод
 		// в поле и оставляли его там — а поля `header`/`footer` СОСЕДИ ЧИТАЮТ

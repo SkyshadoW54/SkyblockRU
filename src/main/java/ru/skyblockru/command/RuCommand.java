@@ -242,7 +242,8 @@ public final class RuCommand {
 			return 1;
 		}
 		optional.forEach((id, about) -> {
-			boolean on = RuConfig.get().packs.getOrDefault(id, false);
+			// тем же законом, что движок: поштучно, потом группа, потом умолчание
+			boolean on = Translator.optionalEnabled(id);
 			reply(source, on ? ChatFormatting.GREEN : ChatFormatting.GRAY,
 					Component.translatable("skyblockru.packs.line", id,
 							Component.translatable(on ? "skyblockru.word.on" : "skyblockru.word.off")));

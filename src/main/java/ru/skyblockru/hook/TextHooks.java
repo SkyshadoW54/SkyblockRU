@@ -24,18 +24,21 @@ public final class TextHooks {
 	public static void register() {
 		// Чат. На Hypixel почти всё приходит системными сообщениями, а не как реплики игроков.
 		ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
-			if (!RuConfig.get().targets.chat) {
-				return message;
-			}
-			// строка над хотбаром приходит сюда же — у неё свой выключатель
-			String origin = overlay ? TextTranslator.SRC_ACTION_BAR : TextTranslator.SRC_CHAT;
-			if (overlay && !RuConfig.get().targets.actionBar) {
+			// ⚠️ СТРОКУ НАД ХОТБАРОМ ЗДЕСЬ НЕ ПЕРЕВОДИМ (11.11). Она приходит сюда
+			// же (`overlay`), но подмена в MODIFY_GAME достаётся всем, кто слушает
+			// после нас (`GAME`), и тем, кто правит аргумент `setOverlayMessage`
+			// в `ChatListener.handleOverlay`: Odin 0.3.2 («Hide Defense/Mana») ищет
+			// там `( Defense)?`/`( Mana)?` и получал «Защита»/«Мана». Переводит
+			// её `HudMixin`/`GuiMixin` на входе в `setOverlayMessage` — туда ведут
+			// ОБА пути, `handleOverlay` и пакет `setActionBarText` (javap 26.1,
+			// 26.1.1, 26.1.2, 26.2, 26.3). Заодно ушёл двойной перевод полосы.
+			if (overlay || !RuConfig.get().targets.chat) {
 				return message;
 			}
 			// ⚠️ При сбое отдаём ИСХОДНОЕ сообщение: непереведённая строка
 			// в чате — мелочь, а проглоченное сообщение игрок не восстановит.
 			return ru.skyblockru.core.Guard.get("chat", () ->
-					TextTranslator.translate(message, origin), message);
+					TextTranslator.translate(message, TextTranslator.SRC_CHAT), message);
 		});
 
 		// Описание предмета (лор) — строки под названием.

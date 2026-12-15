@@ -258,8 +258,9 @@ public final class TextTranslator {
 	/**
 	 * Поколение кэшей: растёт при каждом сбросе.
 	 *
-	 * <p>⚠️ Нужно тем, кто держит СВОЙ кэш, выведенный из словаря, — например
-	 * сборке имени в ItemStackMixin. Без общего признака такой кэш пережил бы
+	 * <p>⚠️ Нужно тем, кто держит СВОЙ кэш, выведенный из словаря: {@code ItemName}
+	 * (набор перекованных имён), шапка таба ({@code PlayerTabOverlayMixin}),
+	 * заголовок окна ({@code ScreenMixin}). Без общего признака такой кэш пережил бы
 	 * и перезагрузку словарей из облака, и смену режима, и игрок увидел бы
 	 * старый перевод при новой настройке. Записанная беда проекта: «завёл
 	 * ворота — проведи через них ВСЕ пути».
@@ -510,7 +511,13 @@ public final class TextTranslator {
 
 		// обе настоящие сообщения соседей, а в наших словарях — ни одной.
 
-		if (ForeignMods.looksForeign(plain)) {
+		// ⚠️ БЕЗ §-кодов (12.12, ревизия пары 2): «§3Odin §8»» — между «3» и «O»
+
+		// нет границы слова, и `\b` в признаке не срабатывал. Сбор проверял уже
+
+		// очищенную строку (UnknownStrings), поэтому дамп был чист, а перевод — нет.
+
+		if (ForeignMods.looksForeign(LegacyText.strip(plain))) {
 
 			return source;
 
@@ -540,7 +547,13 @@ public final class TextTranslator {
 
 		// единицы.
 
-		if (RuConfig.get().dumpUntranslated && SRC_CHAT.equals(origin)) {
+		// ⚠️ Сообщение игрока сюда не идёт (12.12): ники из чата игроков
+
+		// складывались в highlighted.json, а оттуда — в «защищённые имена».
+
+		if (RuConfig.get().dumpUntranslated && SRC_CHAT.equals(origin)
+
+				&& !PlayerChat.isPlayerMessage(LegacyText.strip(plain).strip())) {
 
 			Highlights.note(source);
 
@@ -658,7 +671,11 @@ public final class TextTranslator {
 
 		// и таб, где число в строке меняется каждый тик (см. MISSES_TEMPLATE).
 
-		String generic = Translator.shapeOf(core);
+		// ⚠️ ЧАТ — МИМО (12.12): «промахнулось одно число — промахнётся и другое»
+
+		// для чата неверно, ровно поэтому его исключает Translator.cacheKey.
+
+		String generic = SRC_CHAT.equals(origin) ? null : Translator.shapeOf(core);
 
 		if (generic != null && MISSES_TEMPLATE.contains(generic)) {
 
