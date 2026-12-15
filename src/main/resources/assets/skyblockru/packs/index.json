@@ -46,12 +46,14 @@
    "84-reforges.json",
    "85-mob-names.json",
    "86-full-paragraphs.json",
+   "87-full-enchant-sections.json",
    "90-from-game.json",
    "93-abilities.json",
    "94-menus.json",
    "95-tooltips.json",
    "96-paragraphs.json",
-   "97-enchant-sections.json"
+   "97-enchant-sections.json",
+   "98-paragraph-templates.json"
   ]
  }
 }
