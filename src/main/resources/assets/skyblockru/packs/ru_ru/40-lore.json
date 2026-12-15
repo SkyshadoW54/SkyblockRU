@@ -132,7 +132,58 @@
   "Use Roman Numerals for skill levels.": "Использовать римские цифры для уровней навыков.",
   "Taming Pet": "Питомец укротителя",
   "Fractured Soul Pet": "Питомец расколотой души",
-  "Requires Garden Level {n}.": "Нужен уровень Garden {n}."
+  "Requires Garden Level {n}.": "Нужен уровень Garden {n}.",
+  "Grants +{n} Pet Growth from Mining.": "Даёт +{n} роста питомца от добычи руды.",
+  "Grants +{n} coins per crop.": "Даёт +{n} монет за культуру.",
+  "Grants +{n} Pet Growth from Combat.": "Даёт +{n} роста питомца от боя.",
+  "Grants +{n} Fishing Speed but only": "Даёт +{n} Fishing Speed, но клевать будут только",
+  "Grants +{n} Pet Growth from Fishing.": "Даёт +{n} роста питомца от рыбалки.",
+  "Grants +{n} ➡ {n} of each to your pet:": "Даёт +{n} ➡ {n} каждого к твоему питомцу:",
+  "Grants +{n} per {n} Catacombs levels.": "Даёт +{n} за каждые {n} уровней Катакомб.",
+  "Grants +{n} → {n} of each to your pet:": "Даёт +{n} → {n} каждого твоему питомцу:",
+  "Grants +{n}  Sweep during the night.": "Даёт +{n}  Sweep ночью.",
+  "Grants +{n}  Mana per second.": "Даёт +{n}  маны в секунду.",
+  "Grants +{n}➡{n} of each to your pet:": "Даёт +{n}➡{n} каждого к твоему питомцу:",
+  "Grants +{n}% more Catacombs XP.": "Даёт +{n}% опыта Catacombs.",
+  "Grants +{n} Coins per kill.": "Даёт +{n} монет за убийство.",
+  "Grants +{n} Coin per kill.": "Даёт +{n} монета за убийство.",
+  "Grants +{n} ✎ Mana per second.": "Даёт +{n} ✎ маны в секунду.",
+  "Grants +{n} Defense while burning.": "Даёт +{n} к защите, пока горишь.",
+  "Combinable in Anvil, Combinable in Anvil": "Совмещается в наковальне, Совмещается в наковальне",
+  "Active Events:": "Активные события:",
+  "Best Price!": "Лучшая цена!",
+  "Status Unknown": "Статус неизвестен",
+  "Matched!": "Цена совпала!",
+  "Pet: None": "Питомец: нет",
+  "HOTM: None": "HOTM: нет",
+  "HOTF: None": "HOTF: нет",
+  "Power Stone: None": "Камень силы: нет",
+  "Tuning Template Slot: None": "Слот шаблона настройки: нет",
+  "Favored Bait: None": "Любимая наживка: нет",
+  "When:": "Когда:",
+  "Enabled: Yes": "Включено: да",
+  "Enabled: No": "Включено: нет",
+  "Available Gemstone Slots": "Доступные ячейки самоцветов",
+  "Total Bazaar Price": "Общая цена на Bazaar",
+  "Dungeon: The Catacombs": "Подземелье: The Catacombs",
+  "Dungeon: Master Mode The Catacombs": "Подземелье: Master Mode The Catacombs",
+  "Floor: Entrance": "Этаж: вход",
+  "Grants the following stats that scale": "Даёт характеристики, которые растут",
+  "with the item's rarity:": "с редкостью предмета:",
+  "You can Syphon this shard from": "Этот осколок можно вытянуть из",
+  "your Hunting Box.": "твоего Hunting Box.",
+  "Click on an armor piece in your": "Нажми на часть брони в своём",
+  "inventory that belongs to this armor": "инвентаре, которая входит в этот",
+  "set to donate the full set to your": "комплект, чтобы пожертвовать его целиком в",
+  "Earn +{n}% XP Orbs from mining.": "Даёт +{n}% сфер опыта при добыче.",
+  "Fuel Tank: Not Installed": "Топливный бак: не установлен",
+  "Drill Engine: Not Installed": "Двигатель дрели: не установлен",
+  "Upgrade Module: Not Installed": "Модуль улучшения: не установлен",
+  "❣ Requires Maxor, Storm, Goldor, and Necron": "❣ Требуется Maxor, Storm, Goldor и Necron",
+  "❣ Requires wearing Ghostly Boots!": "❣ Нужно надеть Ghostly Boots!",
+  "Difficulty: Easy": "Сложность: лёгкая",
+  "Difficulty: Medium": "Сложность: средняя",
+  "Difficulty: Hard": "Сложность: высокая"
  },
  "regex": [
   {
@@ -240,17 +291,17 @@
   },
   {
    "_": "оба союза в шаблоне: иначе оставшийся в захвате выйдет английским",
-   "p": "^Grants (\\+.+) and (\\+.+), which$",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*) and (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*), which$",
    "r": "Даёт $1 и $2, что",
    "tg": true
   },
   {
-   "p": "^Grants (\\+.+) and (\\+.+), which increases your$",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*) and (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*), which increases your$",
    "r": "Даёт $1 и $2, что повышает твой",
    "tg": true
   },
   {
-   "p": "^Grants (\\+.+) and (\\+.+), which increases$",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*) and (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*), which increases$",
    "r": "Даёт $1 и $2, что повышает",
    "tg": true
   },
@@ -281,18 +332,18 @@
   },
   {
    "_": "⚠️ СМЕСЬ ЯЗЫКОВ РОЖДАЛО ПРАВИЛО, а не запись. Общее «^Grants (\\+.+)$» с tg переводит захват по словарю, а хвост «which» словарю неизвестен — и на экране выходило «Даёт +{n}⸎ Mining Fortune, which». Захват переводим (tg), а союз в самом шаблоне: только так он не зависит от того, знает ли словарь хвост. Стоят ПЕРЕД общим правилом — сортировки в движке нет, порядок правил это порядок строк в файле.",
-   "p": "^Grants (\\+.+), which increases your$",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*), which increases your$",
    "r": "Даёт $1, что повышает твой",
    "tg": true
   },
   {
-   "p": "^Grants (\\+.+), which increases$",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*), which increases$",
    "r": "Даёт $1, что повышает",
    "tg": true,
    "_": "хвост «which» — ВЫШЕ правил с «and», иначе они его съедят"
   },
   {
-   "p": "^Grants (\\+.+), which$",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*), which$",
    "r": "Даёт $1, что",
    "tg": true,
    "_": "хвост «which» — ВЫШЕ правил с «and», иначе они его съедят"
@@ -743,19 +794,9 @@
    "tg": true
   },
   {
-   "p": "^(.+)\\. Minions also$",
-   "r": "$1. Миньоны также",
-   "tg": true
-  },
-  {
    "_": "Запасное правило, если Hypixel добавит новый глагол",
-   "p": "^generating (.+)!$",
+   "p": "^generating (\\w+)!$",
    "r": "создавать $1!",
-   "tg": true
-  },
-  {
-   "p": "^(.+)\\. Minions$",
-   "r": "$1. Миньоны",
    "tg": true
   },
   {
@@ -938,12 +979,21 @@
    "r": "Этот скин можно применить к $1."
   },
   {
-   "p": "^✖ Talk to (.+)$",
-   "r": "✖ Поговори с $1"
+   "p": "^✖ Talk to (?:the )?((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de))*)(\\.?)$",
+   "r": "✖ Поговори с $1$2"
   },
   {
-   "p": "^✔ Talk to (.+)$",
-   "r": "✔ Поговори с $1"
+   "_": "13.12: «✔ Talk to Hattie in the Backwater Bayou.» — после сужения захвата до имени такие строки остались бы английскими (примерка rule_mix: 15 строк). Место — отдельным захватом: «в …», «у …».",
+   "p": "^([✔✖]) Talk to (?:the )?((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de))*) in the ((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de))*)(\\.?)$",
+   "r": "$1 Поговори с $2 в $3$4"
+  },
+  {
+   "p": "^([✔✖]) Talk to (?:the )?((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de))*) at the ((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de))*)(\\.?)$",
+   "r": "$1 Поговори с $2 у $3$4"
+  },
+  {
+   "p": "^✔ Talk to (?:the )?((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de))*)(\\.?)$",
+   "r": "✔ Поговори с $1$2"
   },
   {
    "p": "^View all your (.+) Collection progress and rewards!$",
@@ -1118,54 +1168,66 @@
   },
   {
    "_": "Английский союз в хвосте обрывка: общее правило «Grants (\\+.+)» с tg переводит захват по словарю, а союз словарю неизвестен — выходило «Даёт +{n} Magic Find and +{n}». Союз стоит В ШАБЛОНЕ, поэтому от словаря не зависит.",
-   "p": "^Grants (\\+.+) and$",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*) and$",
    "r": "Даёт $1 и",
    "tg": true
   },
   {
    "_": "Английский союз в хвосте обрывка: общее правило «Grants (\\+.+)» с tg переводит захват по словарю, а союз словарю неизвестен — выходило «Даёт +{n} Magic Find and +{n}». Союз стоит В ШАБЛОНЕ, поэтому от словаря не зависит.",
-   "p": "^Grants (\\+.+) while on$",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*) while on$",
    "r": "Даёт $1 на",
    "tg": true
   },
   {
    "_": "Тот же союз, но обрывок рвётся ПОЗЖЕ: «Grants +10 Speed while on Mining» — за союзом успело влезть начало названия. Ширину окна выбирает игрок, поэтому нужны обе формы. ⚠️ tg тут НЕ СТАВИТЬ: он переводит ВСЕ захваты сразу, а во втором стоит имя места — «Mining» из «Mining Islands» превращалось в навык «Добыча», и выходило «Даёт +{n} к скорости на Добыча». Грамматический мусор хуже английского термина, это в проекте уже записано про категории мобов.",
-   "p": "^Grants (\\+.+) while on (.+)$",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*) while on ((?![^A-Za-z\\s]*[a-z])\\S+(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*)$",
    "r": "Даёт $1 на $2"
   },
   {
    "_": "«Grants +5 Strength and +5» — обрывок разрезан ПОСЛЕ союза, и вторая характеристика успела влезть. Без tg по той же причине: захват содержит имя характеристики, а его в описаниях оставляем английским.",
-   "p": "^Grants (\\+.+) and (\\+.+)$",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*) and (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*)$",
    "r": "Даёт $1 и $2"
   },
   {
-   "p": "^Grants (\\+.+) while in (.+)$",
+   "_": "12.12: обрывок «Grants +50⸎ Speed while in the ⏣» — значок места в конце строки, имя места на следующей. Общее «while in (.+)» забирало «the» в захват, и выходило «Даёт +50 Speed в the». Артикль — в шаблоне, захват места — только значок из личной области Unicode (имя места tg переводить нельзя, см. «while on»).",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*) while in the ([\\ue000-\\uf8ff])$",
+   "r": "Даёт $1 в $2",
+   "tg": true
+  },
+  {
+   "_": "12.12: тот же обрывок, разрезанный сразу после артикля («Grants +{n} Pristine while in the»).",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*) while in the\\s*$",
+   "r": "Даёт $1 в",
+   "tg": true
+  },
+  {
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*) while in ((?![^A-Za-z\\s]*[a-z])\\S+(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*)$",
    "r": "Даёт $1 в $2"
   },
   {
-   "p": "^Grants (\\+.+) against (.+)$",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*) against ((?![^A-Za-z\\s]*[a-z])\\S+(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*)$",
    "r": "Даёт $1 против $2"
   },
   {
    "_": "Английский союз в хвосте обрывка: общее правило «Grants (\\+.+)» с tg переводит захват по словарю, а союз словарю неизвестен — выходило «Даёт +{n} Magic Find and +{n}». Союз стоит В ШАБЛОНЕ, поэтому от словаря не зависит.",
-   "p": "^Grants (\\+.+) while in$",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*) while in$",
    "r": "Даёт $1 в",
    "tg": true
   },
   {
    "_": "Английский союз в хвосте обрывка: общее правило «Grants (\\+.+)» с tg переводит захват по словарю, а союз словарю неизвестен — выходило «Даёт +{n} Magic Find and +{n}». Союз стоит В ШАБЛОНЕ, поэтому от словаря не зависит.",
-   "p": "^Grants (\\+.+) against$",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*) against$",
    "r": "Даёт $1 против",
    "tg": true
   },
   {
    "_": "Английский союз в хвосте обрывка: общее правило «Grants (\\+.+)» с tg переводит захват по словарю, а союз словарю неизвестен — выходило «Даёт +{n} Magic Find and +{n}». Союз стоит В ШАБЛОНЕ, поэтому от словаря не зависит.",
-   "p": "^Grants (\\+.+) on$",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*) on$",
    "r": "Даёт $1 в",
    "tg": true
   },
   {
-   "p": "^Grants (\\+.+), but this Drill$",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*), but this Drill$",
    "r": "Даёт $1, но эта дрель",
    "tg": true
   },
@@ -1233,7 +1295,7 @@
   },
   {
    "_": "«Grants +2⸎ Double Hook Chance.» Точных записей хватало на 48 строк из 164, остальные глоссарий переводил наполовину — оставляя английское «Grants» посреди русской фразы. tg переводит и хвост.",
-   "p": "^Grants (\\+.+)$",
+   "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*)$",
    "r": "Даёт $1",
    "tg": true
   },
@@ -1348,7 +1410,7 @@
    "r": "Мгновенно продать все производные $1"
   },
   {
-   "p": "^Instantly sell all (.+)$",
+   "p": "^Instantly sell all ((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de|&))*)$",
    "r": "Мгновенно продать все $1"
   },
   {
@@ -1387,9 +1449,248 @@
   },
   {
    "_": "Камень перековки в чате. ⚠️ БЕЗ ДВОЕТОЧИЯ намеренно: сверка с 18 уже купленными дала 18 совпадений знак в знак, а с двоеточием — 0. В полном режиме tg вдобавок переводит имя камня.",
-   "p": "^(.+) Reforge$",
+   "p": "^((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de))*) Reforge$",
    "r": "Перековка $1",
    "tg": true
+  },
+  {
+   "_": "12.12: семья абзацев (имя кролика или перековки + число), перенос в разном месте, поэтому правило на склеенный абзац, а не купленные абзацы по одному. Chocolate — решение игрока 12.12: обычный режим латиницей, full — «шоколад».",
+   "p": "^You have already found (.+?), so you received ([\\d,.]+[kMB]?) Chocolate!$",
+   "r": "$1 уже найден — ты получаешь $2 Chocolate!"
+  },
+  {
+   "_": "12.12: семья абзацев (имя кролика или перековки + число), перенос в разном месте, поэтому правило на склеенный абзац, а не купленные абзацы по одному. Chocolate — решение игрока 12.12: обычный режим латиницей, full — «шоколад».",
+   "p": "^Your Rabbit Barn is full, so (.+?) was crushed into ([\\d,.]+[kMB]?) Chocolate!$",
+   "r": "Твой Rabbit Barn переполнен, поэтому $1 раздавлен в $2 Chocolate!"
+  },
+  {
+   "_": "12.12: семья абзацев (имя кролика или перековки + число), перенос в разном месте, поэтому правило на склеенный абзац, а не купленные абзацы по одному. Chocolate — решение игрока 12.12: обычный режим латиницей, full — «шоколад».",
+   "p": "^Finding a duplicate (.+?) will grant you ([\\d,.]+[kMB]?) Chocolate!$",
+   "r": "Если найдёшь дубликат $1, получишь $2 Chocolate!"
+  },
+  {
+   "_": "12.12: семья абзацев (имя кролика или перековки + число), перенос в разном месте, поэтому правило на склеенный абзац, а не купленные абзацы по одному. Chocolate — решение игрока 12.12: обычный режим латиницей, full — «шоколад». Перековка и редкость в обычном режиме английские (как в заголовке «COMMON Reforge Stats»).",
+   "p": "^The (.+?) reforge grants the following stats at ([A-Z ]+?) rarity:$",
+   "r": "Перековка $1 даёт при редкости $2 такие характеристики:"
+  },
+  {
+   "_": "13.12: «Mode: ♲ Ironman», «Mode: ☀ Stranded», «Mode: Disasters» — режим профиля или мини-игры в списках игроков и в меню. Название режима — имя, остаётся как есть (решение: мини-игры и режимы не переводим); tg не ставим, чтобы имя не перевелось случайным совпадением со словарём.",
+   "p": "^Mode: (.+)$",
+   "r": "Режим: $1"
+  },
+  {
+   "_": "13.12: ВЕРХ ОЧЕРЕДИ АБЗАЦЕВ — СТРОКАМИ. События календаря («Active Events:» стоит в 1 952 ждущих абзацах): имя события английское, переводим порядковое и единицы времени. Имена — перечнем, а не захватом «(.+)»: правило с широким захватом ловит чужие строки и даёт смесь. «Ярмарка» — как в купленной записи 90 («{n}-я Ярмарка …»). Источник: scratchpad/lore_lines.py"
+  },
+  {
+   "p": "^(Jacob's Farming Contest|The Great Spook|Year of the \\w+|Traveling Zoo|Bonus (?:Mining Fiesta|Fishing Festival|Spooky Festival)) ([\\d,]+)d$",
+   "r": "$1 $2 д"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) (Hoppity's Hunt) ([\\d,]+)d$",
+   "r": "$1-я $2 $3 д"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) Carnival ([\\d,]+)d$",
+   "r": "$1-я Ярмарка $2 д"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) (Harvest Feast|Grand Feast|Spooky Festival|Season of Jerry|New Year Celebration|Dark Auction|Election Over!|Election Booth Opens) ([\\d,]+)d$",
+   "r": "$1-й $2 $3 д"
+  },
+  {
+   "p": "^(Jacob's Farming Contest|The Great Spook|Year of the \\w+|Traveling Zoo|Bonus (?:Mining Fiesta|Fishing Festival|Spooky Festival)) ([\\d,]+)h ([\\d,]+)m ([\\d,]+)s$",
+   "r": "$1 $2 ч $3 м $4 с"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) (Hoppity's Hunt) ([\\d,]+)h ([\\d,]+)m ([\\d,]+)s$",
+   "r": "$1-я $2 $3 ч $4 м $5 с"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) Carnival ([\\d,]+)h ([\\d,]+)m ([\\d,]+)s$",
+   "r": "$1-я Ярмарка $2 ч $3 м $4 с"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) (Harvest Feast|Grand Feast|Spooky Festival|Season of Jerry|New Year Celebration|Dark Auction|Election Over!|Election Booth Opens) ([\\d,]+)h ([\\d,]+)m ([\\d,]+)s$",
+   "r": "$1-й $2 $3 ч $4 м $5 с"
+  },
+  {
+   "p": "^(Jacob's Farming Contest|The Great Spook|Year of the \\w+|Traveling Zoo|Bonus (?:Mining Fiesta|Fishing Festival|Spooky Festival)) ([\\d,]+)h ([\\d,]+)m$",
+   "r": "$1 $2 ч $3 м"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) (Hoppity's Hunt) ([\\d,]+)h ([\\d,]+)m$",
+   "r": "$1-я $2 $3 ч $4 м"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) Carnival ([\\d,]+)h ([\\d,]+)m$",
+   "r": "$1-я Ярмарка $2 ч $3 м"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) (Harvest Feast|Grand Feast|Spooky Festival|Season of Jerry|New Year Celebration|Dark Auction|Election Over!|Election Booth Opens) ([\\d,]+)h ([\\d,]+)m$",
+   "r": "$1-й $2 $3 ч $4 м"
+  },
+  {
+   "p": "^(Jacob's Farming Contest|The Great Spook|Year of the \\w+|Traveling Zoo|Bonus (?:Mining Fiesta|Fishing Festival|Spooky Festival)) ([\\d,]+)h ([\\d,]+)s$",
+   "r": "$1 $2 ч $3 с"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) (Hoppity's Hunt) ([\\d,]+)h ([\\d,]+)s$",
+   "r": "$1-я $2 $3 ч $4 с"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) Carnival ([\\d,]+)h ([\\d,]+)s$",
+   "r": "$1-я Ярмарка $2 ч $3 с"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) (Harvest Feast|Grand Feast|Spooky Festival|Season of Jerry|New Year Celebration|Dark Auction|Election Over!|Election Booth Opens) ([\\d,]+)h ([\\d,]+)s$",
+   "r": "$1-й $2 $3 ч $4 с"
+  },
+  {
+   "p": "^(Jacob's Farming Contest|The Great Spook|Year of the \\w+|Traveling Zoo|Bonus (?:Mining Fiesta|Fishing Festival|Spooky Festival)) ([\\d,]+)h$",
+   "r": "$1 $2 ч"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) (Hoppity's Hunt) ([\\d,]+)h$",
+   "r": "$1-я $2 $3 ч"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) Carnival ([\\d,]+)h$",
+   "r": "$1-я Ярмарка $2 ч"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) (Harvest Feast|Grand Feast|Spooky Festival|Season of Jerry|New Year Celebration|Dark Auction|Election Over!|Election Booth Opens) ([\\d,]+)h$",
+   "r": "$1-й $2 $3 ч"
+  },
+  {
+   "p": "^(Jacob's Farming Contest|The Great Spook|Year of the \\w+|Traveling Zoo|Bonus (?:Mining Fiesta|Fishing Festival|Spooky Festival)) ([\\d,]+)m ([\\d,]+)s$",
+   "r": "$1 $2 м $3 с"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) (Hoppity's Hunt) ([\\d,]+)m ([\\d,]+)s$",
+   "r": "$1-я $2 $3 м $4 с"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) Carnival ([\\d,]+)m ([\\d,]+)s$",
+   "r": "$1-я Ярмарка $2 м $3 с"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) (Harvest Feast|Grand Feast|Spooky Festival|Season of Jerry|New Year Celebration|Dark Auction|Election Over!|Election Booth Opens) ([\\d,]+)m ([\\d,]+)s$",
+   "r": "$1-й $2 $3 м $4 с"
+  },
+  {
+   "p": "^(Jacob's Farming Contest|The Great Spook|Year of the \\w+|Traveling Zoo|Bonus (?:Mining Fiesta|Fishing Festival|Spooky Festival)) ([\\d,]+)m$",
+   "r": "$1 $2 м"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) (Hoppity's Hunt) ([\\d,]+)m$",
+   "r": "$1-я $2 $3 м"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) Carnival ([\\d,]+)m$",
+   "r": "$1-я Ярмарка $2 м"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) (Harvest Feast|Grand Feast|Spooky Festival|Season of Jerry|New Year Celebration|Dark Auction|Election Over!|Election Booth Opens) ([\\d,]+)m$",
+   "r": "$1-й $2 $3 м"
+  },
+  {
+   "p": "^(Jacob's Farming Contest|The Great Spook|Year of the \\w+|Traveling Zoo|Bonus (?:Mining Fiesta|Fishing Festival|Spooky Festival)) ([\\d,]+)s$",
+   "r": "$1 $2 с"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) (Hoppity's Hunt) ([\\d,]+)s$",
+   "r": "$1-я $2 $3 с"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) Carnival ([\\d,]+)s$",
+   "r": "$1-я Ярмарка $2 с"
+  },
+  {
+   "p": "^([\\d,]+)(?:st|nd|rd|th) (Harvest Feast|Grand Feast|Spooky Festival|Season of Jerry|New Year Celebration|Dark Auction|Election Over!|Election Booth Opens) ([\\d,]+)s$",
+   "r": "$1-й $2 $3 с"
+  },
+  {
+   "p": "^Floor: Floor ([IVX]+)$",
+   "r": "Этаж: $1"
+  },
+  {
+   "p": "^Power Stone: ((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de))*)$",
+   "r": "Камень силы: $1"
+  },
+  {
+   "p": "^Pet: (\\[Lvl [\\d,]+\\] (?:[A-Z][\\w'\\-]*)(?: [A-Z][\\w'\\-]*)*)$",
+   "r": "Питомец: $1"
+  },
+  {
+   "p": "^Auction #([\\d,.]+)$",
+   "r": "Лот #$1"
+  },
+  {
+   "p": "^Bid #([\\d,.]+)$",
+   "r": "Ставка #$1"
+  },
+  {
+   "p": "^Opened Chest: ((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de))*)$",
+   "r": "Открыт сундук: $1"
+  },
+  {
+   "p": "^You gain ((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de))*) XP\\.$",
+   "r": "Ты получаешь опыт $1."
+  },
+  {
+   "p": "^([\\d,.]+)x ((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de))*) worth ([\\d,.]+k?) Organic Matter$",
+   "r": "$1x $2 дают $3 Organic Matter"
+  },
+  {
+   "p": "^Your Attribute: Level ([\\d,]+)$",
+   "r": "Твой атрибут: уровень $1"
+  },
+  {
+   "p": "^\\(([\\d,]+) more stacks to Level ([\\d,]+)\\)$",
+   "r": "(ещё $1 стопок до уровня $2)"
+  },
+  {
+   "p": "^Island: ((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de))*)$",
+   "r": "Остров: $1"
+  },
+  {
+   "p": "^Rarity: (COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|VERY SPECIAL)$",
+   "r": "Редкость: $1"
+  },
+  {
+   "p": "^Equip: (\\[Lvl [\\d,]+\\] (?:[A-Z][\\w'\\-]*)(?: [A-Z][\\w'\\-]*)*)$",
+   "r": "Экипировать: $1"
+  },
+  {
+   "_": "14.12: «[Lvl 12] Banshee (RARE)» — имя существа английское (обычный режим), редкость в скобках переводится словарём (tg), как везде в описаниях.",
+   "p": "^(\\[Lvl [\\d,]+\\] (?:[A-Z][\\w'\\-]*)(?: (?:[A-Z][\\w'\\-]*|of|the))*) \\((COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|VERY SPECIAL)\\)$",
+   "r": "$1 ($2)",
+   "tg": true
+  },
+  {
+   "_": "15.12: подписи «подпись: значение», которые закрывал шаблон абзаца. Шаблон убран: перевод абзаца переносится заново по ширине, и строки-значения слипаются. Имя — захватом-именем.",
+   "p": "^Current: ((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de))*)$",
+   "r": "Сейчас: $1"
+  },
+  {
+   "p": "^Switching to: ((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de))*)$",
+   "r": "Переключение на: $1"
+  },
+  {
+   "p": "^Usual location: ((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de))*)$",
+   "r": "Обычное место: $1"
+  },
+  {
+   "p": "^Teleport: ((?:[A-Z?][\\w?'\\-]*)(?: (?:[A-Z?][\\w?'\\-]*|of|the|de))*)$",
+   "r": "Телепорт: $1"
+  },
+  {
+   "p": "^Names found: ([A-Z?].*)$",
+   "r": "Найдены имена: $1"
+  },
+  {
+   "p": "^Names missing: ([A-Z?].*)$",
+   "r": "Не хватает имён: $1"
   }
  ],
  "paragraphs": {
