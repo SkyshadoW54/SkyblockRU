@@ -32,6 +32,10 @@ import sys
 import time
 from pathlib import Path
 
+# Консоль Windows — cp1251: без этого print со знаком «−» роняет инструмент
+# посреди платного прогона (сторож `check_imports`, 15.12).
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from restore_icons import icons_of, restore_line  # noqa: E402
 from protected import check_block, collect, resolve_collisions, term_of_rule  # noqa: E402
@@ -47,7 +51,10 @@ except ImportError:
 # Цена у Opus 5 та же, что у 4.8 ($5/$25 за миллион, кэш $0.50,
 # в пачечном режиме $2.50/$12.50) — сверено с официальным прайсом
 # 24.07.2026. Более новая модель досталась без доплаты.
-MODEL = "claude-opus-5"
+# 12.12: основная модель — Opus 5.5 (решение игрока после пробы на 40 абзацах
+# и 40 строках: связнее Opus 5, не выдал ни одного абзаца с чужими
+# иероглифами, дешевле за токен). Прежняя — `--model claude-opus-5`.
+MODEL = "claude-opus-5-5"
 ROOT = Path(__file__).resolve().parent.parent
 PACKS = ROOT / "src" / "main" / "resources" / "assets" / "skyblockru" / "packs"
 
@@ -76,14 +83,28 @@ RULES = """Ты переводишь тексты мода Hypixel SkyBlock (Min
    Подпорку ставь ТОЛЬКО когда без неё плохо: лишние слова тоже мешают.
    Hypixel подсвечивает такие имена своим цветом прямо в игре — если слово
    выглядит как название места, существа или персонажа, считай его именем.
+2b. НАЗВАНИЕ — ЭТО НЕ ТОЛЬКО ПРЕДМЕТ, NPC И ЛОКАЦИЯ. Английским остаётся то, что
+   Hypixel пишет с Заглавной как собственное имя, даже если по-русски оно
+   «звучало бы лучше»: острова и места, боссы, события, имена бонусов.
+   Есть перевод в глоссарии — бери его; нет — оставляй как есть.
+      ПЛОХО:  «в Мастерской Джерри», «Куудра», «{n}-й Жуткий фестиваль»
+      ХОРОШО: «в Jerry's Workshop», «Kuudra», «{n}-й Spooky Festival»
+   Обычные слова вокруг имени переводи как всегда.
 3. Сохраняй знаки в начале и конце строки: ✔ ✖ ❣ ✎ ❈ ● ■ [ ] ( ) * - и подобные.
-4. Сохраняй все числа, проценты и единицы ровно как в оригинале.
+4. Сохраняй все числа и проценты ровно как в оригинале; k, M, B у чисел — тоже.
+   Единицы ВРЕМЕНИ после числа пиши по-русски сокращениями, как в словарях:
+   s → с, m → м, h → ч, d → д: «через {n}м {n}с», «Перезарядка: {n} с».
+   Существительное после {n} не подгоняй под число — {n} бывает любым:
+      ПЛОХО:  «{n} день, {n} час»     ХОРОШО: «{n} д, {n} ч»
 5. Плейсхолдеры вида {STRENGTH}, {n}, %s, $1 переноси без изменений.
 5a. В строках попадаются символы приватной зоны Unicode (U+E000..U+F8FF) — это
    ИКОНКИ Hypixel: сердце, мана, защита, значки категорий. Выглядят как мусор или
    пустой квадрат, но выбрасывать их НЕЛЬЗЯ: в игре на их месте будет дыра.
    Переноси каждую иконку в перевод, ставя её перед тем словом, к которому она
    относится (в русском порядок слов другой — значок едет вместе со своим словом).
+5b. Категорию мобов (значок + «Ender», «Undead»…) бери из глоссария и НЕ склоняй —
+   падеж берёт слово «мобов»: «against <значок> Ender mobs» -> «против мобов типа <значок> Эндерский».
+   Мод красит категорию, только если она стоит дословно.
 6. Это подписи в игре, а не проза: пиши коротко. Точку в конце короткой строки не ставь,
    если её нет в оригинале.
 7. Строка может быть обрывком фразы, разрезанной на несколько строк подсказки.
@@ -102,6 +123,9 @@ RULES = """Ты переводишь тексты мода Hypixel SkyBlock (Min
 предмета, разрезанная на строки. Переводи их как единый текст, а потом разложи
 обратно по строкам: читаться подряд они должны связно, без обрывов посередине
 фразы. Число строк менять нельзя — сколько дано, столько и верни.
+ИСКЛЮЧЕНИЕ: пометка вида «откуда: чат» (боковая панель, описание предмета…)
+называет только МЕСТО в игре. Такие строки независимы друг от друга, даже
+если стоят подряд с одной пометкой, — переводи каждую отдельно.
 
 Отвечай только переводом, без пояснений."""
 
@@ -151,6 +175,14 @@ def load_glossary() -> str:
             pack = json.loads(path.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError):
             continue
+        # ⚠️ Словари режима full (`"group"`, `"default": false`) — НЕ перевод
+        # обычного режима. Они переводят имена NPC, мест, предметов
+        # («Jerry's Workshop» → «Мастерская Джерри» в 82-npc-places), а в обычном
+        # режиме имя остаётся английским. Читали их — и (12.12, проба Opus 5.5)
+        # глоссарий велел модели «Мастерская Джерри», «Куудра», «Галатея»,
+        # а защита имён эти имена с себя снимала.
+        if not isinstance(pack, dict) or pack.get("group") or pack.get("default") is False:
+            continue
         for source, target in (pack.get("glossary") or {}).items():
             if target:
                 terms[source] = target
@@ -175,6 +207,12 @@ def load_glossary() -> str:
             target = target.strip().rstrip(":").strip()
             if name and target and not target.startswith("@"):
                 terms.setdefault(name, target)
+
+    # ⚠️ Подпись кнопки или одиночная строка («Global → Общий» в 90) — не
+    # термин для прозы. Где корпус большинством держит название английским —
+    # «X = X (не переводить)» (12.12, `protected.kept_english`).
+    from protected import keep_english_glossary
+    keep_english_glossary(terms)
 
     lines = [f"{src} = {dst}" for src, dst in sorted(terms.items())]
     return "ГЛОССАРИЙ (обязателен к соблюдению):\n" + "\n".join(lines)
@@ -244,10 +282,10 @@ def build_user(chunk: list[dict], glossary: str = "") -> str:
             + "\n".join(lines))
 
 
-def request_params(system: list[dict], chunk: list[dict]) -> dict:
+def request_params(system: list[dict], chunk: list[dict], max_tokens: int = 8000) -> dict:
     return {
         "model": MODEL,
-        "max_tokens": 8000,
+        "max_tokens": max_tokens,
         "system": system,
         "output_config": {
             "format": {"type": "json_schema", "schema": SCHEMA},
@@ -345,8 +383,17 @@ AS_IS: set[str] = set()
 # второй запрос-проверяющий. Незамеренное всегда кажется бесплатным.
 USAGE = {"in": 0, "out": 0, "cache_read": 0, "cache_write": 0, "requests": 0}
 
-# Opus 5: вход / выход / чтение кэша / запись кэша, долларов за миллион
-PRICE = {"in": 5.0, "out": 25.0, "cache_read": 0.5, "cache_write": 6.25}
+# Долларов за миллион: вход / выход / чтение кэша / запись кэша (5 минут).
+# Цены — из справочника Claude API (12.12.2026); запись кэша Sonnet 5.5 —
+# по общему правилу «1.25 входа», отдельно она там не названа.
+PRICES = {
+    "claude-opus-5":     {"in": 5.0, "out": 25.0, "cache_read": 0.50, "cache_write": 6.25},
+    "claude-opus-5-5":   {"in": 4.0, "out": 20.0, "cache_read": 0.20, "cache_write": 5.00},
+    "claude-sonnet-5-5": {"in": 2.0, "out": 10.0, "cache_read": 0.10, "cache_write": 2.50},
+}
+PRICE = PRICES[MODEL]
+# Batch API — минус 50% на ВСЕ токены, кэш тоже (скидки складываются).
+DISCOUNT = 1.0
 
 
 def note_usage(response) -> None:
@@ -358,7 +405,7 @@ def note_usage(response) -> None:
 
 
 def spent() -> float:
-    return sum(USAGE[part] / 1e6 * price for part, price in PRICE.items())
+    return DISCOUNT * sum(USAGE[part] / 1e6 * price for part, price in PRICE.items())
 
 
 def report_usage() -> None:
@@ -437,14 +484,28 @@ def run_sync(client: Anthropic, system: list[dict], batches: list[list[dict]],
     return result
 
 
-def run_batch(client: Anthropic, system: list[dict], batches: list[list[str]]) -> dict[str, str]:
+def run_batch(client: Anthropic, system: list[dict], batches: list[list[str]],
+              plan_dir: Path) -> dict[str, str]:
+    # ⚠️ max_tokens в пачке — с запасом. Обычный запрос держит 8000, потому что
+    # SDK отказывает непотоковому запросу с большим потолком (боится таймаута),
+    # а у Batch API таймаута нет. Обрезанный ответ не разбирается вовсе, и
+    # ОПЛАЧЕННАЯ пачка из 40 строк пропадает молча; неиспользованный потолок
+    # не стоит ничего.
     requests = [
-        {"custom_id": f"chunk-{i}", "params": request_params(system, chunk)}
+        {"custom_id": f"chunk-{i}", "params": request_params(system, chunk, max_tokens=32000)}
         for i, chunk in enumerate(batches)
     ]
     print(f"  отправляю {len(requests)} пачек через Batch API...")
     batch = client.messages.batches.create(requests=requests)
     print(f"  batch id: {batch.id}")
+    # ⚠️ Состав пачек — на диск рядом с файлом (как у translate_tooltips):
+    # забор идёт другим запуском, а к тому времени файл мог измениться, и
+    # пачки, собранные заново, разъедутся с отправленными.
+    plan_file = plan_dir / f"batch_{batch.id}.json"
+    plan_file.write_text(json.dumps({"model": MODEL, "plan": [[item["text"] for item in chunk]
+                                                              for chunk in batches]},
+                                    ensure_ascii=False), encoding="utf-8")
+    print(f"  состав пачек: {plan_file.name}")
     print("  ждём. Обычно минуты, максимум 24 часа. Прервать можно — id выше,")
     print(f"  забрать позже: python tools/translate_ai.py --collect {batch.id} <файл>")
 
@@ -457,12 +518,29 @@ def run_batch(client: Anthropic, system: list[dict], batches: list[list[str]]) -
               flush=True)
         time.sleep(30)
 
-    return collect_batch(client, batch.id, batches)
+    return collect_batch(client, batch.id, batches, plan_dir)
 
 
-def collect_batch(client: Anthropic, batch_id: str, batches: list[list[str]]) -> dict[str, str]:
+def collect_batch(client: Anthropic, batch_id: str, batches: list[list[str]],
+                  plan_dir: Path) -> dict[str, str]:
+    plan_file = plan_dir / f"batch_{batch_id}.json"
+    if plan_file.exists():
+        plan = json.loads(plan_file.read_text(encoding="utf-8"))["plan"]
+        by_text = {item["text"]: item for chunk in batches for item in chunk}
+        batches = [[by_text.get(text) or {"text": text} for text in chunk] for chunk in plan]
+    else:
+        print(f"  ! нет состава пачек ({plan_file.name}) — сопоставляю по порядку;"
+              " если файл менялся после отправки, переводы лягут не туда")
+    # ⚠️ ЗНАЧКИ ГОТОВИМ ЗАНОВО. Маркеры {i1} заводит build_user при ОТПРАВКЕ;
+    # забор отдельным запуском (`--collect`) строит пачки заново, и без этой
+    # строки parse_reply не знал бы, какой значок вернуть на место маркера.
+    # Та же грабля, что у абзацев с цветом (translate_tooltips.collect_batch).
+    for chunk in batches:
+        for item in chunk:
+            if "_icons" not in item:
+                _, item["_icons"] = mask_icons(item["text"])
     result: dict[str, str] = {}
-    errors = 0
+    errors = truncated = 0
     for entry in client.messages.batches.results(batch_id):
         # результаты приходят в произвольном порядке — сопоставляем по custom_id
         index = int(entry.custom_id.split("-")[1])
@@ -470,14 +548,22 @@ def collect_batch(client: Anthropic, batch_id: str, batches: list[list[str]]) ->
             errors += 1
             continue
         message = entry.result.message
+        note_usage(message)
+        if message.stop_reason == "max_tokens":
+            truncated += 1
+            print(f"  ! пачка {index}: ответ обрезан по max_tokens — строки остаются в очереди")
+            continue
         text = "".join(block.text for block in message.content if block.type == "text")
         result.update(parse_reply(text, batches[index]))
     if errors:
         print(f"  ! пачек с ошибкой: {errors}")
+    if truncated:
+        print(f"  ! обрезанных пачек: {truncated}")
     return result
 
 
 def main() -> int:
+    global MODEL, PRICE, DISCOUNT
     parser = argparse.ArgumentParser(description="Перевод строк SkyBlock через Claude")
     parser.add_argument("file", help="файл-заготовка со строками (exact: строка -> перевод)")
     parser.add_argument("--out", help="куда писать (по умолчанию — в тот же файл)")
@@ -489,10 +575,17 @@ def main() -> int:
                         help="слать сразу, не через Batch API (быстрее, дороже вдвое)")
     parser.add_argument("--collect", metavar="BATCH_ID",
                         help="забрать результат ранее отправленного batch")
+    parser.add_argument("--model", default=MODEL, choices=sorted(PRICES),
+                        help=f"модель (по умолчанию {MODEL}); для пробы на одних и тех же строках")
     parser.add_argument("--forbid", default="", metavar="ГРУППЫ",
                         help="не переводить группы терминов через запятую "
                              "(python tools/terms.py — какие есть)")
     args = parser.parse_args()
+    MODEL = args.model
+    PRICE = PRICES[MODEL]
+    if not args.sync:
+        DISCOUNT = 0.5
+    print(f"модель: {MODEL}" + ("" if args.sync else " (Batch API, −50%)"))
 
     # ⚠️ Опечатку в имени группы ловим ДО ключа API: ошибка ввода не должна
     # требовать внешних зависимостей, чтобы обнаружиться.
@@ -588,11 +681,11 @@ def main() -> int:
 
     try:
         if args.collect:
-            translated = collect_batch(client, args.collect, batches)
+            translated = collect_batch(client, args.collect, batches, source_path.parent)
         elif args.sync:
             translated = run_sync(client, system, batches, review=not args.no_review)
         else:
-            translated = run_batch(client, system, batches)
+            translated = run_batch(client, system, batches, source_path.parent)
     except Exception as exception:
         message = str(exception)
         if "authentication" in message.lower() or "api_key" in message.lower():

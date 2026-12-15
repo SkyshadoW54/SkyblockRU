@@ -34,7 +34,7 @@ REPO = ROOT / "data" / "neu" / "repo.zip"
 OUT = ROOT / "data" / "work" / "menu_paragraphs.json"
 
 SECTION = re.compile(r"§.")
-NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+NUMBER = re.compile(r"\d+(?:[.,]\d+)*", re.ASCII)  # как в моде: только 0-9 (pkey.py)
 PLACEHOLDER = re.compile(r"\{[A-Za-z_][A-Za-z0-9_]*\}")
 
 # Файлы, где лежит лор экранов. Список явный: в constants есть и служебное

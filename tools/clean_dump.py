@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "work" / "from_game.json"
 
-NUMBERS = re.compile(r"\d+(?:[.,]\d+)*")
+NUMBERS = re.compile(r"\d+(?:[.,]\d+)*", re.ASCII)  # как в моде: только 0-9 (pkey.py)
 
 # ⚠️ Под этот шаблон подходят не только реплики игроков, но и диалоги NPC
 # («[NPC] Biblio: ...»), и обычные подписи в описаниях («Source:», «Requires:»).

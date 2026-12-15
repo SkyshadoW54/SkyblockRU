@@ -63,6 +63,10 @@ OWNER = re.compile(r"([A-Za-z][A-Za-z0-9_-]*)'(?:s(?![A-Za-z0-9_])|(?![A-Za-z0-9
 # \u0442\u0430\u043a\u043e\u0435 \u043d\u0435 \u0437\u0430\u043a\u0440\u044b\u0442\u044c: \u0441\u0440\u0430\u0432\u043d\u0435\u043d\u0438\u0435 \u0438\u0434\u0451\u0442 \u043f\u043e \u0441\u043b\u043e\u0432\u0430\u043c, \u0430 \u0434\u043e\u043c\u0435\u043d \u0441\u043b\u043e\u0432\u043e\u043c \u043d\u0435 \u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f.
 DOMAIN = re.compile(r"\b[A-Za-z][A-Za-z-]*(?:\.[A-Za-z][A-Za-z-]*)+\b")
 
+# Имя сервера Hypixel: «Sending to server mini5V...», «mega12A». Латиница в нём
+# законна, как в домене: это адрес, а не слово. 12.12 — ложная находка «mini5V».
+SERVER = re.compile(r"\b(?:mini|mega)\d+[A-Za-z]{0,3}\b")
+
 
 def load(name: str) -> dict:
     path = DUMP / name
@@ -96,7 +100,7 @@ def mixed_lines(guarded: set[str]) -> list[tuple[str, str, list[str]]]:
     for source, result in (load("mixed.json").get("lines") or {}).items():
         # владельцы берутся из ОРИГИНАЛА: в переводе «'s» уже отпало
         owners = {w.lower() for w in OWNER.findall(source)}
-        rest = [w for w in LATIN_WORD.findall(DOMAIN.sub(" ", result))
+        rest = [w for w in LATIN_WORD.findall(SERVER.sub(" ", DOMAIN.sub(" ", result)))
                 if w.lower() not in parts and w.lower() not in owners]
         if rest:
             out.append((source, result, rest))
@@ -150,6 +154,31 @@ def main() -> int:
     guarded = resolve_collisions(collect(), quiet=True)
 
     problems = 0
+
+    # --- 0. ревизия экрана: итог последнего прогона, сам прогон тут не запускаем ---
+    #
+    # ⚠️ Отчёт обязан оставаться дешёвым, а `screen_audit.py` идёт ≈3 минуты,
+    # поэтому читаем его файл и честно пишем дату: старый итог — не свежий.
+    audit_path = ROOT / "data" / "work" / "screen_audit.json"
+    if audit_path.exists():
+        try:
+            audit = json.loads(audit_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            audit = {}
+        language = audit.get("language") or {}
+        print(f"=== РЕВИЗИЯ ЭКРАНА (прогон {audit.get('date', '?')}; обновить: python tools/screen_audit.py) ===")
+        for verdict, row in (language.get("verdicts") or {}).items():
+            print(f"  {verdict:52s} {row['paragraphs']:6d} абз., {row['shows']:7d} показов")
+        causes = language.get("causes") or []
+        if causes:
+            print("  кто плодит смесь языков (правило — показы — пример):")
+            for cause in causes[:5]:
+                print(f"    {cause['shows']:7d}  {cause['cause'][:60]}  «{cause['gives'][:44]}»")
+        for name, pack in (audit.get("colour") or {}).get("packs", {}).items():
+            bad = len(pack.get("defects") or [])
+            blind = (pack.get("tally") or {}).get("нет цветного оригинала — проверить нечем", 0)
+            print(f"  цвет {name}: дефектов {bad}; без цветного оригинала (не проверить) {blind}")
+        print()
 
     # --- 1. смесь языков ---
     mixed = mixed_lines(guarded)

@@ -20,6 +20,7 @@ import argparse
 import json
 import pathlib
 import re
+import unicodedata
 import sys
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -152,7 +153,10 @@ def main() -> int:
         # встали 4 законные записи. Настоящий разнобой — когда обычный перевод
         # русский ЦЕЛИКОМ, а мы предлагаем для того же места другие слова.
         # Римские цифры латиницей не считаются: они одинаковы в любом языке.
-        if LATIN.search(ROMAN.sub("", text)):
+        # 14.12: имя с диакритикой («Cübe») — тоже латиница: без свёртки «ü» рвёт слово на «C» и
+        # «be», трёх букв подряд нет, и законная пара «Cübe: …» / «Кьюб: …» объявлялась разнобоем.
+        folded = "".join(ch for ch in unicodedata.normalize("NFKD", text) if not unicodedata.combining(ch))
+        if LATIN.search(ROMAN.sub("", folded)):
             continue
         (same if text == value else clash).append((key, text, value))
 

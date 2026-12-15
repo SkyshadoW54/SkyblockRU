@@ -62,6 +62,10 @@ WORTH = ["chat", "screen", "scoreboard", "tab", "title", "boss_bar", "item_lore"
 # первые не переводятся по замыслу, вторую мод переводит по колонкам.
 NEVER = {"item_name", "action_bar"}
 
+# Источники, где мод переводит АБЗАЦАМИ (`Paragraphs.apply`): только лор предмета.
+# Строку из другого источника абзац не закрывает — см. `para_closed` в main.
+PARAGRAPH_SOURCES = {"item_lore"}
+
 # Список зачарований через запятую — его держат правила, а не точные записи
 ENCHANT_LIST = re.compile(
     r"^[A-Z][A-Za-z'-]*(?: [A-Za-z][A-Za-z'-]*){0,3} [IVXLC]{1,6}"
@@ -393,6 +397,7 @@ def already_translated() -> tuple[set[str], list, list]:
     known: set[str] = set()
     guarded: list = []
     covered: list = []
+    full_exact: set[str] = set()
     for path in packs.rglob("*.json"):
         # ⚠️ СВОЙ ЖЕ словарь (90-from-game) не читаем ВООБЩЕ, даже ради шаблонов.
         #
@@ -411,7 +416,16 @@ def already_translated() -> tuple[set[str], list, list]:
             pack = json.loads(path.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError):
             continue
-        known.update(k for k, v in (pack.get("exact") or {}).items() if v)
+        # ⚠️ СЛОВАРЬ РЕЖИМА FULL — НЕ ПЕРЕВОД ДЛЯ ОБЫЧНЫХ ИГРОКОВ (13.12). Раньше
+        # его `exact` шёл в «известное» целиком, и фраза, переведённая только
+        # в режиме («Travel to the Dark Thicket», «Active Events:»), пропадала
+        # из очереди — у людей она английская, а в отчётах её нет. Замер:
+        # ~1 000 таких строк, 85 тыс. показов. Имена (их в обычном режиме и не
+        # переводят) по-прежнему не берём — их отличает `protected.only_names`.
+        if pack.get("group") == "full":
+            full_exact.update(k for k, v in (pack.get("exact") or {}).items() if v)
+        else:
+            known.update(k for k, v in (pack.get("exact") or {}).items() if v)
         known.update(k for k, v in (pack.get("paragraphs") or {}).items() if v)
         optional = pack.get("default") is False
         # ⚠️ Ванильные названия (значение вида «@block.minecraft.anvil») живут
@@ -486,6 +500,14 @@ def already_translated() -> tuple[set[str], list, list]:
                 guarded.append(re.compile(rule.get("p", "")))
             except re.error:
                 continue
+    if full_exact:
+        import protected
+        index = protected.mode_name_index()
+        names = {key for key in full_exact if protected.only_names(key, index)}
+        known |= names
+        print(f"словари режима full: точных записей {len(full_exact)}; из них имена целиком "
+              f"(не берём — решение игрока) {len(names)}, фразы (режим их не закрывает) "
+              f"{len(full_exact) - len(names)}")
     return known, guarded, covered
 
 
@@ -676,6 +698,7 @@ def covered_by_rule(line: str, covered: list) -> bool:
     шаблонов и работают как раньше.
     """
     probe = line.replace("{n}", HOLE_NUMBER).replace("{s}", HOLE_NAME)
+    tagged = system_tag_probes(line)
     for rule in covered:
         if isinstance(rule, TgRule):
             if tg_closes(rule, line, probe):
@@ -683,7 +706,55 @@ def covered_by_rule(line: str, covered: list) -> bool:
             continue
         if rule.fullmatch(line) or rule.fullmatch(probe):
             return True
+        # формы с меткой примеряем только к правилам, где эта метка есть
+        # (`\[Bazaar\]` в шаблоне): иначе +5 сравнений на каждое из 10 тысяч правил
+        if tagged and "\\]" in rule.pattern and any(
+                head in rule.pattern for head in _tag_heads()):
+            if any(rule.fullmatch(form) for form in tagged):
+                return True
     return False
+
+
+_TAG_HEADS: tuple[str, ...] | None = None
+
+
+def _tag_heads() -> tuple[str, ...]:
+    """«\\[Bazaar\\]» и т. п. — как метка выглядит внутри шаблона правила."""
+    global _TAG_HEADS
+    if _TAG_HEADS is None:
+        try:
+            from status import SYSTEM_TAGS
+        except ImportError:
+            SYSTEM_TAGS = ()
+        _TAG_HEADS = tuple(sorted({re.escape(tag[:tag.index("]") + 1])
+                                   for tag in SYSTEM_TAGS if "]" in tag}))
+    return _TAG_HEADS
+
+
+def system_tag_probes(line: str) -> list[str]:
+    """
+    Строка, у которой «{s}» в начале на самом деле — СИСТЕМНАЯ МЕТКА сервера.
+
+    ⚠️ Сборщик мода обобщает «[ранг] слово» в «{s}» (та же группа, что
+    `Translator.NAME_GROUP`), и под неё подходит «[Bazaar] Claimed»: 12.12 в
+    очереди лежало 1 625 сообщений базара вида «{s} {n} coins from selling…».
+    Правила `60-chat-rules` написаны под живую строку с «[Bazaar]», а образец
+    ника «[VIP] Player» их не находит — очередь звала всё это покупкой (~$1.6).
+    Метки — только подтверждённые очередью и symt/BazaarNotifier
+    (`status.SYSTEM_TAGS`, один список на все инструменты).
+
+    ⚠️ В `rule_worse_than` эти формы НЕ подставляются, и это намеренно:
+    купленные «{s} Заявка создана!» — неверные (метка «[Bazaar] Sell» плюс
+    перевод), а сравнение с ними объявило бы правило «хуже» и оставило бы их.
+    """
+    if not line.startswith("{s}"):
+        return []
+    try:
+        from status import SYSTEM_TAGS
+    except ImportError:
+        return []
+    rest = line[3:].replace("{n}", HOLE_NUMBER).replace("{s}", HOLE_NAME)
+    return [tag + rest for tag in SYSTEM_TAGS]
 
 
 STAT_LABEL = re.compile(r"^[^A-Za-z]*([A-Za-z][A-Za-z' ]*?)\s*:")
@@ -1011,7 +1082,16 @@ def main() -> int:
     known, guarded, covered = already_translated()
     # ⚠️ Ключи абзацев нужны ДО фильтра: блок зачарований закрывается
     # посекционно, и какая секция переведена — знает только словарь.
-    known |= in_paragraphs(known, done)
+    #
+    # ⚠️ АБЗАЦ ЗАКРЫВАЕТ СТРОКУ ТОЛЬКО В ПОДСКАЗКЕ ПРЕДМЕТА (13.12). Мод ищет
+    # абзацы в одном месте — `TextHooks` -> `Paragraphs.apply(…, SRC_ITEM_LORE)`.
+    # Та же строка в чате, полосе босса или на панели идёт ПОСТРОЧНО, и абзац
+    # ей не помощник. До правки `known |= in_paragraphs()` выбрасывал её из
+    # очереди из любого источника: задания («Travel to the Dark Thicket»,
+    # «Give Kelly Spruce Logs») совпадают со строками журнала заданий,
+    # переведённого абзацами, — и в полосе босса «Задание: …» оставалось
+    # английским (снимок игрока 13.12), а в отчётах строки не было вовсе.
+    para_closed = in_paragraphs(known, done)
     skipped_toggle = 0
     skipped_rule = 0
     kept_better = 0
@@ -1030,6 +1110,10 @@ def main() -> int:
     contexts = collected.get("contexts") or {}
     picked: dict[str, int] = {}
     origin: dict[str, str] = {}
+    # где ещё строка встречается, кроме первого источника: строка, виденная
+    # ЦЕЛИКОМ в полосе босса или титре, — законченная фраза, а не обрывок
+    # (`pick_queue.classify` читает это из подсказки)
+    seen_in: dict[str, dict[str, int]] = {}
     for source in args.sources:
         if source in NEVER:
             print(f"  пропускаю {source}: такие строки переводить нельзя")
@@ -1050,7 +1134,7 @@ def main() -> int:
             line = nick_free(line)
             if not worth_translating(line, source):
                 continue
-            if line in known:
+            if line in known or (source in PARAGRAPH_SOURCES and line in para_closed):
                 skipped_known += 1
                 continue
             # ⚠️ Строку закрывает ВЫКЛЮЧЕННЫЙ словарь — значит перевод для неё
@@ -1094,6 +1178,7 @@ def main() -> int:
                 if ENCHANT_LIST.match(line) or is_stat_line(line, stats, covered):
                     continue
             number = count if isinstance(count, int) else 1
+            seen_in.setdefault(line, {})[source] = max(number, seen_in.get(line, {}).get(source, 0))
             if number > picked.get(line, 0):
                 picked[line] = number
                 origin.setdefault(line, source)
@@ -1103,6 +1188,9 @@ def main() -> int:
     hints = {}
     for line in ordered:
         hint = f"{origin[line]}, встречается {picked[line]}x"
+        also = [f"{src} {n}x" for src, n in seen_in.get(line, {}).items() if src != origin[line]]
+        if also:
+            hint += f", ещё в: {', '.join(also)}"
         # ⚠️ Значок с имени снимаем: Hypixel пишет «◇ Sea Creature Chance»,
         # а в самой строке значка нет — сравнение по сырому имени не совпадало,
         # и подсказка не доезжала именно там, где нужнее всего.

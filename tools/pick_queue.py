@@ -40,11 +40,33 @@ QUEUE = ROOT / "data" / "work" / "from_game.json"
 
 TECH = re.compile(r"^(minecraft:|/|\{s\}\.|Sending to server|Server:|Visit |FAST Portal)")
 NICK = re.compile(r"^\S+ \(Offline \{n\}[dhm]\)$|\(More\.\.\.\)$")
+# ⚠️ КАДРЫ БЕГУЩЕЙ НАДПИСИ на полосе босса (12.12). Hypixel прокручивает там
+# текст между значками ☬/❣, и мод собирает каждый кадр: «Pri         ☬»,
+# «☬   Joe», «❣The». В телеметрии 12.12 таких строк было 10 936 из 33 569
+# «к покупке» — треть списка, и все — кусок слова плюс пробелы.
+# Значок + не больше 4 знаков: «☬ Kuudra» или «☬ Divine» под признак не идут.
+FRAME = re.compile(r"^(?:[☬❣]\s*\S{0,4}|\S{0,4}\s*[☬❣])$")
+# Тот же кадр, у которого значок уже уехал за край: «Kev», «Nie», «Twi»
+# (1 335 строк 12.12). По одному виду строки это не отличить от подписи
+# («Six», «Off»), поэтому признак срабатывает ТОЛЬКО по источнику — боссбар.
+BOSSBAR_CUT = re.compile(r"^[^\sA-Za-z]*[A-Za-z]{1,4}[^\sA-Za-z]*$")
+# Состав группы в подземелье на боковой панели: «[B] nick 300❤», «[M] Quzx7».
+# Буква класса в скобках + ник + здоровье — это данные, а не текст.
+DUNGEON_MATE = re.compile(r"^\[[ABHMT]\] [A-Za-z0-9_{}]{2,24}(?: \{n\}❤?)?$")
 # ⚠️ Двоеточие — тоже конец строки, а не разрыв. «Select an option:» и «Награды:»
 # законченны сами по себе: это подпись, за которой идёт список. Без двоеточия
 # в наборе они считались обрывками (три слова, точки нет) и молча выпадали
 # из покупки — при том, что подпись видна на экране чаще любого описания.
 ENDS = re.compile(r"[.!?:»)\]]\s*$")
+# ⚠️ ИСТОЧНИКИ, ГДЕ ПЕРЕНОСА НЕТ (13.12). Полоса босса и крупный титр — одна
+# строка целиком, сервер её по ширине не режет. Значит «нет точки на конце»
+# там не признак обрывка: так пишутся задания («Claim the Stone Pickaxe from
+# Lazy Miner», «Travel to the Dark Thicket»). До правки 13.12 все они шли в
+# слой «обрывок» и ни разу не попали ни в платный, ни в ручной перевод —
+# «Задание: …» в полосе босса оставалось английским (снимок игрока).
+# Чат сюда НЕ входит: Hypixel режет длинные сообщения сам («Place this
+# Crystal in the Crystal Nucleus and» — отдельная строка чата).
+WHOLE_LINE = frozenset({"boss_bar", "title"})
 
 
 # ⚠️ Слово, на котором фраза оборвана ТОЧНО. Только строго служебные:
@@ -163,9 +185,21 @@ def perk_names() -> frozenset[str]:
     return _PERKS
 
 
-def classify(line: str, enchants: set[str]) -> str:
-    """К какому слою относится строка. Слои не пересекаются — иначе счёт врёт."""
+def classify(line: str, enchants: set[str], origin: str | None = None,
+             whole: bool = False) -> str:
+    """К какому слою относится строка. Слои не пересекаются — иначе счёт врёт.
+
+    `origin` — откуда строка (`boss_bar`, `chat`…), если вызывающий знает.
+    Нужен признаку, который по одному виду строки не решить (обрезки кадров).
+    `whole` — строку видели ЦЕЛИКОМ там, где переноса нет (`queue_whole`):
+    тогда она законченная фраза, где бы ни встретилась ещё.
+    """
     text = line.strip()
+    whole = whole or origin in WHOLE_LINE
+    if FRAME.match(text) or DUNGEON_MATE.match(text):
+        return "техническое"
+    if origin == "boss_bar" and BOSSBAR_CUT.match(text):
+        return "техническое"
     book = BOOK.match(text)
     if book and book.group(1).lower() in enchants:
         return "зачарование"
@@ -194,13 +228,13 @@ def classify(line: str, enchants: set[str]) -> str:
     # служебного слова. Короткие метки («Back», «Diversity») сюда не попадают —
     # у них меньше трёх слов, и это осознанная граница: метка без точки
     # законченна сама по себе, а «Grants +5 Speed for» — нет.
-    if not ENDS.search(text) and len(words_only(text)) >= 3:
+    if not whole and not ENDS.search(text) and len(words_only(text)) >= 3:
         return "обрывок"
     # ⚠️ ХВОСТ ВИДЕН ПО СОСЕДУ, а не по себе. «Catacombs Level.» кончается
     # точкой и начинается с заглавной — по своему виду это законченная фраза.
     # Но в подсказке перед ней стоит «shield that scales based on your»,
     # и значит перенос разрезал предложение ровно здесь.
-    if prev_broken(text):
+    if not whole and prev_broken(text):
         return "обрывок"
     # ⚠️ У обрывка ДВА края, и раньше проверялся только правый. Хвост переноса
     # кончается точкой и потому выглядел законченной фразой: «loot.», «up!»,
@@ -232,9 +266,63 @@ def waiting_lines() -> list[str]:
             if status.verdict(line, dictionaries, queue, corpus)["status"] == "ЖДЁТ В ОЧЕРЕДИ"]
 
 
+# Место строки по-человечески — для подсказки модели («откуда: чат»).
+PLACE = {
+    "chat": "чат", "item_lore": "описание предмета", "item_name": "имя предмета",
+    "scoreboard": "боковая панель", "tab": "список игроков (Tab)",
+    "screen": "экран меню", "menu_title": "заголовок меню",
+    "boss_bar": "полоса босса", "title": "крупная надпись на экране",
+    "action_bar": "строка над хотбаром", "name_tag": "надпись над головой",
+}
+
+
+def queue_origins() -> dict[str, str]:
+    """Строка -> откуда она (`boss_bar`, `chat`…), по `_contexts` очереди.
+
+    В очереди контекст записан строкой «boss_bar, встречается 3x …»; берём
+    первое слово. Нет записи — нет и источника, признаки по нему молчат.
+    """
+    try:
+        contexts = json.loads(QUEUE.read_text(encoding="utf-8")).get("_contexts") or {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+    out = {}
+    for line, value in contexts.items():
+        if isinstance(value, list):
+            value = value[0] if value else ""
+        if isinstance(value, dict):
+            value = value.get("origin", "")
+        out[line] = str(value or "").split(",")[0].strip()
+    return out
+
+
+def queue_whole() -> set[str]:
+    """Строки очереди, виденные целиком там, где переноса нет (`WHOLE_LINE`).
+
+    `make_queue` пишет в подсказку первый источник и остальные: «chat,
+    встречается 7x, ещё в: boss_bar 95x». Задание приходит и в чат, и в полосу
+    босса; первым записан чат, и по одному `queue_origins` оно выглядело бы
+    обрывком.
+    """
+    try:
+        contexts = json.loads(QUEUE.read_text(encoding="utf-8")).get("_contexts") or {}
+    except (OSError, json.JSONDecodeError):
+        return set()
+    out = set()
+    for line, value in contexts.items():
+        hint = str(value or "")
+        first = hint.split(",")[0].strip()
+        rest = hint.split("ещё в:", 1)[1] if "ещё в:" in hint else ""
+        also = {part.strip().split(" ")[0] for part in rest.split(",") if part.strip()}
+        if first in WHOLE_LINE or also & WHOLE_LINE:
+            out.add(line)
+    return out
+
+
 def merge_back(source: Path) -> int:
     """Влить переводы из заготовки обратно в очередь."""
-    done = json.loads(source.read_text(encoding="utf-8")).get("exact") or {}
+    picked = json.loads(source.read_text(encoding="utf-8"))
+    done = picked.get("exact") or {}
     doc = json.loads(QUEUE.read_text(encoding="utf-8"))
     exact = doc.setdefault("exact", {})
     added = 0
@@ -242,8 +330,19 @@ def merge_back(source: Path) -> int:
         if value and key in exact and not exact[key]:
             exact[key] = value
             added += 1
+    # ⚠️ «Как есть» от translate_ai (13.12): раньше терялся — модель отвечала
+    # «переводить нечего», а строка оставалась пустой в очереди и попадала
+    # в следующий платный отбор снова. Кладём в `_asis` очереди: его уважают
+    # make_queue (архив), export_pack и отчёты.
+    asis = doc.get("_asis") or []
+    known = set(asis)
+    fresh = [key for key in picked.get("_asis") or []
+             if key in exact and not exact[key] and key not in known]
+    if fresh:
+        doc["_asis"] = sorted(known | set(fresh))
     QUEUE.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"влито переводов: {added} из {sum(1 for v in done.values() if v)}")
+    print(f"влито переводов: {added} из {sum(1 for v in done.values() if v)}; "
+          f"«как есть»: +{len(fresh)}")
     return 0
 
 
@@ -258,9 +357,11 @@ def main() -> int:
         return merge_back(Path(args.merge))
 
     enchants = {name.lower() for name in terms.of("enchant")}
+    origins = queue_origins()
+    whole = queue_whole()
     groups: dict[str, list[str]] = {}
     for line in waiting_lines():
-        groups.setdefault(classify(line, enchants), []).append(line)
+        groups.setdefault(classify(line, enchants, origins.get(line), line in whole), []).append(line)
 
     for name, rows in sorted(groups.items(), key=lambda kv: -len(kv[1])):
         mark = "  <- ПОКУПАЕМ" if name == "покупка" else ""
@@ -272,8 +373,17 @@ def main() -> int:
         print("\nзаписать: python tools/pick_queue.py --out data/work/queue_pick.json")
         return 0
 
+    # ⚠️ КОНТЕКСТ — В ФАЙЛ ОТБОРА. `translate_ai` читает `_contexts` из СВОЕГО
+    # входа, а не из очереди; без этой секции все строки уходили модели голыми,
+    # хотя в очереди место есть у каждой (замер 12.12: 21 043 из 21 043).
+    # Пишем «откуда: чат», а не сырое «chat, встречается 3x»: одинаковая
+    # пометка у соседей по правилам переводчика значит «одна подсказка»,
+    # поэтому у места своя форма, и правило переводчика про неё знает.
+    contexts = {line: "откуда: " + PLACE.get(origins.get(line, ""), origins.get(line, ""))
+                for line in picked if origins.get(line)}
     Path(args.out).write_text(
         json.dumps({"_comment": "отобранные строки очереди, см. tools/pick_queue.py",
+                    "_contexts": contexts,
                     "exact": {line: "" for line in picked}},
                    ensure_ascii=False, indent=1), encoding="utf-8")
     print("записано:", args.out)

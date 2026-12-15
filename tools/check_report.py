@@ -47,9 +47,13 @@ MIXED = [
     ("nokliis' Profile", "Профиль nokliis", False),
     # имя NPC в притяжательной форме: тот же случай, что записан в protected
     ("Taylor's Cosmetics", "косметика Taylor", False),
+    # имя сервера Hypixel — адрес, а не слово (12.12)
+    ("Sending to server mini5V...", "Отправка на сервер mini5V...", False),
 
     # --- заведомо истинные: обязаны найтись ---
     ("Grants +5 Speed for 3 seconds.", "Даёт +5 Speed на 3 с.", True),
+    # обратный край к имени сервера: английское слово рядом с ним — находка
+    ("Sending to server mini5V...", "Отправка на server mini5V...", True),
     # владелец есть, но английским осталось ДРУГОЕ слово: отсев обязан
     # снимать ровно владельца, а не всю строку
     ("guysgv's Profile Viewer", "Профиль guysgv Viewer", True),

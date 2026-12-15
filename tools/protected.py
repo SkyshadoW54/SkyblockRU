@@ -691,6 +691,14 @@ def translated_terms() -> set[str]:
             pack = json.loads(path.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError):
             continue
+        # ⚠️ Словари режима full (`"group"`, `"default": false`) — НЕ перевод
+        # обычного режима. Они переводят имена NPC, мест, предметов
+        # («Jerry's Workshop» → «Мастерская Джерри» в 82-npc-places), а в обычном
+        # режиме имя остаётся английским. Читали их — и (12.12, проба Opus 5.5)
+        # глоссарий велел модели «Мастерская Джерри», «Куудра», «Галатея»,
+        # а защита имён эти имена с себя снимала.
+        if not isinstance(pack, dict) or pack.get("group") or pack.get("default") is False:
+            continue
         for section in ("exact", "glossary"):
             terms.update(k for k, v in (pack.get(section) or {}).items() if v)
         for rule in pack.get("regex") or []:
@@ -715,6 +723,118 @@ def resolve_collisions(words: set[str], quiet: bool = False) -> set[str]:
     if clashing and not quiet:
         print("не защищаю (словарь их переводит): " + ", ".join(sorted(clashing)))
     return words - clashing
+
+
+# ⚠️ «ОСТАВЛЯТЬ АНГЛИЙСКИМ» ПО БОЛЬШИНСТВУ КОРПУСА (12.12, проба перед большим
+# прогоном). Глоссарий переводчиков берёт ВСЕ короткие точные записи словарей,
+# а среди них подписи кнопок и одиночные строки: «Garden → Сад» (31-buttons,
+# кнопка меню), «Community Shop → Общественный магазин» (42), «Global → Общий»,
+# «Desert Whispers → Шёпот пустыни» (90). Модель честно писала их в прозе, хотя
+# корпус держит эти названия английскими (Garden 691 из 739, Global 41 из 49):
+# 5 абзацев из 97 в пробе. Решает большинство уже купленных переводов — это
+# наша же практика, а не догадка по форме текста.
+KEPT_MIN_SEEN = 5
+KEPT_MIN_SHARE = 0.75
+_KEPT_WORD = r"[A-Z][A-Za-z'’\-]*[a-z][A-Za-z'’\-]*"
+_KEPT_RUN = re.compile(rf"(?<![A-Za-z'’\-]){_KEPT_WORD}(?:\s+(?:of\s+the\s+|of\s+|the\s+){{0,1}}{_KEPT_WORD})*")
+_KEPT_TOKEN = re.compile(rf"^{_KEPT_WORD}$")
+_SENTENCE_START = re.compile(r"(?:^|[.!?:■•➜\-]\s+|\n)$")
+
+
+def _kept_candidates(text: str) -> set[str]:
+    """
+    Названия-кандидаты из английского текста: цепочки слов с заглавной.
+
+    ⚠️ Одиночное слово считаем, ТОЛЬКО если оно стоит само по себе: внутри
+    «Mining Speed» (118 из 118 оставлено) слово «Mining» тоже «оставлено», и
+    без этого правила в список уехал бы навык «Mining», который переводится.
+    ⚠️ Одиночное слово в начале предложения — обычное слово с заглавной.
+    """
+    found: set[str] = set()
+    for match in _KEPT_RUN.finditer(text):
+        run = match.group(0)
+        tokens = run.split()
+        if len(tokens) == 1:
+            if not _SENTENCE_START.search(text[:match.start()]):
+                found.add(run)
+            continue
+        for i in range(len(tokens)):
+            if not _KEPT_TOKEN.match(tokens[i]):
+                continue
+            for j in range(i + 2, len(tokens) + 1):
+                if _KEPT_TOKEN.match(tokens[j - 1]):
+                    found.add(" ".join(tokens[i:j]))
+    return found
+
+
+@functools.lru_cache(maxsize=1)
+def kept_english() -> dict[str, tuple[int, int]]:
+    """
+    Названия, которые купленные переводы БОЛЬШИНСТВОМ оставляют английскими:
+    {название: (оставлено, встречено)}. Источник — корпус абзацев и обычные
+    словари (без full: там имена переводятся по замыслу режима).
+
+    Зачем: глоссарий говорит модели «X = перевод» по любой точной записи
+    словаря, а запись бывает подписью кнопки. Этот список сильнее такой
+    записи — по нему глоссарий говорит «X = X (не переводить)», а проверка
+    бракует перевод, где название пропало.
+    """
+    pairs: list[tuple[str, str]] = []
+    corpus = ROOT / "data" / "work" / "paragraphs.json"
+    try:
+        for para in json.loads(corpus.read_text(encoding="utf-8")).get("paragraphs") or []:
+            if para.get("ru"):
+                pairs.append((para["text"], para["ru"]))
+    except (OSError, json.JSONDecodeError):
+        pass
+    packs = ROOT / "src" / "main" / "resources" / "assets" / "skyblockru" / "packs"
+    for path in sorted(packs.rglob("*.json")):
+        try:
+            pack = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(pack, dict) or pack.get("group") or pack.get("default") is False:
+            continue
+        for key, value in (pack.get("exact") or {}).items():
+            # тождественная запись — не перевод и не свидетельство
+            if isinstance(value, str) and value and value != key:
+                pairs.append((key, value))
+    seen: dict[str, int] = {}
+    kept: dict[str, int] = {}
+    for english, russian in pairs:
+        for term in _kept_candidates(english):
+            seen[term] = seen.get(term, 0) + 1
+            if term in russian and mentions(russian, term):
+                kept[term] = kept.get(term, 0) + 1
+    return {term: (kept.get(term, 0), count) for term, count in seen.items()
+            if count >= KEPT_MIN_SEEN and len(term) >= 3
+            and kept.get(term, 0) / count >= KEPT_MIN_SHARE}
+
+
+def keep_english_glossary(terms: dict[str, str]) -> list[str]:
+    """
+    Глоссарий переводчика: где запись словаря ПЕРЕВОДИТ название, которое
+    корпус большинством держит английским, — запись становится
+    «X = X (не переводить)». Возвращает перебитые названия.
+
+    ⚠️ ТОЛЬКО перебивает, новых записей не добавляет. Все 5 промахов пробы
+    12.12 пришли из глоссария; там, где он молчит, модель держала имена сама.
+    Добавить весь список (1 255 названий) и бракованный перевод по нему
+    пробовали на готовой пробе: отбито 15 из 191, из них ~10 зря («Ты Герой?»,
+    «получен подарок», «Мифологический» в типах существ): одиночное слово
+    с заглавной в корпусе бывает и именем, и обычным словом.
+    """
+    overridden = []
+    kept = kept_english()
+    for term, target in list(terms.items()):
+        # ⚠️ «Mayor Diaz» корпус держит целиком (8/9), но должность по решению
+        # переводится («мэр Diaz», см. TITLE_PREFIX) — глоссарий тут прав.
+        if TITLE_PREFIX.match(term):
+            continue
+        if term in kept and target and target != term and not target.startswith("@"):
+            terms[term] = f"{term} (не переводить)"
+            overridden.append(term)
+    return overridden
 
 
 def as_prompt(words: set[str]) -> str:
@@ -767,6 +887,119 @@ def check_block(source: list[str], translated: list[str], words: set[str]) -> li
         if mentions(src, word) and not mentions(ru, word):
             lost.append(word)
     return lost
+
+
+# ---------------------------------------------------------------------------
+# «Строка целиком из имён» (13.12)
+#
+# Зачем. Словари режима full держат и ИМЕНА («Treasure Hunter I» → «Охотник за
+# сокровищами I»), и ФРАЗЫ («Travel to the Dark Thicket», «Active Events:»).
+# Имя в обычном режиме английское по решению игрока, а фразу обычным игрокам
+# обязан перевести кто-то ещё. `make_queue` не различал их и считал «уже
+# переведённым» всё подряд: фразы прятались от очереди, отчётов и покупки
+# (замер 13.12: ~1 000 строк, 85 тыс. показов). Признак имени — механический:
+# строка раскладывается на известные имена, римские уровни, числа и значки
+# без остатка. Остаток — обычное слово, значит это фраза.
+_NAME_WORD = re.compile(r"[A-Za-z][A-Za-z'\-]*")
+_LINE_TOKEN = re.compile(r"[A-Za-z][A-Za-z'\-]*|\{[ns]\}|\d[\d,.]*|[^\sA-Za-z\d{}]+")
+_ROMAN = re.compile(r"^[IVXLCDM]+$")
+_FILLER = frozenset({"of", "the", "de", "and", "a", "x"})
+
+
+def name_index(names) -> dict[str, list[list[str]]]:
+    """Имена по первому слову, длинные первыми — для разбора строки слева направо."""
+    index: dict[str, list[list[str]]] = {}
+    for name in names:
+        words = _NAME_WORD.findall(name)
+        if words:
+            index.setdefault(words[0], []).append(words)
+    for rows in index.values():
+        rows.sort(key=len, reverse=True)
+    return index
+
+
+def unmatched_words(line: str, index: dict[str, list[list[str]]]) -> list[tuple[int, str, list[str]]]:
+    """Латинские слова строки, не вошедшие ни в одно известное имя.
+
+    Возвращает (номер токена, слово, все токены строки) — вызывающему видно
+    соседей: «of» внутри неизвестного имени («Heart of the Mountain») и «of»
+    посреди прозы различаются только ими.
+    """
+    tokens = _LINE_TOKEN.findall(line)
+    out, i = [], 0
+    while i < len(tokens):
+        token = tokens[i]
+        if not _NAME_WORD.match(token):
+            i += 1
+            continue
+        hit = next((len(cand) for cand in index.get(token, ()) if tokens[i:i + len(cand)] == cand), 0)
+        if hit:
+            i += hit
+        else:
+            out.append((i, token, tokens))
+            i += 1
+    return out
+
+
+def ordinary_left(line: str, index: dict[str, list[list[str]]]) -> list[str]:
+    """Обычные слова строки — то, что осталось после имён, уровней, чисел и значков."""
+    return [token for _, token, _ in unmatched_words(line, index)
+            if not (_ROMAN.match(token) or token in _FILLER)]
+
+
+def only_names(line: str, index: dict[str, list[list[str]]]) -> bool:
+    """Строка целиком из имён (и уровней, чисел, значков) — переводить в обычном режиме нечего."""
+    # слово ищем среди ТОКЕНОВ: дырка «{n}» содержит букву «n», но словом не является
+    has_word = any(_NAME_WORD.match(token) for token in _LINE_TOKEN.findall(line))
+    return has_word and not ordinary_left(line, index)
+
+
+# словари, где КАЖДЫЙ ключ — имя по построению (их собирают генераторы имён)
+NAME_PACKS = ("81-item-names.json", "82-npc-places.json", "84-reforges.json", "85-mob-names.json",
+              "77-sb-enchants.json", "78-sb-stats.json", "76-enchant-names.json")
+
+
+@functools.lru_cache(maxsize=1)
+def mode_name_index() -> dict[str, list[list[str]]]:
+    """Указатель по `mode_names()` — для `only_names` и `unmatched_words`."""
+    return name_index(mode_names())
+
+
+@functools.lru_cache(maxsize=1)
+def mode_names() -> frozenset[str]:
+    """Всё, что проект считает именем: защита, словари имён, перки, жаргон характеристик.
+
+    ⚠️ Ключи словарей имён режима full здесь — только как СВИДЕТЕЛЬСТВО, что
+    английская строка является именем. Переводы оттуда никуда не идут: защита
+    имён для обычного перевода по-прежнему собирается без словарей full.
+    """
+    import pick_queue
+    import terms
+    names: set[str] = set(resolve_collisions(collect(), quiet=True))
+    packs = ROOT / "src" / "main" / "resources" / "assets" / "skyblockru" / "packs" / "ru_ru"
+    for name in NAME_PACKS:
+        path = packs / name
+        if not path.exists():
+            continue
+        pack = json.loads(path.read_text(encoding="utf-8"))
+        for section in ("exact", "glossary"):
+            names.update(key for key in (pack.get(section) or {})
+                         if isinstance(key, str) and _NAME_WORD.search(key) and len(key) < 60)
+    names |= set(pick_queue.perk_names())
+    names |= set(terms.STAT_JARGON)
+    return frozenset(names)
+
+
+def selftest_only_names() -> bool:
+    """Оба края признака на подставном списке имён."""
+    index = name_index({"Dark Thicket", "Spirit Rune", "Kelly", "Mining Speed"})
+    cases = [
+        ("Dark Thicket", True), ("◆ Spirit Rune III", True), ("+{n} Mining Speed", True),
+        ("Kelly's T-Shirt", False),                 # «Kelly's» — другое слово, имени «Kelly's T-Shirt» в списке нет
+        ("Travel to the Dark Thicket", False), ("Active Events:", False),
+        ("Find Kelly", False), ("Spirit Runes", False), ("{n}/{n}", False),
+    ]
+    return all(only_names(line, index) == want for line, want in cases)
 
 
 def main() -> int:

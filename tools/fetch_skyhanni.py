@@ -230,12 +230,23 @@ def main() -> int:
     # Переводы, сделанные раньше, переносим по ключу — переимпорт не должен
     # обнулять работу.
     done: dict[str, str] = {}
+    # ⚠️⚠️ РУЧНЫЕ ПРАВИЛА (без `_key`) ПЕРЕНОСИМ ЦЕЛИКОМ, И ВПЕРЕДИ (12.12).
+    # Раньше переносились только переводы по ключу SkyHanni, а правила,
+    # дописанные руками в рабочий файл, — нет: повторный импорт молча унёс бы
+    # 366 штук (базар, Snow Cannon, запрос обмена…). Впереди — потому что они
+    # уже, чем шаблоны SkyHanni, а в пакете побеждает первое совпадение.
+    hand: list[dict] = []
+    previous_rules: list[dict] = []
     if OUT.exists():
         try:
             previous = json.loads(OUT.read_text(encoding="utf-8")).get("regex") or []
+            previous_rules = previous
             done = {r["_key"]: r["r"] for r in previous if r.get("_key") and r.get("r")}
-        except (json.JSONDecodeError, OSError):
-            done = {}
+            hand = [r for r in previous if not r.get("_key")]
+        except (json.JSONDecodeError, OSError) as bad:
+            print(f"не прочитал прежний {OUT.name} ({bad}) — не пишу, иначе потеряются "
+                  f"ручные правила", file=sys.stderr)
+            return 1
     if done:
         print(f"перенесу готовых переводов: {len(done)}")
 
@@ -278,6 +289,29 @@ def main() -> int:
             rule["_warn"] = "широкий шаблон — проверить глазами, может поймать лишнее"
         rules.append(rule)
 
+    # ⚠️ И ПЕРЕВЕДЁННЫЕ С КЛЮЧОМ, КОТОРОГО В СВЕЖЕМ ФАЙЛЕ НЕТ: SkyHanni убрал
+    # шаблон, или его отсеял фильтр выше, или ключ ручной («family.queue-…»).
+    # Проверка на копии 12.12: без этого 86 переведённых стали бы 72.
+    fresh_keys = {r["_key"] for r in rules}
+    hand += [r for r in previous_rules
+             if r.get("_key") and r.get("r") and r["_key"] not in fresh_keys]
+    # ⚠️ Тот же шаблон под НОВЫМ ключом (SkyHanni переименовал
+    # «…tierprogress» в «…tierprogress.colorless») — перевод переходит к
+    # свежему правилу, а не теряется как «дубль шаблона».
+    fetched = {r["p"]: r for r in rules}
+    moved = 0
+    kept = []
+    for r in hand:
+        twin = fetched.get(r.get("p"))
+        if twin is None:
+            kept.append(r)
+        elif r.get("r") and not twin.get("r"):
+            twin["r"] = r["r"]
+            moved += 1
+    hand = kept
+    rules = hand + rules
+    print(f"ручных правил перенесено: {len(hand)}; перевод перешёл к новому ключу: {moved}")
+
     pack = {
         "id": "chat_rules",
         "priority": 20,
@@ -298,7 +332,7 @@ def main() -> int:
     print(f"пропущено (не текст):     {skipped_messy}")
     print(f"пропущено (слишком коротких): {skipped_short}")
     print()
-    print(f"записано: {OUT.relative_to(ROOT)}")
+    print(f"записано: {OUT}")
     print()
     # путь к скрипту печатаем полностью: команду часто запускают не из папки проекта
     print("Дальше:")

@@ -47,7 +47,10 @@ CORPUS = ROOT / "data" / "work" / "paragraphs.json"
 
 
 def waiting(paragraphs: list[dict]) -> list[dict]:
-    return [p for p in paragraphs if not p.get("ru") and not p.get("nothing")]
+    # Закрытое шаблоном семьи в игре уже русское — руками его не переводим.
+    import para_templates
+    return [p for p in paragraphs if not p.get("ru") and not p.get("nothing")
+            and not para_templates.closes(p)]
 
 
 def do_export(path: Path, limit: int, contains: str | None) -> int:

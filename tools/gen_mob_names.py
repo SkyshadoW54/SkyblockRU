@@ -106,7 +106,7 @@ CODES = {
 # лишь треть.
 PANEL_COLORS = Path("C:/MultiMC/instances/26.2/.minecraft/config/skyblockru"
                     "/dump/panel-colors.json")
-NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+NUMBER = re.compile(r"\d+(?:[.,]\d+)*", re.ASCII)  # как в моде: только 0-9 (pkey.py)
 
 
 def marked_lines() -> dict[str, list]:

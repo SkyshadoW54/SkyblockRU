@@ -517,7 +517,25 @@ def probes(line: str) -> list[str]:
         wide = nick_generalized(form)
         if wide not in seen:
             seen.append(wide)
+    # ⚠️ И ОБРАТНОЕ: `{s}` в начале ключа — не всегда ник. Сборщик мода
+    # обобщает «[ранг] слово», и под это подходят системные метки сервера:
+    # «[Bazaar] Claimed 1,234 coins from selling…» лежит в очереди как
+    # «{s} {n} coins from selling…» (12.12: 1 625 таких ключей). Правило пишется
+    # под живую строку с «[Bazaar]», и без этих форм инструменты звали бы её
+    # покупкой. Метки — только подтверждённые очередью и symt/BazaarNotifier.
+    if line.startswith("{s}"):
+        for form in list(seen):
+            if form.startswith("{s}"):
+                for tag in SYSTEM_TAGS:
+                    shown = (tag + form[3:]).replace("{n}", samples[0] if samples else "1")
+                    if shown not in seen:
+                        seen.append(shown)
     return seen
+
+
+# Системные метки, которые сборщик принимает за «[ранг] ник» (см. probes)
+SYSTEM_TAGS = ("[Bazaar] Claimed", "[Bazaar] Cancelled", "[Bazaar] Your",
+               "[Bazaar] Sell", "[Bazaar] Buy")
 
 
 def unfill(text: str) -> str:
@@ -790,6 +808,13 @@ def verdict(raw: str, dic: Dictionaries, queue: dict, corpus: dict) -> dict:
         if key in queue["waiting"]:
             return {"status": QUEUED, "where": "from_game.json", "result": ""}
     for key in (line, template):
+        # Абзац семьи, закрытый шаблоном с дыркой имени (98-paragraph-templates,
+        # мод 0.2.41+): в игре русский, хотя своей записи у него нет.
+        if key in corpus.get("templated", ()):
+            import para_templates
+            index = para_templates.shipped()
+            found = index.lookup(line) or index.lookup(para_templates.game_form(key)[0]) or ""
+            return {"status": OK, "where": "шаблон семьи (98-paragraph-templates)", "result": found}
         if key in corpus["nothing"]:
             return {"status": NOTHING, "where": "paragraphs.json: nothing", "result": ""}
         if key in corpus["waiting"]:
@@ -881,14 +906,19 @@ def load_corpus() -> dict:
     """Корпус абзацев: что ждёт перевода, что помечено «нечего»."""
     path = WORK / "paragraphs.json"
     if not path.exists():
-        return {"waiting": set(), "nothing": set()}
+        return {"waiting": set(), "nothing": set(), "templated": set()}
     data = json.loads(path.read_text(encoding="utf-8"))
-    waiting, nothing = set(), set()
+    import para_templates
+    waiting, nothing, templated = set(), set(), set()
     for para in data.get("paragraphs") or []:
         if para.get("ru"):
             continue
+        if para_templates.closes(para):
+            # в игре русское: шаблон семьи (98-paragraph-templates, 13.12)
+            templated.add(para["text"])
+            continue
         (nothing if para.get("nothing") else waiting).add(para["text"])
-    return {"waiting": waiting, "nothing": nothing}
+    return {"waiting": waiting, "nothing": nothing, "templated": templated}
 
 
 def show(text: str, width: int = 74) -> str:
