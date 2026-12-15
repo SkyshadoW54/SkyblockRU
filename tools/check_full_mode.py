@@ -445,6 +445,89 @@ def check_switch() -> list[str]:
     return out_problems
 
 
+def full_only_pairs() -> dict[str, str]:
+    """Имя → перевод, которые есть ТОЛЬКО в словарях режима full.
+
+    Обычный режим держит их английскими (имена NPC, мест, предметов), так что
+    в материалы для обычного перевода они попадать не должны.
+    """
+    sys.path.insert(0, str(ROOT / "tools"))
+    from protected import term_of_rule
+    full: dict[str, str] = {}
+    normal: set[str] = set()
+    for path in sorted(PACKS.rglob("*.json")):
+        if path.name == "index.json":
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        is_full = bool(data.get("group")) or data.get("default") is False
+        for section in ("exact", "glossary"):
+            for key, value in (data.get(section) or {}).items():
+                if not isinstance(value, str) or not value:
+                    continue
+                if is_full:
+                    if re.search("[А-Яа-яЁё]", value) and key != value:
+                        full.setdefault(key, value)
+                else:
+                    normal.add(key)
+        if not is_full:
+            for rule in data.get("regex") or []:
+                term = term_of_rule(rule.get("p", ""))
+                if term:
+                    normal.add(term)
+    return {key: value for key, value in full.items() if key not in normal}
+
+
+def glossary_leaks(text: str, pairs: dict[str, str]) -> list[str]:
+    """Строки глоссария вида «имя = перевод режима full»."""
+    lines = {line.strip() for line in text.splitlines()}
+    return sorted(key for key, value in pairs.items() if f"{key} = {value}" in lines)
+
+
+def check_translator_inputs() -> tuple[list[str], list[str]]:
+    """
+    ⚠️ Переводчики обычного режима не должны видеть словари режима full.
+
+    Беда 12.12: `translate_tooltips.glossary()`, `translate_ai.load_glossary()`
+    и `protected.translated_terms()` читали ВСЕ словари. Глоссарий велел модели
+    «Jerry's Workshop = Мастерская Джерри», «Kuudra = Куудра», «Chocolate =
+    Шоколад», «Magic Find = Магический поиск» (обязателен к соблюдению!), а
+    защита имён снимала с этих имён запрет. Opus 5.5 послушался глоссария и
+    перевёл 11 имён из 26 в пробе. Возвращает (беды, слепота сторожа).
+    """
+    sys.path.insert(0, str(ROOT / "tools"))
+    import protected
+    import translate_ai
+    import translate_tooltips
+    pairs = full_only_pairs()
+    problems: list[str] = []
+    for name, text in (("translate_tooltips.glossary()", translate_tooltips.glossary()),
+                       ("translate_ai.load_glossary()", translate_ai.load_glossary())):
+        leaks = glossary_leaks(text, pairs)
+        if leaks:
+            problems.append(f"{name}: {len(leaks)} терминов режима full в глоссарии "
+                            f"обычного перевода, например {', '.join(leaks[:5])}")
+    terms = protected.translated_terms()
+    leaked = sorted(key for key in pairs if key in terms)
+    if leaked:
+        problems.append(f"protected.translated_terms(): {len(leaked)} имён режима full "
+                        f"сняты с защиты, например {', '.join(leaked[:5])}")
+    # Подсадка: беда обязана найтись, здоровый глоссарий — пройти.
+    sample = {"Jerry's Workshop": "Мастерская Джерри"}
+    blind: list[str] = []
+    if not glossary_leaks("ГЛОССАРИЙ:\nJerry's Workshop = Мастерская Джерри", sample):
+        blind.append("термин режима full в глоссарии")
+    if glossary_leaks("ГЛОССАРИЙ:\nJerry's Workshop = Jerry's Workshop\nFloor = этаж", sample):
+        blind.append("здоровый глоссарий объявлен бедой")
+    if not pairs:
+        blind.append("не нашлось ни одного имени режима full — сравнивать не с чем")
+    return problems, blind
+
+
 def main() -> int:
     group = java_group()
     packs = read_packs()
@@ -526,6 +609,12 @@ def main() -> int:
     if check(healthy, {"x.json"}, {"x.json"}, group, probe_areas):
         blind.append("здоровый случай объявлен бедой")
     blind.extend(blind_mute)
+    inputs, inputs_blind = check_translator_inputs()
+    problems.extend(inputs)
+    blind.extend(inputs_blind)
+    if not inputs:
+        print(f"переводчики обычного режима словарей full не видят: "
+              f"{len(full_only_pairs())} имён сверено с двумя глоссариями и защитой")
 
     print()
     if blind:
@@ -533,9 +622,9 @@ def main() -> int:
         for name in blind:
             print(f"   не поймал: {name}")
     else:
-        print(f"подсадка: {len(probes) + len(mute_probes)} бед из "
-              f"{len(probes) + len(mute_probes)} поймано, "
-              f"{len(mute_healthy) + 1} здоровых случаев прошли")
+        print(f"подсадка: {len(probes) + len(mute_probes) + 1} бед из "
+              f"{len(probes) + len(mute_probes) + 1} поймано, "
+              f"{len(mute_healthy) + 2} здоровых случаев прошли")
 
     print()
     if problems:

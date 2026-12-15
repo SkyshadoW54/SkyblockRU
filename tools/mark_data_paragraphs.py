@@ -51,7 +51,54 @@ CYR = re.compile("[а-яА-ЯёЁ]")
 NUM = re.compile(r"\d+")
 
 # класс -> (признак по тексту куска, признак строки-данных этого класса)
+# Имя предмета: слова с заглавной, римский уровень, связки of/the/de
+# («Precursor Gear», «Cayenne V Book», «Aspect of the End»). Строчное слово
+# в начале или посреди — уже проза, под шаблон не идёт.
+ITEM = r"[A-Z][\w'\-]*(?: (?:[A-Z][\w'\-]*|of|the|de|[IVX]+))*"
+
+# Ник в данных: голый, обобщённый до {s} или с дыркой {n} внутри («Kot{n}»)
+NICK = r"(?:\{s\}|[A-Za-z0-9_{}]{2,24})"
+# Линия-разделитель («-----------------») — не текст и не данные: её не переводят
+# и из-за неё абзац не держат (13.12: 150 абзацев стояли в очереди на одной линии)
+SEPARATOR = re.compile(r"^[-—–=_▬ ]{3,}$")
+
 CLASSES: dict[str, tuple[re.Pattern, re.Pattern | None]] = {
+    # ⚠️ 13.12 — два класса СТОЯТ ПЕРВЫМИ: признак у них по началу куска, а
+    # общий «история Bazaar» ниже ловит слово «ago» где угодно.
+    #
+    # Чужой мод SkyBlockPv дописывает к профилю игрока «(By SkyBlockPv) / Click
+    # to spy on Nick's profile». Текст чужих модов мы не переводим (решение
+    # 08.08) — и покупать его перевод по абзацу на каждый ник тем более незачем:
+    # 812 абзацев, ровно по одному на игрока.
+    "чужой мод SkyBlockPv": (
+        re.compile(r"^\(By SkyBlockPv\)"),
+        re.compile(r"^\(By SkyBlockPv\)$|^Click to spy on " + NICK + r"'s? profile$")),
+    # Списки игроков: «Selected by: / - Nick / - Nick» (кто выбрал этаж, 1 427
+    # абзацев) и «Players: / - Nick / Nick: Mage (50)» (состав группы в поиске
+    # подземелий и Kuudra, гости острова — 3 171). Подпись переводится построчно,
+    # остальное — ники, классы и роли группы («Routeless», «Crowd Control»).
+    "списки игроков (Selected by, Players)": (
+        re.compile(r"^(Selected by:|Players: )"),
+        re.compile(r"^- (?:\[[^\]\s]{1,3}\] )?" + NICK + r"$"
+                   r"|^" + NICK + r": [A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+){0,2}(?: \(\{n\}\))?$")),
+    # 13.12 — три класса чистых данных из верха очереди (по абзацу на игрока или
+    # на день, перевод купить нельзя и незачем):
+    #   «⬛ Area: Hub / ⬛ Server: mini12Q / ⬛ Gems: 0 …» — предпросмотр виджетов
+    #     таба («Hub Widgets Preview»): сам таб переводится своим путём, а тут
+    #     снимок чужих значений;
+    #   «┌-----┐ │10│5M+····xx│ … └-----┘» — график цены Bazaar псевдографикой;
+    #   «You | Nick / R1  STEAL | SPLIT» — история матчей мини-игры.
+    "предпросмотр виджетов таба (⬛)": (
+        re.compile(r"(^|\s)⬛"),
+        re.compile(r"^⬛|^\|$")),
+    "график цены псевдографикой": (
+        re.compile(r"^┌-+┐"),
+        re.compile(r"^[┌└│├╞].*$")),
+    "история матчей (STEAL | SPLIT)": (
+        re.compile(r"\b(STEAL|SPLIT) \| (STEAL|SPLIT)\b"),
+        # раунд без хода («R3      |»), с одним ходом («R3  STEAL |») и скрытым («| ?????»);
+        # соперник — имя из нескольких слов («You | Ubik Von Neumann»)
+        re.compile(r"^R\{n\}\s+(?:STEAL|SPLIT)?\s*\|(?:\s*(?:STEAL|SPLIT|\?+))?$|^\|$|^You \| .+$|^.+ \| You$")),
     "история Bazaar/аукциона": (
         re.compile(r"\b(ago|Seller:|Buy it now|Bidder|Top bid|Cancelled|Instant (Buy|Sell)|Sell Offer|Buy Order)\b"),
         re.compile(r"^by \S+$")),
@@ -61,7 +108,10 @@ CLASSES: dict[str, tuple[re.Pattern, re.Pattern | None]] = {
     "кооп, друзья, участники": (
         re.compile(r"^(Co-op with|Members:|Online Friends:|Online Party Members:)"),
         # ник в списке: голый, с «- », обобщённый до {s} или с дыркой {n} внутри
-        re.compile(r"^(- )?(\{s\}|[A-Za-z0-9_{}]{2,24})$")),
+        # 13.12: и участник с классом или уровнем — «Nick: Mage (50)», «Nick (25)»
+        re.compile(r"^(- )?(\{s\}|[A-Za-z0-9_{}]{2,24})$"
+                   r"|^" + NICK + r": [A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+){0,2}(?: \(\{n\}\))?$"
+                   r"|^" + NICK + r" \(\{n\}\)$")),
     # время «{n}:{n}pm» в корпусе лежит с дырками, а `26-time` держит точные
     # записи на живые «4:30pm» — на экране оно переводится, здесь это данные
     "даты заданий": (
@@ -81,6 +131,37 @@ CLASSES: dict[str, tuple[re.Pattern, re.Pattern | None]] = {
         # пункт добычи: имя предмета или моба, иногда с шансом «({n}%)»;
         # строки характеристик «■ +{n} Mining Speed» — не данные, не берём
         re.compile(r"^[▶•■]\s(?!\+)[^+%]*(\(\{n\}%\))?$")),
+    # ⚠️ Классы ниже — 12.12, после вливания телеметрии (блоков 147 тыс. → 1 млн).
+    # Каждый — семья, где абзацы отличаются только именами предметов и числами,
+    # а строки уже переводятся построчно правилами. Замер до классов: продать
+    # мешки/инвентарь/тайник ~49 тыс. абзацев, Contents ~3 тыс., вклад
+    # кооператива 1,2 тыс., календарь ~1 тыс., «Cost …» ~2 тыс., суперкрафт ~0,7 тыс.
+    "списки продажи (мешки, инвентарь, тайник)": (
+        re.compile(r"^\{n\}x .+? for \{n\}[kMB]? coins\b"),
+        None),
+    "содержимое сундуков наград": (
+        re.compile(r"^Contents "),
+        # предмет, иногда с количеством: «Undead Essence x{n}», «Bonzo Shard»,
+        # «Necromancer's Brooch» — имя английское (решение: имена не переводим)
+        re.compile(r"^" + ITEM + r"(?: x\{n\})?$")),
+    "вклад кооператива": (
+        re.compile(r"^Co-op Contributions:"),
+        re.compile(r"^[A-Za-z0-9_{}]{2,24}: \{n\}(\.\{n\})?[kMB]?$")),
+    "календарь конкурсов": (
+        re.compile(r"^((Early|Late) )?(Spring|Summer|Autumn|Winter) \{n\}(st|nd|rd|th) ○ "
+                   r"|^\{n\}:\{n\} [ap]m-\{n\}:\{n\} [ap]m: "),
+        # культура конкурса: «○ Cactus», «\ue051 Carrot» — материал с заглавной,
+        # остаётся английским; строку времени «8:00 am-9:00 pm: Jacob's…» в игре
+        # переводит правило `26-time`, а здесь её примеряют с «1:1» — не сходится
+        re.compile(r"^(○|[\ue000-\uf8ff]) [A-Z][\w' ]+$"
+                   r"|^\{n\}:\{n\} [ap]m-\{n\}:\{n\} [ap]m: .+$")),
+    "стоимость улучшения": (
+        re.compile(r"^Cost \{n\} [A-Z]"),
+        # «{n} Wither Essence», «Splatter Crux x{n}», «Cayenne V Book ✖»
+        re.compile(r"^(?:\{n\} " + ITEM + r"|" + ITEM + r"(?: x\{n\})?)(?: [✔✖])?$")),
+    "списки суперкрафта": (
+        re.compile(r"^[✔✖] \{n\}/\{n\} "),
+        re.compile(r"^[✔✖] \{n\}/\{n\} .+$")),
 }
 
 
@@ -108,7 +189,7 @@ def classify(row: dict, dic: status.Dictionaries) -> tuple[str | None, list[str]
         left = []
         for raw in row.get("lines") or []:
             line = str(raw).strip()
-            if not line or NUM.fullmatch(line.replace("{n}", "0")):
+            if not line or NUM.fullmatch(line.replace("{n}", "0")) or SEPARATOR.fullmatch(line):
                 continue
             if covered(line, dic):
                 continue

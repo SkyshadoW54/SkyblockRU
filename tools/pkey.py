@@ -25,7 +25,12 @@ import unicodedata
 
 # ⚠️ Ровно как в моде: цифры и разделители ВНУТРИ числа. Знак процента,
 # значок и скобки остаются снаружи — они часть текста, а не значения.
-NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+# ⚠️ re.ASCII ОБЯЗАТЕЛЕН (11.11): питоновский `\d` ловит ЛЮБУЮ десятичную
+# цифру Юникода, джавовский — только 0-9. Hypixel рисует значки цифрами
+# чужих алфавитов («Applies the ४ Fighting booster» — деванагари, «Golden
+# Chili Pepper ৫» — бенгальская). Без флага ключ корпуса получал `{n}`, мод
+# держал «४» — перевод с дыркой лёг на живой ключ, и на экране вышло «{n}».
+NUMBER = re.compile(r"\d+(?:[.,]\d+)*", re.ASCII)
 
 # §-коды: в ключ они не входят никогда — один и тот же текст Hypixel красит
 # по-разному у разных предметов, и с кодами словарь не совпал бы.
@@ -52,7 +57,9 @@ def key_of(lines: list[str], generalise: bool = True) -> str:
     разойдётся с модом. Пустые строки сюда не передают: по ним кусок режется.
     """
     joined = " ".join(strip_codes(str(line)).strip() for line in lines).strip()
-    joined = re.sub(r"\s+", " ", joined)
+    # ⚠️ Двойные пробелы ВНУТРИ строки НЕ схлопываем (12.12, ревизия пары 2):
+    # мод (`Paragraphs.key`) их хранит — «Ability: X  RIGHT CLICK». Схлопывание
+    # давало 581 ключ корпуса и 195 ключей словарей, которых мод не строит.
     return generalize(joined) if generalise else joined
 
 
@@ -120,6 +127,9 @@ def main() -> int:
         (["§7Grants §a+20%§7 chance", "§7to catch §dSea Creatures§7."],
          "Grants +{n}% chance to catch Sea Creatures."),
         (["Health: +293 (+40)"], "Health: +{n} (+{n})"),
+        # двойной пробел внутри строки — как в моде, не схлопывать
+        (["§6Ability: Instant Heal  §e§lRIGHT CLICK", "§7Heal for §c42"],
+         "Ability: Instant Heal  RIGHT CLICK Heal for {n}"),
         (["You will earn 2% interest", "for your first 2 million coins."],
          "You will earn {n}% interest for your first {n} million coins."),
     ]

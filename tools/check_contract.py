@@ -200,6 +200,65 @@ def check_list_marks() -> int:
     return 1
 
 
+HOLE_IN_TEXT = re.compile(r"\{([ns])\}")
+PACKS_DIR = ROOT / "src" / "main" / "resources" / "assets" / "skyblockru" / "packs"
+
+
+def extra_holes(key: str, value: str) -> dict[str, int]:
+    """Дырки перевода, которых нет в ключе: мод выведет их БУКВАЛЬНО («{n}»)."""
+    have = {h: HOLE_IN_TEXT.findall(key).count(h) for h in "ns"}
+    want = {h: HOLE_IN_TEXT.findall(value).count(h) for h in "ns"}
+    return {h: want[h] - have[h] for h in "ns" if want[h] > have[h]}
+
+
+def check_holes() -> int:
+    """Числа — как в моде, дырки перевода — из ключа (11.11).
+
+    ⚠️ Беда, ради которой написано: питоновский `\\d` ловит цифры любого
+    алфавита, джавовский — только 0-9. Hypixel рисует значки деванагари
+    («Applies the ४ Fighting booster»): корпус обобщил «४» в `{n}`, мод —
+    нет, перевод с дыркой лёг на живой ключ, и игроки видели «{n}» на экране.
+    Остальная проверка этого не видит: она сама обобщает числа питоном.
+    """
+    import pkey  # ленивый импорт: тот же модуль, что строит ключи корпуса
+
+    print("\n=== числа как в моде, дырки перевода — из ключа ===")
+    problems = 0
+    # подсадка обоих краёв: чужая цифра остаётся, обычное число обобщается
+    cases = [("Applies the ४ Fighting booster", "Applies the ४ Fighting booster"),
+             ("Golden Chili Pepper ৫", "Golden Chili Pepper ৫"),
+             ("Grants +12.5% x 5,000", "Grants +{n}% x {n}")]
+    for raw, want in cases:
+        got = pkey.NUMBER.sub("{n}", raw)
+        if got != want:
+            problems += 1
+            print(f"  ! pkey.NUMBER: {raw!r} -> {got!r}, а мод даст {want!r}")
+    if extra_holes("Tier 5", "Уровень {n}") != {"n": 1} or extra_holes("Tier {n}", "Уровень {n}"):
+        problems += 1
+        print("  ! extra_holes сломан: подсадка не сработала")
+
+    bad = []
+    for path in sorted(PACKS_DIR.rglob("*.json")):
+        if path.name == "index.json":
+            continue
+        try:
+            pack = json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            continue
+        for section in ("exact", "paragraphs", "glossary"):
+            for key, value in (pack.get(section) or {}).items():
+                if isinstance(value, str) and extra_holes(key, value):
+                    bad.append((path.name, section, key, value))
+    if bad:
+        problems += 1
+        print(f"  ! в переводе дырка, которой нет в ключе: {len(bad)} — на экране выйдет «{{n}}»")
+        for name, section, key, value in bad[:5]:
+            print(f"      {name} [{section}] {key[:70]!r}\n        -> {value[:80]!r}")
+    if not problems:
+        print("  в порядке: подсадка 3 + 2 сработала, лишних дырок в словарях 0")
+    return problems
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -304,6 +363,7 @@ def main() -> int:
         print(f"  абзацами закрыто {covered * 100 // len(mod_keys)}% того, что мод спрашивает")
 
     problems += check_list_marks()
+    problems += check_holes()
 
     print(f"\nитого замечаний: {problems}")
     return 1 if problems else 0

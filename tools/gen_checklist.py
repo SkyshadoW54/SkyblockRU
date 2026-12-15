@@ -106,6 +106,11 @@ DECISIONS = {
     # Garden — защищённое имя, падеж берёт русская подпорка «уровня»
     "Reach Garden Level IV. ({n}/{n})":
         "Достигни уровня Garden IV. ({n}/{n})",
+    # ⚠️ 12.12: правило 20-ui «(.+) Collection» -> «Коллекция $1» берёт и то,
+    # что коллекцией не названо: задание Rift («Things to do: ⇨ Unlock
+    # Timite Collection») и переключатель меню коллекций.
+    "Unlock Timite Collection": "Открой коллекцию Timite",
+    "Show Last Earned Collection": "Показывать последнюю полученную коллекцию",
     "\ue074 Arthropod": "\ue074 Членистоногий",
     "\ue076 Cubic": "\ue076 Кубический",
     "\ue081 Skeletal": "\ue081 Костяной",
@@ -277,6 +282,27 @@ def collect() -> tuple[dict[str, str], list[tuple[str, list[str]]]]:
     # закрытой и убирает ключ из очереди — и на следующей пересборке брать
     # перевод уже неоткуда. Спасает АРХИВ: он не чистится по построению,
     # ровно для таких случаев и заведён.
+    #
+    # ⚠️⚠️ НО ТОЛЬКО ТО, ЧЕГО НЕ РЕШАЕТ НИКТО ДРУГОЙ (12.12). Телеметрия игроков
+    # принесла 20 500 заголовков (было 212 своих), и шаг потащил из архива
+    # 2 695 записей: 870 повторов того, что уже переводит 90-from-game, и
+    # переводы, которые обычный режим НАРОЧНО держит английскими, — контакты
+    # Abiphone (`Builder` -> «Строитель»), мобы по отдельности (`Ghast`,
+    # `[Lv{n}] Creeper` — их переводит только full), перековка `Unyielding`
+    # (в 41-headers записана как есть). С priority 5 они перебили бы решения.
+    # Поэтому пропускаем ключ, если другой словарь даёт:
+    #   * ТОТ ЖЕ текст — повтор ничего не добавляет, а круга нет: 90 держит
+    #     ключ в очереди сам;
+    #   * ТОЖДЕСТВО — это решение «как есть» (`Unyielding` в 41-headers,
+    #     `Seeds VII` в 47-collections), и priority 5 не вправе его отменять.
+    # ⚠️ Отличающийся перевод НЕ повод пропускать: чаще всего это широкое
+    # правило («Collect All» -> «Собери All»), и архив переводит лучше. Такие
+    # случаи печатает «ПЕРЕБИВАЕТ соседей» — их смотреть глазами.
+    # ⚠️ Фильтр «ключ есть в словаре full» пробовал — снимал и законное
+    # (`Bat`, `Bestiary`, `Daily Grind`): 04-full-strings полон обычных фраз.
+    # Имена NPC правятся в рабочем файле (`asis` архива), а не здесь.
+    global SKIPPED_KNOWN, SKIPPED_FULL
+    SKIPPED_KNOWN = SKIPPED_FULL = 0
     keys = buttons()
     for path in (QUEUE, ARCHIVE):
         if not path.exists():
@@ -288,15 +314,35 @@ def collect() -> tuple[dict[str, str], list[tuple[str, list[str]]]]:
                     continue
                 if key not in keys or not isinstance(value, str) or not value.strip():
                     continue
-                pairs.setdefault(key, value)
+                if key in pairs:
+                    continue
+                hit = status.lookup(key, dic)
+                if hit and hit[0] == key:
+                    SKIPPED_FULL += 1          # «как есть» — чужое решение
+                    continue
+                if hit and hit[0] == value:
+                    SKIPPED_KNOWN += 1         # тот же текст уже есть
+                    continue
+                pairs[key] = value
 
     for tail, ru in EXTRA.items():
         pairs.setdefault(tail, ru)
+
+    # ⚠️ Знак ✔/✖ — только хвостам СЕМЬИ: тем, что пришли со знаком (шаги
+    # 1–2), видены со знаком в игре, решены руками или стоят в EXTRA. Голому
+    # заголовку из шага 4 пара «✔ X»/«✖ X» не нужна: 12.12 так вышло 1 682
+    # записи, которых игра не показывала ни разу.
+    global MARK_TAILS
+    MARK_TAILS = (set(variants) | {tail_of(line) for line in seen_lines()}
+                  | set(DECISIONS) | set(EXTRA))
 
     return pairs, clashes
 
 
 FROM_BARE = 0
+SKIPPED_KNOWN = 0
+SKIPPED_FULL = 0
+MARK_TAILS: set[str] = set()
 
 
 # ⚠️ ЖЕЛЕЗНЫЙ ПРИЗНАК НАСТРОЙКИ, и его даёт САМ СЕРВЕР: Hypixel пишет
@@ -366,8 +412,9 @@ def build(pairs: dict[str, str]) -> dict[str, str]:
     for tail, ru in sorted(pairs.items()):
         if ru == tail:
             continue                      # тождественная запись бесполезна
-        for mark in MARKS:
-            exact[f"{mark} {tail}"] = f"{mark} {ru}"
+        if tail in MARK_TAILS:
+            for mark in MARKS:
+                exact[f"{mark} {tail}"] = f"{mark} {ru}"
         if tail in keys and tail not in known:
             exact[tail] = ru
     return exact
@@ -413,6 +460,8 @@ def main() -> int:
     print("хвостов с переводом: %d  (из них %d — перевод знал ГОЛЫЙ хвост,"
           " знак просто мешал совпасть)" % (len(pairs), FROM_BARE))
     print("записей в словаре:   %d  (по две на хвост)" % len(exact))
+    print("голых заголовков из архива пропущено: %d — тот же текст в другом словаре,"
+          " %d — там решено «как есть»" % (SKIPPED_KNOWN, SKIPPED_FULL))
     covered = sum(1 for line in seen if line in exact)
     print("строк семьи из игры: %d, закрывается словарём: %d"
           % (len(seen), covered))

@@ -42,7 +42,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import protected  # noqa: E402
-from translate_ai import MODEL, SCHEMA, note_usage, report_usage  # noqa: E402
+from translate_ai import MODEL, PRICES, SCHEMA, note_usage, report_usage  # noqa: E402
 
 _CLIENT = None
 
@@ -299,7 +299,7 @@ def build_user(chunk: list[dict]) -> str:
 
 def ask(system: list[dict], user: str) -> dict[int, str]:
     response = client().messages.create(
-        model=MODEL, max_tokens=8000, system=system,
+        model=MODEL, max_tokens=16000, system=system,  # размышления тоже едят лимит
         output_config={"format": {"type": "json_schema", "schema": SCHEMA},
                        "effort": "high"},
         messages=[{"role": "user", "content": user}])
@@ -317,9 +317,10 @@ def ask(system: list[dict], user: str) -> dict[int, str]:
 
 STATE = ROOT / "data" / "work" / "_dialogue_batch.json"
 
-# Batch API — та же модель и тот же запрос, но вдвое дешевле. Цены с прайса:
-# вход $2.50, выход $12.50, чтение кэша $0.25, запись кэша $3.125 за миллион.
-BATCH_PRICE = {"in": 2.50, "out": 12.50, "cache_read": 0.25, "cache_write": 3.125}
+# Batch API — та же модель и тот же запрос, но вдвое дешевле. Цены берём из
+# таблицы translate_ai по модели: прежде здесь стояли числа Opus 5, и после
+# смены модели (12.12) отчёт врал бы о стоимости.
+BATCH_PRICE = {key: price / 2 for key, price in PRICES[MODEL].items()}
 
 
 def batch_cost(totals: dict) -> float:
@@ -448,7 +449,7 @@ def main() -> int:
         # в файл СРАЗУ после первого задания — если второе сорвётся, работа
         # уже сохранена и деньги не пропадут.
         def params(system_part, user_text):
-            return {"model": MODEL, "max_tokens": 8000, "system": system_part,
+            return {"model": MODEL, "max_tokens": 32000, "system": system_part,
                     "output_config": {"format": {"type": "json_schema",
                                                  "schema": SCHEMA}, "effort": "high"},
                     "messages": [{"role": "user", "content": user_text}]}

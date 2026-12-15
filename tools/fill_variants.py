@@ -99,11 +99,29 @@ def with_star(ru: str, need: bool) -> str | None:
     if has == need:
         return ru
     if need:
-        # звезду ставим В НАЧАЛО, перед первым видимым знаком, сохраняя коды
+        # звезду ставим В НАЧАЛО, перед первым видимым знаком, сохраняя коды.
+        # ⚠️ Звезда министра у сервера ЗОЛОТАЯ (§6), а имя перка — своим цветом:
+        # 13 из 13 оригиналов живого дампа 26.2 (13.12). Раньше звезда вставала
+        # ПОСЛЕ кодов и брала цвет имени («§b✯ Fishing XP Buff») — так в корпус
+        # попали 24 варианта с цветной звездой. Плоский перевод не трогаем:
+        # цвет ему угадывает мод, и «✯» он находит дословно.
         match = re.match(r"^((?:§.)*)(.*)$", ru, re.S)
-        return f"{match.group(1)}{STAR} {match.group(2)}"
+        lead, rest = match.group(1), match.group(2)
+        colours = list(re.finditer("§[0-9a-fA-F]", lead))
+        if not colours:
+            return f"{lead}{STAR} {rest}"
+        last = colours[-1].start()
+        return f"{lead[:last]}§6{STAR} {lead[last:]}{rest}"
     # звезда есть, а в оригинале её нет — убираем вместе с пробелом за ней
     return re.sub(re.escape(STAR) + r"\s*", "", ru, count=1)
+
+
+# подсадка обоих краёв: размеченный перевод — звезда золотая, имя прежним цветом;
+# плоский — как был; снятие звезды не задето
+assert with_star("§7§bFishing XP Buff§7 Даёт", True) == "§7§6✯ §bFishing XP Buff§7 Даёт"
+assert with_star("§6§lИмя", True) == "§6✯ §6§lИмя"
+assert with_star("Marauder Сундуки", True) == "✯ Marauder Сундуки"
+assert with_star("§7§6✯ §bИмя", False) == "§7§6§bИмя"
 
 
 def main() -> int:

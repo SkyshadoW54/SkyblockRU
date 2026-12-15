@@ -46,6 +46,8 @@ DUMP = Path("C:/MultiMC/instances/26.2/.minecraft/config/skyblockru/dump/tooltip
 PACKS = ROOT / "src" / "main" / "resources" / "assets" / "skyblockru" / "packs"
 LANG = "ru_ru"
 OUT = "97-enchant-sections.json"
+# те же секции с русским именем зачарования — словарь режима full (только на машине автора)
+FULL_OUT = "87-full-enchant-sections.json"
 INDEX = PACKS / "index.json"
 
 # ⚠️ Пишем СВОЙ СЛОВАРЬ, а не корпус. Первый заход клал секции в
@@ -186,6 +188,89 @@ BODIES = {
 }
 
 
+# ⚠️ ОПИСАНИЯ С РАЗМЕТКОЙ ЦВЕТА (13.12). Игрок прислал нагрудник: в секции
+# «Reflection V» слово «интеллекта» серое, имя зачарования слиплось с текстом.
+# Причина — секция лежала ПЛОСКОЙ: мод красит такую догадкой (число и значок
+# находит, переведённое слово нет), а без §-кода после заголовка не работает
+# `markedHeadEnds` — заголовок не отделяется. Замер ревизией экрана: у плоских
+# секций догадка удалась в 18 случаях из 54.
+#
+# Цвета взяты из ОРИГИНАЛА — куски живых дампов (`paragraph-colors.json`),
+# вырезанные из блоков зачарований по заголовкам; у каждого описания раскраска
+# одна на все уровни. Ключ — описание БЕЗ значков, как у `BODIES`; значки —
+# метками {iN}. Таблица сильнее и нарезки купленных абзацев, и `BODIES`:
+# нарезка режет §-коды по границе секции («Respite V§c Даёт … §7» — весь текст
+# красный), а здесь разметка выверена по оригиналу.
+COLOURED = {
+    "Grants +{n} Health Regen while out of combat.":
+        "Даёт §c+{n}{i1} к восстановлению здоровья§7 вне боя.",
+    "Grants +{n} Mining Fortune, which increases your chance for multiple drops.":
+        "Даёт §6+{n}{i1} Mining Fortune§7, что повышает шанс получить несколько предметов добычи.",
+    "Grants +{n} Cold Resistance.":
+        "Даёт §b+{n}{i1} к сопротивлению холоду§7.",
+    "Grants +{n} Speed.":
+        "Даёт §a+{n}§7 §f{i1} к скорости§7.",
+    "Grants +{n} Intelligence.":
+        "Даёт §b+{n}{i1} к интеллекту§7.",
+    "Increases Crit Damage by {n}%.":
+        "Повышает §9{i1} урон крита§7 на §a{n}%§7.",
+    "Increases the chance for Monsters to drop their armor by {n}%.":
+        "Повышает шанс, что монстры уронят свою броню, на §a{n}%§7.",
+    "Increases melee damage dealt by {n}%.":
+        "Повышает урон в ближнем бою на §a{n}%§7.",
+    "Grants +{n} Mining Speed.":
+        "Даёт §a+{n}§7 §6{i1} к Mining Speed§7.",
+    "Grants +{n} Farming Fortune and +{n} Bonus Pest Chance, which increases your "
+    "chance to spawn bonus Pests on The Garden.":
+        "Даёт §6+{n}{i1} Farming Fortune§7 и §2+{n}{i2} Bonus Pest Chance§7, что повышает "
+        "шанс появления дополнительных §2{i3} Pests§7 в §aThe Garden§7.",
+    "During the day, +{n} Overbloom. During the night, -{n}% Visitor Cooldown.":
+        "Днём §e+{n}{i1} Overbloom§7. Ночью §b-{n}% к перезарядке посетителей§7.",
+    "When falling below {n}% Health: - Gain +{n}% Defense for {n}s. - Regen {n} Vitality. Cooldown: {n}s":
+        "При падении ниже §c{n}%{i1} здоровья§7: §8-§7 даёт §a+{n}% к {i2} защите§7 на §a{n} с§7. "
+        "§8-§7 восстанавливает §4{n}{i3} живучести§7. §8Перезарядка: {n} с",
+    "Grants a {n}% chance to rebound {n}% of damage dealt back at the attacker.":
+        "Дают §a{n}%§7 шанс отразить §a{n}%§7 полученного урона обратно в атакующего.",
+    "Grants +{n} Intelligence. Grants +{n} True Defense. When damaged by an arrow, "
+    "deal {n}x your Intelligence to its shooter.":
+        "Даёт §b+{n}{i1} к интеллекту§7. Даёт §f+{n}{i2} к истинной защите§7. При получении урона "
+        "от стрелы наносит стрелявшему урон, равный §b{n}x§7 твоего §b{i3} интеллекта§7.",
+    # оригинал целиком серый — разметка нужна только затем, чтобы отделился заголовок
+    "Causes timid creatures that normally flee to remain still.":
+        "Заставляет пугливых существ, которые обычно убегают, оставаться на месте.",
+    "Grants +{n} True Defense.":
+        "Даёт §f+{n}{i1} к истинной защите§7.",
+    "Grants +{n} Pressure Resistance.":
+        "Даёт §9+{n}{i1} к сопротивлению давлению§7.",
+    # нарезка купленного давала то «+{n}§f◆ к истинной защите от огня», то «Истинной защиты против огня»
+    "Grants +{n} True Defense against fire and lava.":
+        "Даёт §f+{n}{i1} к истинной защите§7 от огня и лавы.",
+}
+
+# «Имя Уровень» и описание в ключе секции: имя — до первого римского числа
+SECTION_KEY = re.compile(r"^([A-Z][A-Za-z' -]*? [IVXLC]+) (.+)$")
+
+
+def repaint(made: dict[str, str]) -> int:
+    """Заменить секции с выверенным описанием на размеченные цветом (`COLOURED`)."""
+    changed = 0
+    for key in list(made):
+        match = SECTION_KEY.match(key)
+        if not match:
+            continue
+        head, body = match.groups()
+        russian = COLOURED.get(without_icons(body))
+        if russian is None:
+            continue
+        # «Заголовок§7 …»: первый §-код после имени и есть граница заголовка для
+        # мода; цвет самого имени он берёт из оригинала (синий или серый)
+        value = f"{head_translation(head)}§7 {put_icons(russian, body)}"
+        if value != made[key]:
+            made[key] = value
+            changed += 1
+    return changed
+
+
 # Значок Hypixel: приватная зона юникода плюс обычные символы, которыми он
 # помечает характеристики (❤ ❈ ☘ ✎ ⚔ …). Признак — КАТЕГОРИЯ символа, а не
 # диапазон: это уже записано в граблях про restore_icons.
@@ -317,7 +402,24 @@ def main() -> int:
 
     data = json.loads(CORPUS.read_text(encoding="utf-8"))
     paragraphs = data.get("paragraphs") or []
-    known = {para["text"] for para in paragraphs}
+    # ⚠️ «ИЗВЕСТЕН КОРПУСУ» — ЭТО «ПЕРЕВЕДЁН В КОРПУСЕ», А НЕ «ВСТРЕЧАЕТСЯ В НЁМ» (13.12).
+    # Раньше здесь стояли ВСЕ ключи корпуса. После вливания телеметрии (корпус
+    # вырос в девять раз) туда попали сотни секций как ОТДЕЛЬНЫЕ абзацы без
+    # перевода — и генератор перестал их собирать: «ключ уже есть в корпусе».
+    # Перезапуск 13.12 выбросил 111 секций, из них 37 остались бы английскими
+    # (Reflection — все десять уровней). Защита от затирания цветного перевода
+    # корпуса при этом цела: ниже выбрасываются ключи, у которых в корпусе
+    # есть ПЕРЕВОД.
+    # …и перевод этот С ЦВЕТОМ: плоскому абзацу корпуса размеченная секция не
+    # уступает (см. отбор `clash` ниже), поэтому собирать её всё равно надо.
+    known = {para["text"] for para in paragraphs if "§" in (para.get("ru") or "")}
+    # ⚠️ ПРЕЖНИЕ ЗАПИСИ ПЕРЕНОСИМ: дамп редеет (железное правило проекта), и
+    # секция, собранная в прошлый раз из подсказки, которой в дампе уже нет,
+    # иначе пропала бы молча — 14 таких при том же перезапуске.
+    previous_path = PACKS / LANG / OUT
+    previous: dict[str, str] = {}
+    if previous_path.exists():
+        previous = json.loads(previous_path.read_text(encoding="utf-8")).get("paragraphs") or {}
 
     made: dict[str, str] = {}
     # ⚠️ Сперва режем УЖЕ КУПЛЕННЫЕ абзацы: переводы отдельных зачарований
@@ -343,7 +445,8 @@ def main() -> int:
                 body = pkey.generalize(" ".join(body_rows))
                 seen_bodies.add(body)
                 # Сопоставляем по форме БЕЗ значков, значки вернём из оригинала
-                russian = BODIES.get(without_icons(body))
+                # размеченное описание — тоже описание: у половины из них в BODIES пары нет
+                russian = BODIES.get(without_icons(body)) or COLOURED.get(without_icons(body))
                 if not russian:
                     continue
                 key = pkey.key_of(run[at:stop])
@@ -351,9 +454,18 @@ def main() -> int:
                     continue
                 made[key] = f"{head_translation(clean[at])} {put_icons(russian, body)}"
 
+    carried = 0
+    for key, value in previous.items():
+        if key not in made and key not in known:
+            made[key] = value
+            carried += 1
+    print(f"перенесено прежних записей, которых нет в сегодняшних источниках: {carried}")
+
     print(f"описаний переведено руками: {len(BODIES)}")
     print(f"описаний встретилось в дампе: {len(seen_bodies)}")
     print(f"собрано по встреченным уровням: {len(made)}")
+    repainted = repaint(made)
+    print(f"описаний с выверенной разметкой цвета: {len(COLOURED)}; секций перекрашено: {repainted}")
     grown = spread_levels(made, known)
     print(f"добавлено ДРУГИХ УРОВНЕЙ тех же зачарований: {grown}")
     print(f"НОВЫХ секций собрано: {len(made)}")
@@ -383,11 +495,21 @@ def main() -> int:
     # выбрасываем здесь, а не спорим приоритетами.
     corpus_ready = {para["text"]: para.get("ru") for para in paragraphs
                     if para.get("ru")}
-    clash = [key for key in made if key in corpus_ready]
+    # ⚠️ …НО ТОЛЬКО ЕСЛИ ПЕРЕВОД КОРПУСА С ЦВЕТОМ (13.12). После покупки 13.12 в
+    # корпусе появились ПЛОСКИЕ переводы тех же ключей, и защита «не затирать
+    # корпус» обернулась обратной бедой: размеченная секция уступала плоскому
+    # абзацу (Cayenne III, Replenish I — 4 секции теряли разметку, ещё 5 не
+    # получали её). Уступаем корпусу, когда он цветной — или когда и у нас
+    # цвета нет: тогда выигрывать нечем.
+    clash = [key for key in made
+             if key in corpus_ready and ("§" in corpus_ready[key] or "§" not in made[key])]
     for key in clash:
         del made[key]
     if clash:
         print(f"не беру (эти абзацы уже есть в корпусе, там перевод с цветом): {len(clash)}")
+    kept_over_flat = sum(1 for key in made if key in corpus_ready)
+    if kept_over_flat:
+        print(f"оставляю поверх ПЛОСКОГО перевода корпуса (у секции цвет есть): {kept_over_flat}")
 
     pack = {
         "id": "enchant_sections",
@@ -402,6 +524,17 @@ def main() -> int:
         "only": ["item_lore"],
         "paragraphs": made,
     }
+    # ⚠️ ЧИСЛО ДО И ПОСЛЕ. Прежний ключ вправе исчезнуть только потому, что
+    # корпус теперь сам несёт его перевод; любой другой пропавший — потеря.
+    lost = [key for key in previous if key not in made and key not in corpus_ready]
+    print(f"секций было {len(previous)}, стало {len(made)}; ушло в корпус "
+          f"{sum(1 for key in previous if key not in made and key in corpus_ready)}, потеряно {len(lost)}")
+    if lost:
+        print("⚠️ СТОП: секции пропали без замены — файл не тронут:")
+        for key in lost[:8]:
+            print("   ", key[:100])
+        return 2
+
     out = PACKS / LANG / OUT
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -416,6 +549,58 @@ def main() -> int:
         listing.sort()
         INDEX.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"вписано в index.json: {OUT}")
+
+    # ---- те же секции для РЕЖИМА FULL: русское имя зачарования в заголовке ----
+    #
+    # ⚠️ Зачем отдельный словарь (13.12). Секция несёт заголовок прямо в
+    # переводе: «Reflection V§7 Даёт …». В обычном режиме имя английское по
+    # решению игрока, а в режиме full на нагруднике рядом стояли «Оздоровление
+    # V», «Истинная броня I» (их давал `86-full-paragraphs`) и английское
+    # «Reflection V» — у его секции режимной версии не было.
+    # Берём только секции, где менять нужно ОДНО имя: тело уже целиком русское.
+    # Если в теле остался жаргон («Mining Fortune», «Overbloom»), режиму нужна
+    # ручная версия с падежом (`gen_full_paragraphs`), и подмена одного имени
+    # дала бы полуперевод — такие не трогаем. Ключи, которые уже есть в
+    # `86-full-paragraphs`, не берём: priority у словарей равный, спорить нечем.
+    full_out = PACKS / LANG / FULL_OUT
+    names_path = PACKS / LANG / "77-sb-enchants.json"
+    ready_path = PACKS / LANG / "86-full-paragraphs.json"
+    names = (json.loads(names_path.read_text(encoding="utf-8")).get("exact") or {}) if names_path.exists() else {}
+    ready = (json.loads(ready_path.read_text(encoding="utf-8")).get("paragraphs") or {}) if ready_path.exists() else {}
+    full: dict[str, str] = {}
+    for key, value in made.items():
+        match = SECTION_KEY.match(key)
+        if not match or key in ready:
+            continue
+        head = match.group(1)
+        name, level = head.rsplit(" ", 1)
+        russian_name = names.get(name)
+        if not russian_name or not value.startswith(head):
+            continue                    # ванильное имя уже русское, либо режим его не знает
+        rest = value[len(head):]
+        if re.search("[A-Za-z]{2,}", pkey.strip_codes(rest).replace("{n}", "")):
+            continue                    # в теле жаргон — подмена одного имени дала бы полуперевод
+        if re.search("[A-Za-z]{2,}", russian_name):
+            continue                    # имя переведено наполовину («Истребитель Pests»)
+        full[key] = f"{russian_name} {level}{rest}"
+    full_out.write_text(json.dumps({
+        "id": "full_enchant_sections",
+        "priority": 19,
+        "default": False,
+        "group": "full",
+        "about": "Секции зачарований с русскими именами в заголовке (Reflection V -> Отражение V)",
+        "_comment": "Сгенерировано tools/gen_enchant_sections.py из 97-enchant-sections и "
+                    "77-sb-enchants: то же описание, в заголовке — режимное имя зачарования. "
+                    "Только секции, где тело уже целиком русское. Правь генератор.",
+        "only": ["item_lore"],
+        "paragraphs": full,
+    }, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"записано: {full_out.relative_to(ROOT)}  ({len(full)} секций для режима full)")
+    if FULL_OUT not in listing:
+        listing.append(FULL_OUT)
+        listing.sort()
+        INDEX.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"вписано в index.json: {FULL_OUT}")
     return 0
 
 

@@ -20,7 +20,7 @@ def check(quiet: bool = False) -> bool:
 
     if not key:
         print("Ключ не задан (переменная ANTHROPIC_API_KEY пуста).", file=sys.stderr)
-        print("  1. Создай ключ на console.anthropic.com -> API keys", file=sys.stderr)
+        print("  1. Создай ключ: https://platform.claude.com/keys/api-keys", file=sys.stderr)
         print('  2. setx ANTHROPIC_API_KEY "вставь-сюда-ключ-целиком"', file=sys.stderr)
         print("  3. ЗАКРОЙ окно терминала и открой новое", file=sys.stderr)
         return False

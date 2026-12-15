@@ -105,6 +105,34 @@ STRUCTURAL = [
     re.compile(r"^(\{n\}(?:st|nd|rd|th) Place - )(\S+)( - )"),
     # второй ник в приглашении: первый уже обобщён модом
     re.compile(r"^(.*\{s\} invited )(\S+)( to the party)"),
+    # ⚠️ 13.12: ДВА АБЗАЦА С НИКОМ, КУПЛЕННЫЕ ВМЕСТЕ С ИМЕНЕМ. «Co-op: Invited
+    # <ник>» и «A letter of recommendation from Dean advocating for
+    # <ник> to join the Mage faction!» лежали в `96-paragraphs` с переводом
+    # (14 записей) и были выложены: ник из одних строчных букв признаку
+    # «буквы с цифрой» не виден, а этих структур здесь не было. Нашла ревизия
+    # экрана (английская проза в купленном переводе), а не этот сторож.
+    re.compile(r"^(Co-op: Invited )(\S+)($)"),
+    # «Invited you!» — обращение к игроку, а не ник
+    re.compile(r"^(Invited )(?!you\b)(\S+)($)"),
+    re.compile(r"^(A letter of recommendation from \S+ advocating for )(\S+)( to join )"),
+    # ⚠️ ЕЩЁ ОДИННАДЦАТЬ ФОРМ — 13.12, после основного прогона API. Очередь
+    # держала эти строки непереведёнными, и в словарь они не попадали; перевод
+    # их купил, и `export_pack` понёс бы чужие имена в 90-from-game. Признак
+    # «буквы с цифрой» видел только часть («AMETHYST_MINION»), а «ESSENCE!
+    # ifakedthisone found…», «DemosNamesGo died.» и «/guild accept wordnick!»
+    # проходили. Нашлось сравнением: та же фраза в очереди стоит с РАЗНЫМИ
+    # словами на этом месте (`_run_20261212/nick_shape_hits.json`).
+    re.compile(r"^()(\S+)( (?:died|drowned|reconnected|disconnected|fainted from pressure)\.)$"),
+    re.compile(r"^(Trading with )(\S+?)(\. .*)$"),
+    re.compile(r"^(ESSENCE! )(\S+)( found )"),
+    re.compile(r"^(Click here to accept or type /guild accept )(\S+?)(!?)$"),
+    re.compile(r"^(The friend request (?:from|to) )(\S+)( has expired)"),
+    re.compile(r"^()(\S+)( selected the \S+ Class!)"),
+    re.compile(r"^()(\S+)( has already bid this amount)"),
+    re.compile(r"^(Your tether with )(\S+)( healed you)"),
+    re.compile(r"^(\{s\} the Omniscient: )(\S+)( (?:answered|chose) )"),
+    # окно обмена/дуэли: «You», пробелы до столбца, ник соперника
+    re.compile(r"^(You {2,})(\S+)()$"),
 ]
 
 # служебные слова, которые под признак попадают, но ником не являются
@@ -116,6 +144,10 @@ NOT_NICK = {
     # дисков («C418 - cat»). Под признак «буквы с цифрой» попадает, ником
     # не является, и удалять такие записи нельзя.
     "c418",
+    # ⚠️ ИМЯ ПОЛЯ, а не ник: «Click to inspect! collected_coins: {n}L».
+    # 13.12 сторож удалил этот переведённый абзац из корпуса, и check_shrink
+    # поймал пропажу перевода, бывшего в jar 0.2.40.
+    "collected_coins",
     # ⚠️ «☠ You died.» — это САМ ИГРОК, а не ник: Hypixel пишет так о твоей
     # смерти, о чужой пишет «☠ <ник> died». Структурный признак их не
     # различает, поэтому слово названо явно.
@@ -464,6 +496,10 @@ def main() -> int:
             did, dup = generalize_in(path, sections, known)
             if did or dup:
                 print("  %-28s +%d обобщено  (источник)" % (name, did))
+    gone = drop_generalized_from_corpus(targets, known)
+    if gone:
+        print("  %-28s -%d  (источник: обобщённая форма уже в словаре)"
+              % ("paragraphs.json", gone))
 
     # Что осталось после обобщения — ник не на своём месте, такое удаляем.
     total_keys = set()
@@ -516,6 +552,46 @@ def drop_from_corpus(keys: set[str]) -> int:
     left = [p for p in paras
             if not (str(p.get("text") or "") in keys
                     or any(str(p.get("text") or "").strip() == k.strip() for k in keys))]
+    gone = len(paras) - len(left)
+    if gone:
+        data["paragraphs"] = left
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n",
+                        encoding="utf-8")
+    return gone
+
+
+def drop_generalized_from_corpus(targets: list[Path], known: set[str]) -> int:
+    """Убирает из КОРПУСА однострочные абзацы с ником ПО СТРУКТУРЕ, чья
+    обобщённая форма («{s} has already bid this amount!») уже есть в словаре.
+
+    ⚠️ 13.12: без этого чистка 96-paragraphs не держалась. Обобщение правило
+    словарь, а `merge_paragraphs` собирает `exact` из корпуса — и 54 записи
+    «userbadder has already bid…» возвращались при каждой пересборке. Перевод
+    не теряется: обобщённая форма уже в словаре и годится всем. Абзацы,
+    у которых обобщённой формы нигде нет, не трогаем.
+    """
+    path = WORK / "paragraphs.json"
+    if not path.is_file():
+        return 0
+    have: set[str] = set()
+    for pack in targets:
+        try:
+            pack_data = json.loads(pack.read_text(encoding="utf-8"))
+            have |= set(pack_data.get("exact") or {}) | set(pack_data.get("paragraphs") or {})
+        except (json.JSONDecodeError, OSError):
+            continue
+    data = json.loads(path.read_text(encoding="utf-8"))
+    paras = data.get("paragraphs")
+    if not isinstance(paras, list):
+        return 0
+    left = []
+    for p in paras:
+        text = str(p.get("text") or "")
+        nick = structural_nick(text)
+        if (nick and nick.lower() not in known and nick.lower() not in NOT_NICK
+                and generalized(text) != text and generalized(text) in have):
+            continue
+        left.append(p)
     gone = len(paras) - len(left)
     if gone:
         data["paragraphs"] = left

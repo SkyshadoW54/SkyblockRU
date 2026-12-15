@@ -38,7 +38,18 @@ except ImportError:
 # Цена у Opus 5 та же, что у 4.8 ($5/$25 за миллион, чтение кэша $0.50,
 # запись кэша $6.25, в пачечном режиме вдвое дешевле) — сверено с официальным
 # прайсом 25.07.2026. Более новая модель досталась без доплаты.
-MODEL = "claude-opus-5"
+# 12.12: основная модель — Opus 5.5 (решение игрока после пробы на 40 абзацах
+# и 40 строках: связнее Opus 5, не выдал ни одного абзаца с чужими
+# иероглифами, дешевле за токен). Прежняя — `--model claude-opus-5`.
+MODEL = "claude-opus-5-5"
+# Долларов за миллион: вход / выход / чтение кэша / запись кэша (5 минут).
+# Справочник Claude API, 12.12.2026; запись кэша Sonnet 5.5 — по правилу
+# «1.25 входа». Batch API — минус 50% на всё, кэш тоже.
+PRICES = {
+    "claude-opus-5":     {"in": 5.0, "out": 25.0, "cache_read": 0.50, "cache_write": 6.25},
+    "claude-opus-5-5":   {"in": 4.0, "out": 20.0, "cache_read": 0.20, "cache_write": 5.00},
+    "claude-sonnet-5-5": {"in": 2.0, "out": 10.0, "cache_read": 0.10, "cache_write": 2.50},
+}
 ROOT = Path(__file__).resolve().parent.parent
 PACKS = ROOT / "src" / "main" / "resources" / "assets" / "skyblockru" / "packs"
 
@@ -73,6 +84,18 @@ RULES = """Ты переводишь описания предметов Hypixel
       «Requires The Catacombs Floor VII Completion»
       ХОРОШО: «Требуется прохождение The Catacombs, этаж VII»
       ПЛОХО:  «Требуется прохождение The Catacombs Floor VII»
+4a. НАЗВАНИЕ — ЭТО НЕ ТОЛЬКО ПРЕДМЕТ, NPC И ЛОКАЦИЯ. Английским остаётся то, что
+   Hypixel пишет с Заглавной как собственное имя, даже если по-русски оно
+   «звучало бы лучше»: острова и места, боссы, события, имена бонусов и
+   перековок. Есть перевод в глоссарии — бери его; нет — оставляй как есть.
+      ПЛОХО:  «в Мастерской Джерри», «на Галатее», «в Каньоне Торруса»,
+              «Куудра», «Жуткий фестиваль», «Лотерея века», «Приманка Спирита»
+      ХОРОШО: «в Jerry's Workshop», «на Galatea», «в Torrhus Canyon»,
+              «Kuudra», «Spooky Festival», «Raffle of the Century», «Spirit Decoy»
+   Имя бонуса перековки — английское, а слово «Bonus» переводится:
+      «Renowned Bonus» -> «Бонус Renowned», «Tiered Bonus: Unearthed» ->
+      «Ступенчатый бонус: Unearthed».
+   Обычные слова вокруг имени переводи как всегда.
 5. ИМЯ ПРЕДМЕТА ИЗ ЗАГОЛОВКА не переводи НИГДЕ — ни отдельным словом, ни внутри
    фразы. Даже если это обычное английское слово: кролика зовут Dash, и «Рывок» —
    уже другой кролик. По именам ищут вещи на аукционе.
@@ -97,6 +120,13 @@ RULES = """Ты переводишь описания предметов Hypixel
    Подпорку ставь ТОЛЬКО когда без неё плохо: лишние слова тоже мешают.
    Hypixel подсвечивает такие имена своим цветом прямо в игре — если слово
    выглядит как название места, существа или персонажа, считай его именем.
+6a. КАТЕГОРИИ МОБОВ (значок + слово: «{i1} Ender», «{i2} Undead») — название бери из
+   глоссария и НЕ склоняй: мод красит категорию, только если она стоит дословно.
+   Падеж берёт слово «мобов», а не категория; в перечислении оно одно на всех:
+      «against {i1} Ender mobs»  -> «против мобов типа {i1} Эндерский»
+      «damage to {i1} Undead, {i2} Wither and {i3} Skeletal mobs»
+                                 -> «урон по мобам типа {i1} Нежить, {i2} Иссушитель и {i3} Костяной»
+      ПЛОХО: «против {i1} Эндерский мобов», «против {i1} Эндерских мобов»
 7. Термины бери из глоссария ниже.
 7a. ЦВЕТ. Если рядом с абзацем дан список цветов ({c1}, {c2}…), расставь эти
    маркеры в переводе вокруг тех слов, В КОТОРЫЕ переведён подсвеченный кусок:
@@ -259,12 +289,26 @@ def glossary() -> str:
             pack = json.loads(path.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError):
             continue
+        # ⚠️ Словари режима full (`"group"`, `"default": false`) — НЕ перевод
+        # обычного режима. Они переводят имена NPC, мест, предметов
+        # («Jerry's Workshop» → «Мастерская Джерри» в 82-npc-places), а в обычном
+        # режиме имя остаётся английским. Читали их — и (12.12, проба Opus 5.5)
+        # глоссарий велел модели «Мастерская Джерри», «Куудра», «Галатея»,
+        # а защита имён эти имена с себя снимала.
+        if not isinstance(pack, dict) or pack.get("group") or pack.get("default") is False:
+            continue
         for src, dst in (pack.get("glossary") or {}).items():
             if dst and not dst.startswith("@"):
                 terms[src] = dst
         for src, dst in (pack.get("exact") or {}).items():
             if dst and len(src) <= 30 and not dst.startswith("@"):
                 terms[src] = dst
+    # ⚠️ Короткая точная запись бывает подписью кнопки («Garden → Сад» в
+    # 31-buttons), а глоссарий подаёт её как термин для прозы. Где корпус
+    # большинством держит название английским — «X = X (не переводить)»
+    # (12.12: все 5 промахов пробы пришли отсюда; `protected.kept_english`).
+    from protected import keep_english_glossary
+    keep_english_glossary(terms)
     return "ГЛОССАРИЙ:\n" + "\n".join(f"{k} = {v}" for k, v in sorted(terms.items()))
 
 
@@ -333,6 +377,14 @@ def accept(para: dict, russian: str, guarded: set[str]) -> tuple[str | None, str
     # Мод раскладывает абзац по словам через пробел: перенос строки внутри
     # перевода склеился бы с соседним словом. Чиним молча — спорить не о чем.
     russian = " ".join(russian.split())
+
+    # ⚠️ РАЗМЕЧЕННОЙ КОПИИ — ТЕ ЖЕ ДВЕ ПРАВКИ (12.12). Маски {i1} снимались только
+    # с плоской копии, размеченная уходила в сверку в конце с масками — копии
+    # не совпадали никогда, и любой абзац со значками И цветом ложился в корпус
+    # ПЛОСКИМ. Замер 12.12: 300 из 300 таких абзацев теряли разметку, и ручных
+    # (`hand_paragraphs --load`), и платных. Воспроизведение — в notes/tools.md.
+    if marked_russian:
+        marked_russian = " ".join(unmask_icons(marked_russian, mapping).split())
     if not russian:
         return None, "пустой перевод"
     if russian == source:
@@ -406,9 +458,15 @@ def accept(para: dict, russian: str, guarded: set[str]) -> tuple[str | None, str
 
 def batch_params(system: list[dict], chunk: list[dict], full_glossary: str,
                  toggles: set[str], effort: str) -> dict:
-    """Один запрос пачки — те же параметры, что в обычном режиме."""
+    """Один запрос пачки — те же параметры, что в обычном режиме.
+
+    ⚠️ Кроме max_tokens. Обычный запрос держит 16000: больше SDK непотоковому
+    запросу не даёт (боится таймаута). У Batch API таймаута нет, а обрезанный
+    ответ не разбирается вовсе — ОПЛАЧЕННАЯ пачка из 50 абзацев пропадает
+    молча. Неиспользованный потолок не стоит ничего.
+    """
     return {
-        "model": MODEL, "max_tokens": 16000, "system": system,
+        "model": MODEL, "max_tokens": 64000, "system": system,
         "output_config": {"format": {"type": "json_schema", "schema": SCHEMA},
                           "effort": effort},
         "messages": [{"role": "user",
@@ -469,13 +527,24 @@ def collect_batch(client, batch_id: str, path: Path, data: dict, guarded: set[st
     plan = json.loads(plan_file.read_text(encoding="utf-8"))["plan"]
     by_key = {para["text"]: para for para in data["paragraphs"]}
 
-    done = errors = 0
+    done = errors = truncated = 0
+    spent = 0.0
     for entry in client.messages.batches.results(batch_id):
         index = int(entry.custom_id.split("-")[1])
         if entry.result.type != "succeeded":
             errors += 1
             continue
         message = entry.result.message
+        # Цена — по модели, которая ответила, и со скидкой пачки (−50%).
+        price = PRICES.get(message.model) or PRICES[MODEL]
+        u = message.usage
+        spent += 0.5 * ((u.input_tokens or 0) * price["in"] + (u.output_tokens or 0) * price["out"]
+                        + (getattr(u, "cache_read_input_tokens", 0) or 0) * price["cache_read"]
+                        + (getattr(u, "cache_creation_input_tokens", 0) or 0) * price["cache_write"]) / 1e6
+        if message.stop_reason == "max_tokens":
+            truncated += 1
+            print(f"  ! пачка {index}: ответ обрезан по max_tokens — абзацы остаются в очереди")
+            continue
         text = "".join(b.text for b in message.content if b.type == "text")
         # ⚠️ Абзацы берём ПО КЛЮЧУ из сохранённого состава: за час между
         # отправкой и забором корпус мог измениться, и номер в списке уже
@@ -498,6 +567,9 @@ def collect_batch(client, batch_id: str, path: Path, data: dict, guarded: set[st
         done += taken
     if errors:
         print(f"  ! пачек с ошибкой: {errors}")
+    if truncated:
+        print(f"  ! обрезанных пачек: {truncated}")
+    print(f"  стоимость пачки по usage: ${spent:.4f}")
     save(path, data)
     return done
 
@@ -731,9 +803,16 @@ def line_covered(line: str) -> bool:
     template = number.sub("{n}", probe)
     if probe in exact or template in exact:
         return True
+    # ⚠️ Строки корпуса хранят числа ДЫРКОЙ «{n}», а правила словарей ждут
+    # ЦИФРЫ (`([\d,]+)m ago …`) — как их и видит мод в игре. Без подстановки
+    # строка «{n}m ago Claimed Sell Offer of {n}x Seeds» считалась непереведённой,
+    # хотя в игре её переводит правило, и 12 179 абзацев истории базара шли
+    # на покупку (замер 12.12).
+    digits = probe.replace("{n}", "1")
     for pattern in list(templates) + list(rules):
         try:
-            if pattern.fullmatch(probe) or pattern.fullmatch(template):
+            if (pattern.fullmatch(probe) or pattern.fullmatch(template)
+                    or pattern.fullmatch(digits)):
                 return True
         except (AttributeError, TypeError):
             continue
@@ -1224,6 +1303,7 @@ def save(path: Path, data: dict) -> None:
 
 
 def main() -> int:
+    global MODEL
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="Перевод описаний абзацами")
     parser.add_argument("file")
@@ -1234,6 +1314,8 @@ def main() -> int:
                         help="второй проход: модель проверяет свой же перевод (дороже, качественнее)")
     parser.add_argument("--redo", action="append", default=[], metavar="ТЕКСТ",
                         help="сбросить перевод у абзацев с этим текстом и перевести заново")
+    parser.add_argument("--model", default=MODEL, choices=sorted(PRICES),
+                        help="модель (по умолчанию claude-opus-5); для пробы на одних и тех же абзацах")
     parser.add_argument("--effort", default="high",
                         choices=["low", "medium", "high", "xhigh", "max"],
                         help="глубина размышлений: дешевле/дороже (по умолчанию high)")
@@ -1248,7 +1330,16 @@ def main() -> int:
                         help="через Batch API: вдвое дешевле, ответ до часа")
     parser.add_argument("--collect", metavar="BATCH_ID",
                         help="забрать готовый batch, отправленный раньше")
+    # ⚠️ ОТБОР СПИСКОМ (12.12). Корпус после телеметрии — 42 тысячи ждущих,
+    # из них «покупать» решено только прозу: семьи с именем внутри ждут решения
+    # про движок, чужой текст (SkyBlockPv) не покупаем вовсе. Метить корпус
+    # ради отбора нельзя — он невосстановим, а пометка «nothing» значит другое.
+    parser.add_argument("--only", metavar="ФАЙЛ",
+                        help="переводить только абзацы, чей текст есть в этом "
+                             "JSON-списке строк (порядок корпуса сохраняется)")
     args = parser.parse_args()
+    MODEL = args.model
+    print(f"модель: {MODEL}")
 
     # ⚠️ Опечатку в имени группы ловим ЗДЕСЬ, до ключа API и чтения корпуса:
     # ошибка ввода не должна требовать внешних зависимостей, чтобы обнаружиться.
@@ -1344,12 +1435,32 @@ def main() -> int:
                             encoding="utf-8")
         skipped = sum(1 for p in paragraphs if p.get("nothing") and not p.get("ru"))
         pending = [p for p in paragraphs if not p.get("ru") and not p.get("nothing")]
+        # ⚠️ Закрытое шаблоном семьи (98-paragraph-templates, мод 0.2.41+)
+        # в игре уже русское — покупать его второй раз незачем (13.12).
+        import para_templates
+        templated = [p for p in pending if para_templates.closes(p)]
+        if templated:
+            closed = {id(p) for p in templated}
+            pending = [p for p in pending if id(p) not in closed]
         occurrences = sum(p.get("count") or 1 for p in paragraphs)
         print(f"файл: {path}")
         print(f"абзацев всего: {len(paragraphs)}, ждут перевода: {len(pending)}")
         if skipped:
             print(f"  не спрашиваю: {skipped} — в них только имена предметов"
                   f" (поле nothing, убрать = спросить снова)")
+        if templated:
+            print(f"  не спрашиваю: {len(templated)} — закрыты шаблоном семьи"
+                  f" (tools/gen_paragraph_templates.py)")
+    if args.only and not args.recheck:
+        wanted = json.loads(Path(args.only).read_text(encoding="utf-8"))
+        if not isinstance(wanted, list):
+            print(f"--only: ждал JSON-список строк, а в {args.only} — {type(wanted).__name__}")
+            return 1
+        wanted = set(wanted)
+        before = len(pending)
+        pending = [p for p in pending if p["text"] in wanted]
+        print(f"--only: из {before} ждущих беру {len(pending)} "
+              f"(в списке {len(wanted)}; не нашлось среди ждущих — {len(wanted) - len(pending)})")
     if not pending:
         return 0
     if args.limit:

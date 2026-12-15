@@ -40,7 +40,7 @@ LORE = ROOT / "data" / "work" / "auction_lore.json"
 CODES = re.compile(r"§.")
 SPACES = re.compile(r"\s+")
 LATIN_WORD = re.compile(r"[A-Za-z]{2,}")
-NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+NUMBER = re.compile(r"\d+(?:[.,]\d+)*", re.ASCII)  # как в моде: только 0-9 (pkey.py)
 
 
 def plain(text: str) -> str:

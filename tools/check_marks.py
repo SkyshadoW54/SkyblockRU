@@ -48,8 +48,42 @@ CASES = [
 ]
 
 
-def main():
+# Разметка цвета обязана пережить значки (12.12). accept() снимал маски {i1}
+# только с плоской копии перевода, размеченная оставалась с масками, сверка
+# копий не сходилась — и абзац со значком И цветом ложился в корпус плоским.
+# Замер: 300 из 300 таких абзацев. Значок — символ личной области Unicode.
+ICON = chr(0xE022)
+PARA = {
+    "text": "Grants +{n}" + ICON + " Speed for {n} seconds.",
+    "_marked": "Grants {c1}+{n}" + ICON + " Speed{/c1} for {n} seconds.",
+    "_codes": {1: "§a"},
+    "_body": "§7",
+    "item": "",
+}
+# (перевод с масками, ждём ли §-разметку, пояснение)
+ACCEPT_CASES = [
+    ("Даёт {c1}+{n}{i1} к скорости{/c1} на {n} с.", True,
+     "значок и цвет вместе — цвет цел"),
+    ("Даёт {c1}+{n} к скорости{/c1} на {n} с.", False,
+     "значок выброшен — цвет не выдумываем"),
+]
+
+
+def check_accept() -> int:
+    from translate_tooltips import accept
     bad = 0
+    for russian, want, why in ACCEPT_CASES:
+        out, reason = accept(dict(PARA), russian, set())
+        coloured = bool(out) and "§a" in out and ICON in out
+        ok = coloured == want
+        note = "" if ok else f"  вышло {out!r} ({reason})"
+        print("%s %-36s%s" % ("  [ok]  " if ok else "  [ПЛОХО]", why, note))
+        bad += not ok
+    return bad
+
+
+def main():
+    bad = check_accept()
     for given, want, why in CASES:
         got = normalize_marks(given)
         ok = got == want
@@ -62,7 +96,8 @@ def main():
     if bad:
         print(f"СЛОМАНО: {bad}")
         return 1
-    print(f"маркеры: чинится искажённое ({len(CASES)} случаев), чужое цело")
+    print(f"маркеры: чинится искажённое ({len(CASES)} случаев), чужое цело;"
+          f" разметка переживает значки ({len(ACCEPT_CASES)} случая)")
     return 0
 
 
