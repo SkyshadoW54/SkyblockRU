@@ -492,6 +492,13 @@ public final class Translator {
 
 	private static volatile Map<String, Entry> PARAGRAPHS = new HashMap<>();
 
+	/**
+	 * Абзацы-шаблоны с дыркой имени ({x}, {s}): одна запись на семью абзацев.
+	 * Ищутся ПОСЛЕДНИМИ — после точного абзаца и шаблона по числам (13.12).
+	 */
+	private static volatile ParagraphTemplates.Index PARAGRAPH_TEMPLATES =
+			new ParagraphTemplates.Index().seal();
+
 	private static volatile List<ScopedRule> REGEX = new ArrayList<>();
 
 
@@ -545,12 +552,18 @@ public final class Translator {
 		final Map<String, Entry> templates = new HashMap<>();
 		final Map<String, Entry> glossary = new HashMap<>();
 		final Map<String, Entry> paragraphs = new HashMap<>();
+		final ParagraphTemplates.Index paragraphTemplates = new ParagraphTemplates.Index();
 		final List<ScopedRule> regex = new ArrayList<>();
 		final Map<String, Map<String, String>> byItem = new HashMap<>();
 		final Map<String, String[]> reforges = new HashMap<>();
 		final Map<String, String> genders = new HashMap<>();
 		final Map<String, String> optional = new java.util.LinkedHashMap<>();
 		final Map<String, java.util.Set<String>> groups = new java.util.LinkedHashMap<>();
+		final Map<String, OptionalMeta> optionalMeta = new HashMap<>();
+	}
+
+	/** Группа и умолчание необязательного словаря — чтобы ответить «включён ли» по id. */
+	private record OptionalMeta(String group, boolean defaultEnabled) {
 	}
 
 
@@ -682,6 +695,44 @@ public final class Translator {
 	public static Map<String, String> optionalPacks() {
 
 		return Map.copyOf(OPTIONAL);
+
+	}
+
+
+
+	private static volatile Map<String, OptionalMeta> OPTIONAL_META = Map.of();
+
+
+
+	/**
+
+	 * Включён ли необязательный словарь — по id, тем же законом, что
+
+	 * {@link #packEnabled}: поштучный выбор, потом группа, потом умолчание.
+
+	 *
+
+	 * <p>⚠️ До 11.11 {@code /skyblockru packs} спрашивал только поштучный
+
+	 * выбор и показывал «выкл» у словарей, включённых группой (режим full).
+
+	 */
+
+	public static boolean optionalEnabled(String id) {
+
+		OptionalMeta meta = OPTIONAL_META.get(id);
+
+		Boolean own = RuConfig.get().packs.get(id);
+
+		if (meta == null) {
+
+			return own != null && own;
+
+		}
+
+		Boolean whole = meta.group().isBlank() ? null : RuConfig.get().groups.get(meta.group());
+
+		return TranslationPack.enabledBy(own, whole, meta.defaultEnabled());
 
 	}
 
@@ -886,6 +937,8 @@ public final class Translator {
 	private static void noteOptional(Build into, TranslationPack pack) {
 
 		into.optional.put(pack.id, pack.about);
+
+		into.optionalMeta.put(pack.id, new OptionalMeta(pack.group, pack.defaultEnabled));
 
 		if (!pack.group.isBlank()) {
 
@@ -1189,11 +1242,23 @@ public final class Translator {
 
 				String template = toTemplate(key);
 
-				if (template != null) {
+				String templateValue = template == null ? null : toTemplateValue(value);
+
+				// ⚠️ Только если чисел в переводе СТОЛЬКО ЖЕ, сколько в ключе (11.11).
+
+				// Иначе дырки съезжают: «Tier 2» -> «Второй уровень» давал шаблон
+
+				// «Tier {n}» -> «Второй уровень», и «Tier 3» выходил вторым; реплика
+
+				// Barry «The 2nd one is between 20,000 and 40,000» (три числа против
+
+				// двух в переводе) раздала бы числа со сдвигом. Точная запись цела.
+
+				if (template != null && holeCount(template) == holeCount(templateValue)) {
 
 					// строку с конкретным числом обобщаем сами: "+5 Сила" закроет и "+7", и "+120"
 
-					fresh.templates.putIfAbsent(template, new Entry(toTemplateValue(value), pack.only));
+					fresh.templates.putIfAbsent(template, new Entry(templateValue, pack.only));
 
 				}
 
@@ -1209,9 +1274,22 @@ public final class Translator {
 
 			}
 
-			pack.paragraphs.forEach((source, translation) ->
-
-					fresh.paragraphs.put(source, new Entry(translation, pack.only)));
+			pack.paragraphs.forEach((source, translation) -> {
+				// ⚠️ Ключ с дыркой имени — шаблон семьи, а не точная запись:
+				// в карте точных абзацев он мёртв (настоящий абзац «{x}» не содержит).
+				if (ParagraphTemplates.isTemplate(source)) {
+					ParagraphTemplates.Template template =
+							ParagraphTemplates.compile(source, translation, pack.only);
+					if (template == null) {
+						problems.add(pack.id + ": paragraph template \"" + source
+								+ "\" - placeholders differ from the translation or too little own text");
+					} else {
+						fresh.paragraphTemplates.add(template);
+					}
+					return;
+				}
+				fresh.paragraphs.put(source, new Entry(translation, pack.only));
+			});
 
 			pack.glossary.forEach((term, translation) ->
 
@@ -1253,6 +1331,8 @@ public final class Translator {
 
 		PARAGRAPHS = fresh.paragraphs;
 
+		PARAGRAPH_TEMPLATES = fresh.paragraphTemplates.seal();
+
 		REGEX = fresh.regex;
 
 		BY_ITEM = fresh.byItem;
@@ -1262,6 +1342,8 @@ public final class Translator {
 		GENDERS = fresh.genders;
 
 		OPTIONAL = fresh.optional;
+
+		OPTIONAL_META = fresh.optionalMeta;
 
 		GROUPS = fresh.groups;
 
@@ -3198,6 +3280,13 @@ public final class Translator {
 
 		}
 
+		// Семья абзацев с ИМЕНЕМ внутри — последним: точная запись и шаблон
+		// по числам точнее и побеждают (13.12, ParagraphTemplates).
+		String named = PARAGRAPH_TEMPLATES.lookup(source, origin);
+		if (named != null) {
+			return match(named, Diagnostics.KIND_PARAGRAPH_NAMED);
+		}
+
 		return null;
 
 	}
@@ -3499,6 +3588,24 @@ public final class Translator {
 		}
 
 		return matcher.reset().replaceAll("{n}");
+
+	}
+
+
+
+	/** Сколько дырок «{n}» в строке (автошаблон сверяет ключ с переводом). */
+
+	private static int holeCount(String text) {
+
+		int count = 0;
+
+		for (int at = text.indexOf("{n}"); at >= 0; at = text.indexOf("{n}", at + 3)) {
+
+			count++;
+
+		}
+
+		return count;
 
 	}
 

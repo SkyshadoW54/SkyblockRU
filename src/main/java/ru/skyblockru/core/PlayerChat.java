@@ -24,6 +24,22 @@ public final class PlayerChat {
 
 	private static final Pattern NPC = Pattern.compile("^\\[NPC\\]\\s.*");
 
+	/**
+	 * Каналы и личные сообщения: «Party > [MVP+] Ник: …», «Guild > Ник [Member]: …»,
+	 * «Co-op > …», «Officer > …», «From [VIP] Ник: …», «To Ник: …».
+	 *
+	 * <p>⚠️ Найдено ревизией 12.12: признак выше требует строку, НАЧИНАЮЩУЮСЯ
+	 * со скобки, и каналы не узнавал. Слова игрока шли в словари — «…where do i
+	 * check my Wheat Collection» становилось «Коллекция Guild > … Wheat».
+	 * Те же каналы давно знает {@code TelemetryFilter.PRIVATE_LINE}. «From stash:»
+	 * и подобные — сервер, а не игрок (тот же список, что в TelemetryFilter).
+	 */
+	private static final Pattern CHANNEL = Pattern.compile(
+			"^(?:(?:Party|Guild|Co-op|Officer)\\s*>|(?:From|To)\\s)\\s*"
+			+ "(?:\\[[^\\]]{1,24}\\]\\s*[^\\w\\s]*\\s*)*([A-Za-z0-9_]{3,16})(?:\\s*\\[[^\\]]{1,24}\\])*:\\s.*");
+
+	private static final java.util.Set<String> SYSTEM_SENDERS = java.util.Set.of("stash", "storage", "sacks");
+
 	private PlayerChat() {
 	}
 
@@ -35,7 +51,12 @@ public final class PlayerChat {
 		if (NPC.matcher(text).matches()) {
 			return false;
 		}
-		return MESSAGE.matcher(stripBadges(text)).matches();
+		String clean = stripBadges(text);
+		java.util.regex.Matcher channel = CHANNEL.matcher(clean);
+		if (channel.matches()) {
+			return !SYSTEM_SENDERS.contains(channel.group(1).toLowerCase(java.util.Locale.ROOT));
+		}
+		return MESSAGE.matcher(clean).matches();
 	}
 
 	/**
