@@ -183,7 +183,8 @@
   "❣ Requires wearing Ghostly Boots!": "❣ Нужно надеть Ghostly Boots!",
   "Difficulty: Easy": "Сложность: лёгкая",
   "Difficulty: Medium": "Сложность: средняя",
-  "Difficulty: Hard": "Сложность: высокая"
+  "Difficulty: Hard": "Сложность: высокая",
+  "View all of the museum items for": "Показать все предметы музея по запросу"
  },
  "regex": [
   {
@@ -1691,6 +1692,66 @@
   {
    "p": "^Names missing: ([A-Z?].*)$",
    "r": "Не хватает имён: $1"
+  },
+  {
+   "_": "16.12 — СООБЩЕНИЯ ПОИСКА С ЗАПРОСОМ ИГРОКА. Абзацем их не переводим (в запросе может стоять чужой ник; класс «запрос игрока» в mark_data_paragraphs, сторож check_nicknames.TYPED), поэтому закрываем ПОСТРОЧНО. Сервер рвёт фразу в разных местах («…shards matching / the query 'x'.», «…pets matching the / query 'x'.»), и «по запросу» всегда уходит во вторую строку: первая строка — «Не найдено <чего>» с любым хвостом, вторая — «по запросу '…'». Виды списков взяты замером по корпусу (11 штук); запрос в кавычках остаётся как набран.",
+   "p": "^Could not find any SkyBlock recipes(?: matching(?: the(?: query)?)?)?$",
+   "r": "Не найдено рецептов SkyBlock"
+  },
+  {
+   "p": "^Could not find any enchantments(?: matching(?: the(?: query)?)?)?$",
+   "r": "Не найдено зачарований"
+  },
+  {
+   "p": "^Could not find any shards(?: matching(?: the(?: query)?)?)?$",
+   "r": "Не найдено осколков"
+  },
+  {
+   "p": "^Could not find any accessories(?: matching(?: the(?: query)?)?)?$",
+   "r": "Не найдено аксессуаров"
+  },
+  {
+   "p": "^Could not find any Bestiary mobs(?: matching(?: the(?: query)?)?)?$",
+   "r": "Не найдено мобов бестиария"
+  },
+  {
+   "p": "^Could not find any pets(?: matching(?: the(?: query)?)?)?$",
+   "r": "Не найдено питомцев"
+  },
+  {
+   "p": "^Could not find any museum items(?: matching(?: the(?: query)?)?)?$",
+   "r": "Не найдено предметов музея"
+  },
+  {
+   "p": "^Could not find any drops(?: matching(?: the(?: query)?)?)?$",
+   "r": "Не найдено добычи"
+  },
+  {
+   "p": "^Could not find any attributes(?: matching(?: the(?: query)?)?)?$",
+   "r": "Не найдено атрибутов"
+  },
+  {
+   "p": "^Could not find any Sea Creatures(?: matching(?: the(?: query)?)?)?$",
+   "r": "Не найдено морских существ"
+  },
+  {
+   "p": "^Could not find any contacts(?: matching(?: the(?: query)?)?)?$",
+   "r": "Не найдено контактов"
+  },
+  {
+   "_": "вторая строка того же сообщения, три места разрыва",
+   "p": "^(?:matching the |the )?query ('.*)$",
+   "r": "по запросу $1"
+  },
+  {
+   "_": "музей: запрос на той же строке («…for 'rod'.») или начат на ней («…for 'wise»)",
+   "p": "^View all of the museum items for ('.*)$",
+   "r": "Показать все предметы музея по запросу $1"
+  },
+  {
+   "_": "16.12 — участок сада: «Preset: <имя набора> / ⟨значок⟩ This plot has {n} ⟨значок⟩ Pests!». Имя набора игрок придумывает сам (check_nicknames.TYPED), поэтому абзацем это не переводим: первую строку берёт «^Preset: (.+)$» из 60-chat-rules, вторую — это правило. Значок любой (у сервера их уже два), «Pests» остаётся английским по решению о переводе.",
+   "p": "^([\\uE000-\\uF8FF]) This plot has ([\\d,]+) ([\\uE000-\\uF8FF]) (Pests?)!$",
+   "r": "$1 На этом участке $2 $3 $4!"
   }
  ],
  "paragraphs": {
