@@ -12747,7 +12747,8 @@
   "Held Item: Spooky Cupcake Grants +{n} Strength and +{n}✦ Speed.": "§7§6Предмет в руке:§7 §aSpooky Cupcake§7 Даёт §c+{n}§7§c к силе§7 и §f+{n}§7§f✦ к скорости§7.",
   "Stomp Gain {n} Defense for every {n} ✦ Speed.": "§7§6Stomp§7 Даёт §a{n} к защите§7 за каждые {n} §f✦ скорости§7.",
   "Slow and Steady Convert every {n}✦ Speed you have above {n} into +{n} Block Fortune.": "§7§6Slow and Steady§7 Преобразует каждые {n}§f✦ к скорости§7 сверх §f{n}§7 в §6+{n}§7 к характеристике Block §6Fortune§7.",
-  "Click to inspect! collected_coins: {n}L": "Нажми, чтобы осмотреть! collected_coins: {n}L"
+  "Click to inspect! collected_coins: {n}L": "Нажми, чтобы осмотреть! collected_coins: {n}L",
+  "Online Guild Members: {s}": "Участники гильдии в сети: {s}"
  },
  "priority": 21,
  "_comment": "Переводы АБЗАЦЕВ целиком. Собирается автоматически из data/work/paragraphs.json — правь корпус, а не этот файл. Ключ равен тому, что мод склеивает из строк подсказки (Paragraphs.key); совпадение сторожит tools/check_contract.py.",
@@ -17996,7 +17997,6 @@
   "Main skill: Combat Island tier: IV": "Основной навык: Combat Ступень острова: IV",
   "Event {n}th Spooky Festival": "Событие {n}-й Spooky Festival",
   "Nine Lives Gain +{n} Rift Time per soul piece.": "Nine Lives Даёт +{n} Rift Time за каждый кусочек души.",
-  "Ability: Helmets All The Way Down Regain +{n} when killing a monster. Note: Monsters already grant time on death.": "Способность: Helmets All The Way Down Возвращает +{n} при убийстве монстра. Примечание: монстры и так дают время при смерти.",
   "Trial of Blue Flames IV \"Fire guy!\"": "Trial of Blue Flames IV «Парень-огонь!»",
   "Instantly sell all Pet Upgrades derivatives in your inventory.": "Мгновенно продать все производные Pet Upgrades из твоего инвентаря.",
   "Speed V ({n}:{n}) Grants +{n}  Speed.": "Speed V ({n}:{n}) Даёт +{n}  к скорости.",
@@ -30296,6 +30296,7 @@
   "These boots gain +{n} Defense and +{n}✦ Speed for every Farming Skill level you have. While on The Garden, these boots instead gain +{n} Farming Fortune for every Farming Skill level.": "§7Эти ботинки получают §a+{n} Защиты §7и §f+{n}✦ Скорости§7 за каждый уровень навыка Farming. В §aThe Garden§7 они также получают §6+{n} Farming Fortune§7 за каждый уровень навыка Farming.",
   "These boots gain +{n} Defense and +{n}✦ Speed for every Farming Skill level you have. While on the Garden, these boots instead gain +{n} Farming Fortune for every Farming Skill level.": "§7Эти ботинки получают §a+{n} Защиты §7и §f+{n}✦ Скорости§7 за каждый уровень навыка Farming. В §aThe Garden§7 они также получают §6+{n} Farming Fortune§7 за каждый уровень навыка Farming.",
   "Slow and Steady Convert every {n}✦ Speed you have above {n} into +{n} Block Fortune.": "§7§6Slow and Steady§7 Преобразует каждые {n}§f✦ к скорости§7 сверх §f{n}§7 в §6+{n}§7 к характеристике Block §6Fortune§7.",
-  "Click to inspect! collected_coins: {n}L": "Нажми, чтобы осмотреть! collected_coins: {n}L"
+  "Click to inspect! collected_coins: {n}L": "Нажми, чтобы осмотреть! collected_coins: {n}L",
+  "Online Guild Members: {s}": "Участники гильдии в сети: {s}"
  }
 }

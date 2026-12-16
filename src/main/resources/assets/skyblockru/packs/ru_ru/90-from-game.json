@@ -15877,6 +15877,20 @@
   "Consumes on Cast": "Расходуется при забросе",
   "The friend request from {s} has expired.": "Запрос в друзья от {s} истёк.",
   "{s} died.": "{s} погиб.",
-  "You                  {s}": "Ты                  {s}"
+  "You                  {s}": "Ты                  {s}",
+  "{s}: Healer ({n})": "{s}: Лекарь ({n})",
+  "{s} found a Wither Essence! Everyone gains an extra essence!": "{s} находит Wither Essence! Все получают дополнительную эссенцию!",
+  "{s} disconnected and became a ghost.": "{s} отключился и стал призраком.",
+  "◕ {s} picked up your Ability Damage Orb!": "◕ {s} подобрал твой Ability Damage Orb!",
+  "◕ {s} picked up your Defense Orb!": "◕ {s} подобрал твой Defense Orb!",
+  "{s} fell into the void.": "{s} упал в бездну.",
+  "{s} healed you for {n} health!": "{s} восстановил тебе {n} здоровья!",
+  "{s} froze to death.": "{s} замёрз насмерть.",
+  "{s} burned to death and became a ghost.": "{s} сгорел заживо и стал призраком.",
+  "{s} died to a trap and became a ghost.": "{s} погиб в ловушке и стал призраком.",
+  "{s} Master: Wow! {s} is bad!": "{s} Master: Ого! {s} ужасно играет!",
+  "◕ {s} picked up your Damage Orb!": "◕ {s} подобрал твой Damage Orb!",
+  "☬ ♲ {s} placed a Summoning Eye! ({n}/{n})": "☬ ♲ {s} установил Summoning Eye! ({n}/{n})",
+  "{s} (Offline {n}d+)": "{s} (не в сети {n} д+)"
  }
 }
