@@ -80,7 +80,8 @@ CAP = re.compile(r"(?:[A-Z][\w'\-]*|\{[ns]\}|[-✦❤❈☘⸕✧☠❁✎⫽♣
 # перечисленные значки» и сняла 72 шаблона, почти все — ложно: «of the»,
 # значок ™, невидимый значок перед именем. Значки теперь не проверяем вовсе:
 # прозу выдают СЛОВА, а не символы.
-NAME_LOWER = {"of", "the", "de", "in", "a", "an", "on", "and", "du", "la", "le", "von", "o"}
+# 16.12: «to» — «Travel Scroll to the End», «Travel Scroll to Spider's Den».
+NAME_LOWER = {"of", "the", "de", "in", "a", "an", "on", "and", "du", "la", "le", "von", "o", "to"}
 LETTERS = re.compile(r"[^\W\d_]+")
 SEC = re.compile("§.")
 CYRILLIC = re.compile(r"[а-яёА-ЯЁ]")
@@ -123,8 +124,16 @@ def name_like(capture: str) -> bool:
     """Захват — имя (или список имён), а не кусок фразы."""
     if "{" in capture or not capture.strip() or CYRILLIC.search(capture):
         return False
-    for word in LETTERS.findall(capture):
-        if word[0].isupper() or len(word) == 1 or word in NAME_LOWER:
+    # ⚠️ 16.12: слово — это кусок МЕЖДУ ПРОБЕЛАМИ, а не между дефисами. Составное
+    # имя «Hop-a-long», «Will-o'-wisp» начинается с заглавной и целиком имя;
+    # прежний разбор по буквам видел в нём строчные «long», «wisp» и снимал как
+    # жадные шаблоны двух крупнейших семей (350 и 132 ждущих абзаца). Прозу
+    # по-прежнему выдаёт отдельное строчное слово: «to», «remove», «you».
+    for token in capture.split():
+        words = LETTERS.findall(token)
+        if not words or words[0][0].isupper():
+            continue
+        if all(len(word) == 1 or word in NAME_LOWER for word in words):
             continue
         return False
     return True
@@ -149,7 +158,14 @@ def crosses_frame(template: pt.Template, caught: list[str]) -> bool:
     «Bane Of Arthropods V→VII › Cleave». Заглавные слова и стрелки признак
     имени пропускает, а это не одно имя, а целый список."""
     frame = [part.strip() for part in re.split(r"\{[nsx]\}", template.key)]
-    frame = [part for part in frame if len(part) >= 2]
+    # ⚠️ 16.12: короткое СЛОВО рамки («of», «at», «to») границей не считаем —
+    # оно стоит и внутри имён: «There are {n} of {x} for sale…» снимался на
+    # «Aspect of the Dragons», «Located in {x} at {x}.» — на «Backwater Bayou»
+    # (подстрока «at»). Проскок через такое слово всё равно выдаст `name_like`:
+    # вместе с ним в захват попадает строчное слово фразы. Значки и стрелки
+    # («→V», «➜») остаются признаком при любой длине.
+    frame = [part for part in frame
+             if len(part) >= 2 and not (len(part) < 4 and part.replace(" ", "").isalpha())]
     return any(part in x for x in caught for part in frame)
 
 
@@ -204,7 +220,7 @@ def captures(template: pt.Template, source: str) -> list[str]:
 
 class Candidate:
     __slots__ = ("key", "ru", "template", "family", "covers", "agree", "disagree",
-                 "names", "status", "note", "example", "overrides")
+                 "names", "status", "note", "example", "overrides", "typed")
 
 
 def candidates(paragraphs: list[dict], lines: LineCover) -> list[Candidate]:
@@ -249,7 +265,7 @@ def candidates(paragraphs: list[dict], lines: LineCover) -> list[Candidate]:
             c = Candidate()
             c.key, c.ru, c.template, c.family = made[0], made[1], template, skel
             c.covers = {id(p) for p in todo if pt.apply(template, games[id(p)][0]) is not None}
-            c.agree, c.disagree, c.names, c.overrides = 0, [], set(), 0
+            c.agree, c.disagree, c.names, c.overrides, c.typed = 0, [], set(), 0, False
             for q in done:
                 source, numbers = games[id(q)]
                 out = pt.apply(template, source)
@@ -301,9 +317,45 @@ SUSPECT = [
 ] if _CATEGORIES else []
 
 
+def hand_made(found: list[Candidate], decisions: dict) -> list[Candidate]:
+    """Ручные шаблоны, которых генератор сам не вывел, — тоже кандидаты.
+
+    ⚠️ 16.12: до этого решение «ok» с ключом, которого нет среди найденных,
+    уезжало в словарь МИМО проверки жадности — а руками как раз и пишут то,
+    что генератор вывести не смог: перевод без рода и падежа («Если снова
+    найдёшь {x}…» вместо «За повторную Bertha»), рамку поуже. Проверка обоих
+    краёв нужна им больше всех, поэтому они идут тем же кругом, что найденные:
+    захват на всём корпусе — имя, построчный перевод не перебит.
+    """
+    known = {c.key for c in found}
+    made: list[Candidate] = []
+    for key, decision in decisions.items():
+        if decision.get("status") != "ok" or key in known or not decision.get("ru"):
+            continue
+        template = pt.compile_template(key, decision["ru"], {ORIGIN})
+        if template is None:
+            print(f"  ⚠️ ручной шаблон не собрался (дырки не сходятся или своего текста "
+                  f"меньше {pt.MIN_LITERAL} знаков): {key[:90]}")
+            continue
+        c = Candidate()
+        c.key, c.ru, c.template, c.family = key, decision["ru"], template, ""
+        c.covers, c.agree, c.disagree, c.names, c.overrides = set(), 0, [], set(), 0
+        c.status, c.note, c.example = "ok", decision.get("note") or "написан вручную", None
+        c.typed = bool(decision.get("typed"))
+        made.append(c)
+    return made
+
+
 def classify(found: list[Candidate], decisions: dict) -> None:
     for c in found:
         decision = decisions.get(c.key) or {}
+        # ⚠️ "typed": true — в дырке стоит текст, НАБРАННЫЙ ИГРОКОМ (имя набора
+        # участка: строчные слова, несколько слов через пробел). Именем по форме он не
+        # выглядит, а шаблон с захватом — единственный законный способ его
+        # перевести: точной записью такой абзац держать нельзя
+        # (`check_nicknames.TYPED`). Проверку «захват — имя» такому шаблону
+        # снимаем, проскок через рамку проверяем по-прежнему.
+        c.typed = bool(decision.get("typed"))
         if decision.get("status") == "bad":
             c.status, c.note = "bad", decision.get("note") or "снят вручную"
         elif decision.get("status") == "ok":
@@ -351,7 +403,8 @@ def greedy_pass(found: list[Candidate], paragraphs: list[dict], statuses: set[st
             continue
         template, _text = hit
         caught = captures(template, source)
-        if not all(name_like(x) for x in caught) or crosses_frame(template, caught):
+        free = by_key[template.key].typed
+        if (not free and not all(name_like(x) for x in caught)) or crosses_frame(template, caught):
             if len(bad[template.key]) < 5:
                 bad[template.key].append(" | ".join(caught)[:120])
             continue
@@ -366,6 +419,7 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="Шаблоны семей абзацев из готовых переводов")
     parser.add_argument("--yes", action="store_true", help="записать словарь и очередь проверки")
+    parser.add_argument("--dump", help="все кандидаты с приговором в json: почему у семьи нет шаблона")
     args = parser.parse_args()
 
     paragraphs = json.loads(CORPUS.read_text(encoding="utf-8"))["paragraphs"]
@@ -375,6 +429,8 @@ def main() -> int:
 
     lines = LineCover()
     found = candidates(paragraphs, lines)
+    by_hand = hand_made(found, decisions)
+    found += by_hand
     # Сколько построчно переведённых абзацев перебьёт каждый — до разбора:
     # от этого зависит, едет ли шаблон сам или ждёт проверки.
     for c in found:
@@ -419,18 +475,44 @@ def main() -> int:
         for para, key in closed_nothing[:5]:
             print(f"  {para['text'][:100]}\n      ← {key[:80]}")
 
+    if by_hand:
+        print(f"\nручные шаблоны, которых генератор сам не вывел ({len(by_hand)}):")
+        for c in sorted(by_hand, key=lambda c: -by_template[c.key]):
+            flag = "" if c.status in ship else f"  ⚠️ НЕ ЕДЕТ — {c.status}: {c.note[:90]}"
+            over = f"; перебил бы построчный перевод: {c.overrides}" if c.overrides else ""
+            print(f"  {by_template[c.key]:5}  {c.key[:90]}{over}{flag}")
+
+    # Ручные шаблоны, которых генератор сам не нашёл, уже стоят среди `found`
+    # (`hand_made`) и прошли тот же круг жадности: снятый не едет.
+    shipped = {c.key: c.ru for c in found if c.status in ship}
+    before = {}
+    if PACK.exists():
+        before = json.loads(PACK.read_text(encoding="utf-8")).get("paragraphs") or {}
+    gone = sorted(set(before) - set(shipped))
+    changed = sorted(k for k in set(before) & set(shipped) if before[k] != shipped[k])
+    print(f"\nсловарь: шаблонов {len(before)} → {len(shipped)} "
+          f"(новых {len(set(shipped) - set(before))}, уйдут {len(gone)}, с другим переводом {len(changed)})")
+    status_of = {c.key: f"{c.status}: {c.note}" for c in found}
+    for key in gone[:20]:
+        print(f"  уйдёт: {key[:90]}\n         {status_of.get(key, 'генератор его больше не находит, ручного перевода нет')[:110]}")
+    for key in changed[:20]:
+        print(f"  другой перевод: {key[:90]}\n         было:  {before[key][:100]}\n         стало: {shipped[key][:100]}")
+
+    if args.dump:
+        # «Почему у семьи нет шаблона»: все кандидаты с приговором, а не только
+        # те, что ждут проверки (снятые как жадные и отбракованные в очередь
+        # проверки не попадают, и разбирать их приходилось временным скриптом).
+        rows = [{"key": c.key, "ru": c.ru, "status": c.status, "note": c.note,
+                 "covers": len(c.covers), "closes": by_template[c.key], "agree": c.agree,
+                 "disagree": c.disagree[:3], "overrides": c.overrides, "family": c.family}
+                for c in sorted(found, key=lambda c: -len(c.covers))]
+        Path(args.dump).write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"все кандидаты с приговором — {args.dump} ({len(rows)})")
+
     if not args.yes:
         print("\nсухой прогон. Записать: --yes")
         return 0
 
-    shipped = {c.key: c.ru for c in found if c.status in ship}
-    # Решения игрока по шаблонам, которых генератор в этот раз не нашёл,
-    # тоже едут: ручная проверка дороже повторного поиска.
-    for key, decision in decisions.items():
-        if decision.get("status") == "ok" and key not in shipped:
-            value = decision.get("ru")
-            if value and pt.compile_template(key, value, {ORIGIN}) is not None:
-                shipped[key] = value
     pack = {
         "id": "paragraph-templates",
         "priority": 22,
@@ -442,9 +524,6 @@ def main() -> int:
         "only": [ORIGIN],
         "paragraphs": dict(sorted(shipped.items())),
     }
-    before = {}
-    if PACK.exists():
-        before = json.loads(PACK.read_text(encoding="utf-8")).get("paragraphs") or {}
     PACK.write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\nзаписано: {PACK.relative_to(ROOT)} — шаблонов {len(before)} → {len(shipped)}")
 

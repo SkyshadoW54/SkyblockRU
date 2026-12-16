@@ -160,12 +160,16 @@ def main() -> int:
         print("в jar нет словарей — сравнивать нечем")
         return 0
 
+    import check_nicknames
+    import para_templates
     import status
     # ⚠️ Ленивый импорт, как у соседей: check_hole_rules сам тянет status.
     from check_hole_rules import live_line
     dic = full = None
     shrunk: list[tuple[str, str, int, int]] = []
     lost: list[tuple[str, str]] = []
+    private: list[tuple[str, str]] = []
+    known_names: set[str] | None = None
     only_full: list[tuple[str, str, str]] = []
     weakened: list[tuple[str, str, str]] = []
 
@@ -247,6 +251,26 @@ def main() -> int:
                 # 60 606 живым строкам: максимум 64 знака).
                 if key in dic.paragraphs:
                     continue
+                # ⚠️ ШАБЛОН СЕМЬИ — ТОЖЕ ПЕРЕВОД (16.12). Абзац с именем,
+                # набранным игроком («You are pasting the <имя> preset…»),
+                # сняли из `96` осознанно и закрыли шаблоном с дыркой {x} в
+                # `98-paragraph-templates` — а сторож спросил построчный
+                # `lookup`, шаблонов не знающий, и объявил потерей 20 абзацев.
+                # Спрашиваем копию движка (`para_templates`, сверена с Java).
+                if para_templates.shipped().lookup(
+                        para_templates.game_form(key)[0], origin or "item_lore") is not None:
+                    continue
+                # ⚠️ СНЯТО ПО ПРИВАТНОСТИ — ТОЖЕ РЕШЕНИЕ (16.12). Запись с чужим
+                # ником или с текстом, набранным игроком (заметка группы в
+                # Party Finder, имя набора участка), сторож ников снимает
+                # НАРОЧНО — раздавать её нельзя. Спрашиваем тот же признак,
+                # которым её сняли, и печатаем число отдельной строкой: это
+                # не «потеря», но и не тишина.
+                if known_names is None:
+                    known_names = check_nicknames.known_names()
+                if check_nicknames.nicks_in(key, known_names):
+                    private.append((name, key))
+                    continue
                 # ⚠️ «ПЕРЕВОДИТЬ НЕЧЕГО» — ЭТО РЕШЕНИЕ, А НЕ ПОТЕРЯ. Запись,
                 # помеченную `_asis` в рабочем файле, мы убрали ОСОЗНАННО:
                 # на экране она и должна остаться английской. 28.08 сторож
@@ -322,6 +346,13 @@ def main() -> int:
         for name, key, was_text in weakened[:args.show]:
             print(f"    {key[:70]}")
             print(f"        было: {was_text[:70]}")
+    if private:
+        by_pack: dict[str, int] = {}
+        for name, _key in private:
+            by_pack[name] = by_pack.get(name, 0) + 1
+        print(f"\nснято по приватности (ник или текст, набранный игроком): {len(private)} — "
+              + ", ".join(f"{name} {count}" for name, count in sorted(by_pack.items())))
+        print("  это решение сторожа ников, а не потеря; сами записи не печатаю")
     if not lost:
         if weakened:
             return 1

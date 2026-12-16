@@ -138,7 +138,37 @@ STRUCTURAL = [
     re.compile(r"^(\{s\} the Omniscient: )(\S+)( (?:answered|chose) )"),
     # окно обмена/дуэли: «You», пробелы до столбца, ник соперника
     re.compile(r"^(You {2,})(\S+)()$"),
+    # ⚠️ 16.12, вечер — ЕЩЁ ТРИНАДЦАТЬ ФОРМ, и в выложенном `90-from-game` под ними
+    # лежало 38 записей с чужими никами (подземелья: «<ник> found a Wither
+    # Essence!…», «<ник> disconnected and became a ghost.»). Ник с цифрой внутри
+    # дамп обобщает в «Abcde{n}fg» — признак NICK такое слово не узнаёт (цифры
+    # больше нет), а этих структур здесь не было; ники из одних букв шли следом.
+    # Нашёл `typed_shapes.py` второй мерой — строчное слово на месте имени.
+    re.compile(r"^()(\S+)( found a Wither Essence! Everyone gains an extra essence!)"),
+    re.compile(r"^()(\S+)( (?:disconnected|died to a mob|died to a trap|died|suffocated|burned to death"
+               r"|was crushed|fell to (?:his|her|their) death) and became a ghost\.)"),
+    re.compile(r"^()(\S+)( (?:burned|froze) to death\.)$"),
+    re.compile(r"^()(\S+)( fell into the void\.)$"),
+    re.compile(r"^()(\S+)( healed you for \{n\} health!)"),
+    re.compile(r"^()(\S+)(: (?:Healer|Mage|Berserk|Archer|Tank) \(\{n\}\))$"),
+    re.compile(r"^(.* Master: Wow! )(\S+)( is bad!)"),
+    re.compile(r"^(◕ )(\S+)( picked up your )"),
+    re.compile(r"^(☬ ♲ )(\S+)( (?:destroyed|placed) )"),
+    re.compile(r"^(❣ )(\S+)( is reviving )"),
+    re.compile(r"^(❣ \{s\} is reviving )(\S+?)(!)$"),        # второй ник — вторым заходом --fix
+    re.compile(r"^()(\S+)( \(Offline \{n\})"),
+    re.compile(r"^(Online Guild Members: )(\S+)($)"),
 ]
+
+# ⚠️ 16.12 — НИК С ЦИФРОЙ ВНУТРИ, КОТОРУЮ ДАМП ЗАМЕНИЛ НА «{n}»: «Abcde{n}fg».
+# Признак NICK требует цифру, а её в записи уже нет. Буквы по обе стороны дырки,
+# слитно, — в тексте игры так не бывает: число там отделено («Tier {n}», «x{n}»)
+# либо стоит с краю слова («Lv{n}», «{n}th»). Сеть на формы, которых нет в
+# STRUCTURAL: такая запись не обобщается, а снимается (--fix).
+GLUED = re.compile(r"(?<![\w{}])[A-Za-z_]+(?:\{n\}[A-Za-z_]+)+(?![\w{}])")
+# Не ники (замер по словарям 16.12): имя сервера «mini{n}CD», «mega{n}A», «m{n}B»
+# и цвет «ACE{n}AF».
+GLUED_NOT = re.compile(r"^(?:(?:mini|mega|m)\{n\}[A-Z]{1,3}|[A-F]+(?:\{n\}[A-F]+)+)$")
 
 # служебные слова, которые под признак попадают, но ником не являются
 NOT_NICK = {
@@ -164,6 +194,14 @@ COUNT = re.compile(r"^x\d+$", re.I)
 
 # Ключ локализации: «@enchantment.minecraft.fire_protection», «@item.minecraft.bow».
 LOCALE_KEY = re.compile(r"@[A-Za-z0-9_.]+")
+
+# ⚠️ ЦВЕТОВОЙ КОД — не буква слова. Ключи в словарях плоские, а ПЕРЕВОДЫ
+# размечены: «§a{n}x§7 урона» — зелёное «{n}x». Признаки написания читали
+# букву кода как начало слова, и «a{n}x» выходило «ником с цифрой внутри».
+# 16.12 это остановило выкладку архивов: `check_release` смотрит и переводы,
+# а новый признак `GLUED` объявил никами 175 значений словаря 96. Код меняем
+# на ПРОБЕЛ, а не на пустоту: «Deals§c{n}x» иначе слиплось бы в «Deals{n}x».
+COLOR_CODE = re.compile(r"§[0-9A-FK-ORa-fk-or]")
 
 # ⚠️ УРОВЕНЬ, А НЕ НИК: «Bladesoul Lv200», «Wither Spectre Lv70» — так Hypixel
 # подписывает поглощённые души в Soul Eater. Под признак «буквы с цифрой»
@@ -223,6 +261,20 @@ TYPED = [
     re.compile(r"\bquery '((?:[^']|'(?=\w))+)"),
     re.compile(r"\bmuseum items for '((?:[^']|'(?=\w))+)"),
     re.compile(r"^Preset: (.+?)(?= [-]|$)"),
+    # 16.12, вечер: то же имя набора в двух других формах — нашёл разбор семей
+    # абзацев (в выложенном `96` лежало 18 купленных «You are pasting the <имя>
+    # preset on Plot…», 10 из них с придуманными именами: строчными буквами, как слова).
+    # Абзац закрывает шаблон семьи с дыркой {x}, строку чата — правило `30-chat`.
+    re.compile(r"^You are pasting the (.+?) preset\b"),
+    # Заметка группы в Party Finder: её пишет ЧУЖОЙ игрок («Note: lf carry»).
+    # В выложенных `90` и `96` таких купленных лежало 29; ждали покупки ещё 1 064.
+    # ⚠️ «Note:» бывает и ТЕКСТОМ ИГРЫ — шесть таких названы явно (замер 16.12:
+    # все абзацы корпуса, начинающиеся с «Note:», и строка про рюкзак). Первая
+    # версия знала три и объявила вводом «Note: Bids automatically increase…».
+    # Новая игровая заметка сюда попадёт как «ввод» — тогда дописать начало.
+    re.compile(r"(?:^| )Note: (?!Some portals|Bids automatically|activating this will|Permanent fuel"
+               r"|Subsequent attempts|If you have any items)(.+)"),
+    re.compile(r"^Saved your preset named ([^.]+)"),
     re.compile(r"^(?:To )?Auctions: \"(.*?)\""),
     re.compile(r"^(?:To |\((?:\{n\}|[\d,]+)/(?:\{n\}|[\d,]+)\) )?\"(.*?)\" Recipes\b"),
     re.compile(r"^Can't find item with name '(.*?)'"),
@@ -395,6 +447,11 @@ def nicks_in(text: str, known: set[str]) -> set[str]:
         low = structural.lower()
         if low not in known and low not in NOT_NICK:
             out.add(structural)
+    # признаки НАПИСАНИЯ — по тексту без цветовых кодов (см. COLOR_CODE)
+    text = COLOR_CODE.sub(" ", text)
+    for word in GLUED.findall(text):
+        if not GLUED_NOT.match(word) and word.lower() not in known:
+            out.add(word)
     for word in NICK.findall(text):
         low = word.lower()
         if low in known or low in NOT_NICK:
@@ -529,6 +586,15 @@ TYPED_CASES = [
     ("Preset: my pumpkins", True),
     ("Preset: Wheat", True),
     ("Preset: Farm two  This plot has {n}  Pests!", True),
+    ("You are pasting the melon rows preset on Plot - {n} using Inventory resources.", True),
+    ("You are pasting the Cactus preset on Plot - {n} using Bazaar resources.", True),
+    ("You are pasting the Wild Rose preset", True),                      # обрывок из очереди строк
+    ("Saved your preset named spare.", True),
+    ("Saved your preset named spare. Набор spare сохранён.", True),      # ключ с переводом одной строкой
+    ("Note: lf carry", True),
+    ("Dungeon: The Catacombs Floor: Floor V Note: need healer", True),
+    ("Current Note: stun", True),
+    ("Note: lf carry Заметка: lf carry", True),                         # так спрашивает check_release
     ('To Auctions: "wise dragon"', True),
     ('Auctions: "aspect"', True),
     ('"sack" Recipes', True),
@@ -544,6 +610,16 @@ TYPED_CASES = [
     ("Unknown command. Type \"/help\" for help. ('')", False),          # ничего не набрано
     ("Could not find any shards matching the query '{x}'.", False),     # дырка шаблона
     ("View all of the museum items for '{s}'.", False),
+    ("You are pasting the {x} preset on Plot - {n} using Inventory resources.", False),   # шаблон семьи
+    ("Saved your preset named {n}.", False),                             # имя — число, запись одна на всех
+    ("You can't change the preset of this plot!", False),
+    ("Store the selected plot as a custom preset that can be copied over to a different plot.", False),
+    ("Note: If you have any items stored in a legacy backpack, they will be safely transferred.", False),
+    ("Note: Some portals are available in various collections with cheap recipes!", False),
+    ("Note: {x}", False),
+    ("Note: Bids automatically increase the duration of auctions.", False),
+    ("Note: Subsequent attempts today will cost XP levels.", False),
+    ("Notes about this item", False),
     ("To Auctions Browser", False),
     ("Auctions: Sellers", False),                                        # без кавычек — не запрос
     ("Enchanting Recipes", False),
@@ -562,9 +638,41 @@ TYPED_CASES = [
 ]
 
 
+# Ник по структуре и ник с «{n}» внутри: беда 16.12 и обратный край. Ники свои.
+NICK_CASES = [
+    ("Abcde{n}fg found a Wither Essence! Everyone gains an extra essence!", True),
+    ("lowercasenick found a Wither Essence! Everyone gains an extra essence!", True),
+    ("Abcde{n}fg disconnected and became a ghost.", True),
+    ("somenick fell into the void.", True),
+    ("❣ Somenick is reviving Othernick!", True),
+    ("❣ {s} is reviving Othernick!", True),
+    ("Online Guild Members: somenick", True),
+    ("Hello Abcde{n}fg, welcome", True),                   # формы нет — ловит слитная дырка
+    ("§7Привет, §bAbcde{n}fg§7, заходи", True),            # ник за цветовым кодом виден
+    # --- обратный край ---
+    ("Даёт §b{n}x§7 опыта против §aзомби§7.", False),      # цветовой код, а не буква слова
+    ("до уровня {n}:§e {n}% {n}§6/§e{n}M", False),
+    ("{s} found a Wither Essence! Everyone gains an extra essence!", False),
+    ("❣ {s} is reviving {s}!", False),
+    ("You died and became a ghost.", False),
+    ("Request join for Hub #{n} (mini{n}CD)...", False),   # имя сервера
+    ("Color: ACE{n}AF", False),                            # цвет
+    ("Current: mega{n}C ({n}/{n})", False),
+    ("Server closing: {n}:{n} m{n}B", False),
+    ("Mithril Drill SX-R{n}", False),                      # число с краю слова
+    ("Tier {n} of {n}", False),
+    ("Online Guild Members: {s}", False),
+]
+
+
 def selftest() -> int:
-    """Число сломанных случаев признака «ввод игрока»."""
+    """Число сломанных случаев признака «ввод игрока» и признаков ника."""
     bad = 0
+    for text, expect in NICK_CASES:
+        got = bool(nicks_in(text, set()))
+        if got != expect:
+            bad += 1
+            print(f"  ⚠️ ник: ждали {expect}, вышло {got}: {text}")
     for text, expect in TYPED_CASES:
         got = bool(typed_text(text))
         seen = any(hit.startswith(TYPED_MARK) for hit in nicks_in(text, set()))
