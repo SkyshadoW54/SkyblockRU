@@ -13,7 +13,8 @@
 Слои — по порядку, первый подошедший забирает абзац:
   1. «русский построчно» — КАЖДАЯ строка переводится словарями строк
      (`gen_paragraph_templates.LineCover`: та же проверка, что у генератора
-     шаблонов). На экране уже русское; абзацный перевод — улучшение, не дыра.
+     шаблонов) либо состоит из одних имён, чисел и значков. На экране уже
+     русское; абзацный перевод — улучшение, не дыра.
   2. «данные» — класс `mark_data_paragraphs` (история Bazaar, списки, даты…),
      но с непокрытой строкой: это подписи для словаря строк, не абзац.
   3. «семья с переводом» — в семье (`gen_paragraph_templates.family`) есть
@@ -53,7 +54,7 @@ def main() -> int:
     import para_templates
     import status
     from gen_paragraph_templates import LineCover, family
-    from mark_data_paragraphs import classify
+    from mark_data_paragraphs import NUM, SEPARATOR, classify, covered, only_names
 
     paragraphs = json.loads(CORPUS.read_text(encoding="utf-8"))["paragraphs"]
     index = para_templates.shipped()
@@ -69,8 +70,25 @@ def main() -> int:
     cover = LineCover()
     dic = status.Dictionaries()
     layer_of: dict[int, str] = {}
+    def closed_by_lines(p: dict) -> bool:
+        """Каждая строка либо переводится построчно, либо в ней одни имена, числа и значки.
+
+        15.12: `LineCover` требует перевода у КАЖДОЙ строки, и абзац «Hunter» / «Grants +5 Speed
+        Cap.» уходил в «семьи»: имя способности не переводится по решению, а вторая строка на
+        экране уже русская. Такой абзац — не работа.
+        """
+        seen = False
+        for raw in p.get("lines") or []:
+            line = str(raw).strip()
+            if not line or NUM.fullmatch(line.replace("{n}", "0")) or SEPARATOR.fullmatch(line):
+                continue
+            seen = True
+            if not (covered(line, dic) or only_names(line)):
+                return False
+        return seen
+
     for p in waiting:
-        if cover(p):
+        if cover(p) or closed_by_lines(p):
             layer_of[id(p)] = LAYERS[0]
             continue
         name, _left = classify(p, dic)

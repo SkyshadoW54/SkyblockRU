@@ -22,6 +22,9 @@
 кусок в очереди — так «Click to set the Teleport Pad's / destination!» (проза,
 попавшая под «Click to») не помечается.
 
+⚠️ Исключение из двойного признака одно — класс «запрос игрока» (16.12): абзац с
+текстом, набранным самим игроком, помечается ВСЕГДА, см. `TYPED` ниже.
+
 ⚠️ `nothing` переживает пересборку корпуса (`make_paragraphs` переносит её по
 ключу), но ПРИЧИНА — нет: поле пересборка не хранит. Причина — вывод этого
 инструмента и запись в `notes/translation-workflow.md`.
@@ -103,7 +106,7 @@ CLASSES: dict[str, tuple[re.Pattern, re.Pattern | None]] = {
         re.compile(r"\b(ago|Seller:|Buy it now|Bidder|Top bid|Cancelled|Instant (Buy|Sell)|Sell Offer|Buy Order)\b"),
         re.compile(r"^by \S+$")),
     "списки Missing/Non-maxed Enchantments": (
-        re.compile(r"(Missing|Non-maxed) [Ee]nchantments"),
+        re.compile(r"(Missing|Non-maxed|Not maxed) [Ee]nchantments"),
         re.compile(r"^›\s")),
     "кооп, друзья, участники": (
         re.compile(r"^(Co-op with|Members:|Online Friends:|Online Party Members:)"),
@@ -180,9 +183,60 @@ def covered(line: str, dic: status.Dictionaries) -> bool:
     return bool(CYR.search(text) or "@" in text)
 
 
+# ⚠️ 15.12 — «ПОДПИСЬ + СТРОКИ-ЗНАЧЕНИЯ» АБЗАЦЕМ НЕ ПЕРЕВОДИМ. Мод переносит перевод абзаца
+# заново по ширине самой длинной исходной строки, и у «Cost / Green Candy x16» склейка даёт
+# «Стоит Green / Candy / x16» (сторож `check_paragraph_path`, витрина торговца; после покупки
+# 13.12 таких переводов в `96` оказалось 1 268). Такой абзац — данные: подпись переводит
+# словарь строк, значения — имена и числа. Признак — по СТРОКАМ, а не по тексту: короткая
+# подпись без точки, дальше только строки-имена. Проверяется ПОСЛЕ классов выше.
+ROWS = "подпись + строки-значения"
+# строка-значение: числа впереди («{n} {n} {n} Gemstone Powder» — число с пробелами-разрядами),
+# потом имя с Заглавной или значок; без точки, «!» и «?» — это не предложение
+ROW_ITEM = re.compile(r"^(?:\{n\}x?[ \u00a0])*[A-Z✦◆\ue000-\uf8ff][^.!?]*?(?: x\{n\})?$")
+_NAMES: tuple | None = None
+
+
+def row_shaped(row: dict) -> bool:
+    lines = [str(raw).strip() for raw in row.get("lines") or [] if str(raw).strip()]
+    if len(lines) < 2:
+        return False
+    head = lines[0]
+    return (len(head.split()) <= 3 and not head.endswith((".", "!", "?"))
+            and all(ROW_ITEM.match(line) and len(line) < 60 for line in lines[1:]))
+
+
+def only_names(line: str) -> bool:
+    """Строка-значение, где переводить нечего: имена, числа, значки (тот же признак, что у ревизии экрана)."""
+    global _NAMES
+    if _NAMES is None:
+        import protected
+        import screen_audit
+        _NAMES = (protected, screen_audit, protected.mode_name_index())
+    names, audit, index = _NAMES
+    return not audit.prose_left(line, line, index) and names.only_names(line, index)
+
+
+# ⚠️ 16.12 — «ЗАПРОС ИГРОКА»: в абзаце стоит текст, который игрок НАБРАЛ САМ («Could not
+# find any enchantments matching the query '…'.», «View all of the museum items for '…'.»).
+# Купили таких 147, один — с чужим ником в запросе, и он уехал в релиз 0.2.41
+# (`notes/privacy.md`). Класс особый: двойного признака у него НЕТ. Остальные классы
+# помечаются, только когда каждая строка уже русская построчно, а здесь строки — проза,
+# и она останется английской; помечаем всё равно, потому что перевод по абзацу на каждый
+# запрос — запись для одного человека с его вводом внутри. Признак один на проект —
+# `check_nicknames.typed_text` (тот же, которым сторож ников смотрит словари и jar).
+TYPED = "запрос игрока (текст набран самим игроком)"
+
+
+def typed(row: dict) -> bool:
+    import check_nicknames
+    return bool(check_nicknames.typed_text(row.get("text") or ""))
+
+
 def classify(row: dict, dic: status.Dictionaries) -> tuple[str | None, list[str]]:
     """(класс, непокрытые строки) — класс None, если кусок ни под что не подходит."""
     text = row.get("text") or ""
+    if typed(row):
+        return TYPED, []
     for name, (shape, data) in CLASSES.items():
         if not shape.search(text):
             continue
@@ -197,6 +251,16 @@ def classify(row: dict, dic: status.Dictionaries) -> tuple[str | None, list[str]
                 continue
             left.append(line)
         return name, left
+    if row_shaped(row):
+        left = []
+        for raw in row.get("lines") or []:
+            line = str(raw).strip()
+            if not line or NUM.fullmatch(line.replace("{n}", "0")) or SEPARATOR.fullmatch(line):
+                continue
+            if covered(line, dic) or only_names(line):
+                continue
+            left.append(line)
+        return ROWS, left
     return None, []
 
 
