@@ -74,6 +74,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_color_markup as ccm  # noqa: E402
+import check_nicknames  # noqa: E402
 import color_lore  # noqa: E402
 import para_templates  # noqa: E402
 import pick_queue  # noqa: E402
@@ -176,6 +177,12 @@ def prose_left(source: str, result: str, index) -> list[str]:
     text = UNIT_DASH.sub(" ", SNAKE.sub(" ", IDENT.sub(" ", text)))
     text = AMPM.sub(" ", DISC.sub(" ", PLACEHOLDER.sub(" ", text)))
     text = _header_names(source, text)
+    # Текст, набранный игроком («To Auctions: "wise dragon"», «…the query 'god potion'.»), —
+    # не проза: перевести его нельзя, правило обязано отдать его как набран. Признак общий
+    # со сторожем ников; без него замер правил звал смесью 80 строк честного перевода (16.12).
+    typed = check_nicknames.typed_text(source)
+    if typed:
+        text = text.replace(typed, " ")
     # «Piñata», «Ävaeìkx»: буква с диакритикой — та же буква, иначе имя рвётся на «Pi» и «ata»
     text = "".join(ch for ch in unicodedata.normalize("NFKD", text) if not unicodedata.combining(ch))
     text = GLUED.sub(" ", COMMAND.sub(" ", SERVER.sub(" ", DOMAIN.sub(" ", text))))
@@ -640,6 +647,13 @@ def selftest() -> bool:
         ("x", "Стоимость xxxxxxx монет", []),
         ("x", "{n}:{n} am: начинается {n}-я Hoppity's Hunt", []),
         ("x", "C{n} — cat Помести это в проигрыватель", []),
+        # ввод игрока — по форме ИСХОДНОЙ строки; тот же текст без такой формы остаётся находкой
+        ('To Auctions: "wise dragon"', 'К аукционам: "wise dragon"', []),
+        ("the query 'god potion'.", "по запросу 'god potion'.", []),
+        ("matching the query 'Armor stand'.", "по запросу 'Armor stand'.", []),
+        ("x", 'К аукционам: "wise dragon"', ["wise", "dragon"]),
+        ("matching the query 'miner's'.", "по запросу 'miner's'.", []),                # апостроф внутри запроса
+        ("Preset: my pumpkins", "Набор: my pumpkins", []),                                 # имя набора участка
     ]
     ok = True
     for source, result, want in language:

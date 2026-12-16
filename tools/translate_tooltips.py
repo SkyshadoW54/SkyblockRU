@@ -630,6 +630,32 @@ def replies_of(text: str, size: int) -> dict[int, str]:
     return raw
 
 
+def mark_typed(paragraphs: list[dict]) -> int:
+    """
+    Помечает абзацы с текстом, НАБРАННЫМ САМИМ ИГРОКОМ: «Could not find any
+    enchantments matching the query '…'.», «View all of the museum items for '…'.».
+
+    ⚠️ 13.12 таких купили 147, и в одном запросом стоял чужой ник — запись
+    уехала в релиз 0.2.41 (`notes/privacy.md`, 16.12). Перевод по абзацу на
+    каждый запрос годится одному человеку и раздаёт то, что он печатал.
+    Признак общий со сторожем ников (`check_nicknames.typed_text`): свой здесь
+    разошёлся бы с тем, чем проверяют словари и jar.
+
+    Стоит ПЕРВЫМ среди пометок и не зависит от `mark_data_paragraphs`: тот
+    запускают руками, а покупка обязана отсеять такие абзацы сама.
+    """
+    import check_nicknames
+
+    marked = 0
+    for para in paragraphs:
+        if para.get("ru") or para.get("nothing"):
+            continue
+        if check_nicknames.typed_text(para.get("text") or ""):
+            para["nothing"] = True
+            marked += 1
+    return marked
+
+
 def mark_nothing(paragraphs: list[dict]) -> int:
     """
     Помечает абзацы, где переводить нечего: кроме имён предметов там ничего нет.
@@ -1404,6 +1430,9 @@ def main() -> int:
         # переводить там нечего по замыслу, а любой перевод портит имя и абзац
         # отбраковывается. Такие абзацы возвращались в запрос каждый заход —
         # 36 бесполезных из 47 в последнем, то есть почти весь его $1.09.
+        # ⚠️ Раньше всех — абзацы с ВВОДОМ ИГРОКА (поисковый запрос): в запросе
+        # может стоять чужой ник, такой перевод не покупаем никогда (16.12).
+        typed = mark_typed(paragraphs)
         marked = mark_nothing(paragraphs)
         # ⚠️ И абзацы-СПИСКИ: мод их не склеит, значит перевод не дойдёт
         # до экрана, а строки уже уходят в очередь построчно.
@@ -1420,7 +1449,9 @@ def main() -> int:
         # ключ у них свой у каждого игрока, купленный перевод не совпадёт
         # больше никогда, а переводить там нечего — подписи закрыты построчно.
         name_lists = mark_name_lists(paragraphs)
-        if marked or lists or combos or tables or name_lists:
+        if typed or marked or lists or combos or tables or name_lists:
+            if typed:
+                print(f"помечено «запрос игрока» (текст набран игроком, не покупаем): {typed}")
             if marked:
                 print(f"помечено «переводить нечего» (одни имена предметов): {marked}")
             if lists:

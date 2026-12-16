@@ -17,8 +17,13 @@
 ⚠️ Чистить надо в ТРЁХ местах: словарь, корпус и архив очереди. Правка
 только в словаре живёт до первой пересборки — записанная грабля проекта.
 
-  python tools/check_nicknames.py          показать
-  python tools/check_nicknames.py --fix    убрать
+⚠️ С 16.12 сторож ловит и ТЕКСТ, НАБРАННЫЙ ИГРОКОМ (поисковый запрос,
+команда) — признак `TYPED` ниже: в запросе может стоять чужой ник, и никакое
+«слово, похожее на ник» его не опознает.
+
+  python tools/check_nicknames.py             показать
+  python tools/check_nicknames.py --fix       убрать
+  python tools/check_nicknames.py --selftest  только самопроверка признака ввода
 """
 from __future__ import annotations
 
@@ -176,6 +181,75 @@ LEVEL = re.compile(r"^Lv\d+$", re.I)
 # его не печатает — там либо код ошибки, либо пометка вроде «(Offline 5d)».
 ERROR_CODE = re.compile(r"\(([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)\)")
 
+# ⚠️ 16.12 — ТЕКСТ, НАБРАННЫЙ САМИМ ИГРОКОМ: поисковый запрос, команда.
+#
+# В релиз 0.2.41 уехал купленный абзац «Could not find any Bestiary mobs
+# matching the query '<ник>'.»: игрок искал в бестиарии чужой ник, и абзац
+# купили вместе с запросом (147 таких переводов в `96-paragraphs`). Ни один
+# признак выше его не видел: ник из одних строчных букв, а «слово в кавычках
+# после query» — не структура ника. Нашла проверка перед коммитом, не сторож.
+#
+# Признак — ФОРМА СТРОКИ СЕРВЕРА, в которую подставлен ввод игрока. Что там
+# набрано, неважно: имя предмета, обрывок слова или чей-то ник — запись в
+# любом случае годится одному человеку и раздаёт то, что он печатал. Поэтому
+# точной записью такие строки не держим вовсе:
+#   строка  — закрывается ПРАВИЛОМ с захватом («^To Auctions: (.+)$»);
+#   абзац   — помечается «переводить нечего» (`mark_data_paragraphs`, класс
+#             «запрос игрока»; `translate_tooltips.mark_typed` перед покупкой).
+#
+# Формы взяты ЗАМЕРОМ по дампу 16.12 (корпус абзацев и очередь строк, семьи
+# с разным текстом в кавычках): абзацы — 112 + 47; строки — «To Auctions:»
+# 761, «Recipes» 54, «Can't find item» 38, «Invalid recipe» 15, «Unknown
+# command» 4. Новая форма сюда попадёт только после такого же замера: кавычки
+# сами по себе признаком НЕ являются («Your "Box" Attributes are…», «Requires
+# completing "Harvest for Shania"…» — имена из игры, а не ввод).
+#
+# ⚠️ Без «$» в конце: `check_release` спрашивает склейкой «ключ + перевод».
+# ⚠️ Первые две формы — без закрывающей кавычки и без начала фразы: сервер
+# рвёт сообщение на строки где придётся («…shards matching / the query 'x'.»,
+# «…for 'wise / dragon'.»), и в очереди строк лежат именно обрывки
+# («matching the query 'Habanero», «the query 'Breaking Power'.»). Купленный
+# обрывок — такая же запись с вводом игрока, как целый абзац.
+# Группа 1 — набранный текст.
+#
+# ⚠️ «Preset: <имя>» — имя набора участка сада, которое игрок ПРИДУМЫВАЕТ САМ
+# («my pumpkins», «Farm two»; стандартные «Wheat», «Carrot» стоят на том же
+# месте и от придуманных неотличимы). Кавычек у этой формы нет, и замер по
+# кавычкам (`typed_shapes.py`) её не видит — нашёл `rule_mix`: захват правила
+# «^Preset: (.+)$» на каждой строке свой. Купленных абзацев «Preset: <имя> /
+# ⟨значок⟩ This plot has {n} ⟨значок⟩ Pests!» в выложенном `96` оказалось 34.
+TYPED = [
+    # апостроф перед буквой — часть запроса («miner's»), а не закрывающая кавычка
+    re.compile(r"\bquery '((?:[^']|'(?=\w))+)"),
+    re.compile(r"\bmuseum items for '((?:[^']|'(?=\w))+)"),
+    re.compile(r"^Preset: (.+?)(?= [-]|$)"),
+    re.compile(r"^(?:To )?Auctions: \"(.*?)\""),
+    re.compile(r"^(?:To |\((?:\{n\}|[\d,]+)/(?:\{n\}|[\d,]+)\) )?\"(.*?)\" Recipes\b"),
+    re.compile(r"^Can't find item with name '(.*?)'"),
+    re.compile(r"^Invalid recipe '(.*?)'"),
+    re.compile(r"^Unknown command\. Type \"/help\" for help\. \('(.*?)'\)"),
+]
+# В кавычках только дырка («{x}» у шаблона семьи, «$1» у правила) — это не ввод.
+TYPED_HOLE = re.compile(r"(?:\{[nsx]\}|\$\d|\s)+")
+TYPED_MARK = "набрано игроком: "
+
+
+def typed_text(text: str) -> str | None:
+    """Текст, набранный игроком, если строка — одна из форм TYPED; иначе None.
+
+    Пустые кавычки («Unknown command. … ('')») — ничего не набрано, такая
+    запись одна на всех и остаётся законной.
+    """
+    for rule in TYPED:
+        match = rule.search(text)
+        if not match:
+            continue
+        value = match.group(1).strip()
+        if value and not TYPED_HOLE.fullmatch(value):
+            return value
+    return None
+
+
 # ⚠️ ЧИСТИМ ТОЛЬКО ТО, ЧТО СОБРАНО В ЖИВОЙ ИГРЕ. В остальных словарях ник
 # внутри строки — часть ТЕКСТА HYPIXEL, а не данные игрока: реплики NPC
 # упоминают ютуберов, названия дисков — композитора. Такие записи законны.
@@ -301,6 +375,12 @@ def generalized(text: str) -> str:
 
 def nicks_in(text: str, known: set[str]) -> set[str]:
     out = set()
+    # ⚠️ Ввод игрока ищем ПЕРВЫМ и по сырому тексту: это не «слово, похожее на
+    # ник», а форма строки, и список известных имён её не оправдывает —
+    # «To Auctions: "Aspect of the End"» такая же поштучная запись.
+    typed = typed_text(text)
+    if typed:
+        out.add(TYPED_MARK + typed[:32])
     # ⚠️ КЛЮЧ ЛОКАЛИЗАЦИИ — не ник. Ванильные зачарования лежат в переводе
     # как «@enchantment.minecraft.fire_protection VII»: мод разворачивает
     # такой ключ через клиент игрока. Признак «буквы с подчёркиванием»
@@ -431,9 +511,81 @@ def generalize_in(path: Path, sections: tuple[str, ...], known: set[str]) -> tup
     return changed, merged
 
 
+# Самопроверка признака «ввод игрока»: подсаженная беда и обратный край.
+# ⚠️ Механика, а не данные: строки свои, словари не читаются. Идёт при КАЖДОМ
+# запуске — сторож стоит в круге `refresh.py`, значит и проверка в круге.
+TYPED_CASES = [
+    # беда 16.12: ник из одних строчных букв в запросе — прежние признаки слепы
+    ("Could not find any Bestiary mobs matching the query 'somelowercasename'.", True),
+    ("Could not find any museum items matching the query 'gal's'.", True),
+    ("View all of the museum items for 'ancestral spade'.", True),
+    # обрывки того же сообщения — так оно лежит в очереди СТРОК
+    ("matching the query 'Habanero", True),
+    ("the query 'Breaking Power'.", True),
+    ("query 'Sea'.", True),
+    ("View all of the museum items for 'wise", True),
+    ("matching the query 'miner's'.", True),
+    # имя набора участка сада: строка и купленный абзац целиком
+    ("Preset: my pumpkins", True),
+    ("Preset: Wheat", True),
+    ("Preset: Farm two  This plot has {n}  Pests!", True),
+    ('To Auctions: "wise dragon"', True),
+    ('Auctions: "aspect"', True),
+    ('"sack" Recipes', True),
+    ('To "Fish Bait" Recipes', True),
+    ('({n}/{n}) "sack" Recipes', True),
+    ('(2/3) "sack" Recipes', True),
+    ("Can't find item with name 'Torrhus Belt'", True),
+    ("Unknown command. Type \"/help\" for help. ('statd')", True),
+    # так спрашивает check_release: ключ и перевод одной строкой
+    ("Invalid recipe 'CHEST'. Неверный рецепт 'CHEST'.", True),
+    ('To Auctions: "glacite" К аукционам: "glacite"', True),
+    # --- обратный край: похоже, но не ввод ---
+    ("Unknown command. Type \"/help\" for help. ('')", False),          # ничего не набрано
+    ("Could not find any shards matching the query '{x}'.", False),     # дырка шаблона
+    ("View all of the museum items for '{s}'.", False),
+    ("To Auctions Browser", False),
+    ("Auctions: Sellers", False),                                        # без кавычек — не запрос
+    ("Enchanting Recipes", False),
+    ("Enchanted Diamond Minion Recipes", False),
+    ('Your "Box" Attributes are {n}%→+{n}% stronger.', False),          # имя из игры
+    ('Requires completing "Harvest for Shania" in order to complete by yourself...', False),
+    ("Search through all of the mobs in the Bestiary.", False),
+    ("Unknown command. Did you mean:", False),
+    ("Could not find any Forge Recipes matching that query.", False),    # запроса в тексте нет
+    ("Could not find any shards matching", False),                       # первая строка без ввода
+    ("Query:", False),
+    ("Current search: None!", False),
+    ("Preset: {x}  This plot has {n}  Pests!", False),      # шаблон семьи
+    ("Click to change the Preset: of this plot", False),                # не с начала строки
+    (" This plot has {n}  Pests!", False),
+]
+
+
+def selftest() -> int:
+    """Число сломанных случаев признака «ввод игрока»."""
+    bad = 0
+    for text, expect in TYPED_CASES:
+        got = bool(typed_text(text))
+        seen = any(hit.startswith(TYPED_MARK) for hit in nicks_in(text, set()))
+        if got != expect or seen != expect:
+            bad += 1
+            print("  СЛОМАНО признак ввода: %s — ждали %s, typed_text %s, nicks_in %s"
+                  % (text[:70], "находку" if expect else "тишину", got, seen))
+    return bad
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     fix = "--fix" in sys.argv
+    broken = selftest()
+    if broken or "--selftest" in sys.argv:
+        print("самопроверка признака «ввод игрока»: случаев %d, сломано %d"
+              % (len(TYPED_CASES), broken))
+        if broken:
+            return 2
+        if "--selftest" in sys.argv:
+            return 0
     known = known_names()
 
     total_keys: set[str] = set()
@@ -549,10 +701,22 @@ def drop_from_corpus(keys: set[str]) -> int:
     paras = data.get("paragraphs")
     if not isinstance(paras, list):
         return 0
-    left = [p for p in paras
-            if not (str(p.get("text") or "") in keys
-                    or any(str(p.get("text") or "").strip() == k.strip() for k in keys))]
-    gone = len(paras) - len(left)
+    stripped = {k.strip() for k in keys}
+    left = []
+    gone = 0
+    for p in paras:
+        text = str(p.get("text") or "")
+        if not (text in keys or text.strip() in stripped):
+            left.append(p)
+            continue
+        gone += 1
+        # ⚠️ Абзац с ВВОДОМ ИГРОКА не удаляем, а глушим: удалённый вернётся из
+        # дампа при первой пересборке корпуса уже без пометки — и встанет в
+        # очередь на покупку. Перевод снимаем, «переводить нечего» ставим.
+        if typed_text(text):
+            p.pop("ru", None)
+            p["nothing"] = True
+            left.append(p)
     if gone:
         data["paragraphs"] = left
         path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n",
