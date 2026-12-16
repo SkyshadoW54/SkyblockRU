@@ -160,7 +160,12 @@ def check_jar(jar: Path, source_names: set[str], newest: float,
             for section in ("exact", "paragraphs", "glossary"):
                 for key, value in (pack.get(section) or {}).items():
                     if isinstance(value, str):
-                        found |= check_nicknames.nicks_in(key + " " + value, known)
+                        # ⚠️ Ключ и перевод — ПОРОЗНЬ, не склейкой. Формы ввода
+                        # игрока привязаны к началу и концу строки, и на стыке
+                        # «Current Note:» + « Текущая заметка:» выходила «заметка
+                        # группы», которой нет ни в ключе, ни в переводе (16.12).
+                        found |= check_nicknames.nicks_in(key, known)
+                        found |= check_nicknames.nicks_in(value, known)
             if found:
                 shown = ", ".join(sorted(found)[:6])
                 problems.append(f"НИКИ ИГРОКОВ в {short}: {len(found)} — {shown}")
