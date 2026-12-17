@@ -656,6 +656,33 @@ def mark_typed(paragraphs: list[dict]) -> int:
     return marked
 
 
+def with_nicks(paragraphs: list[dict]) -> list[dict]:
+    """
+    Абзацы с ЧУЖИМ НИКОМ — их не покупаем: перевод годится одному человеку на
+    свете и раздаёт чужое имя («Item sold to <ник> for a marvelous {n} coins, gg!»).
+
+    ⚠️ 17.12: в выложенном `96-paragraphs` лежало 16 купленных абзацев с никами
+    (жалоба на игрока, таблица «You | <ник> | R{n}», вход в кооператив) — покупка
+    их не отсеивала вовсе, а сторож ловил уже после, и не всё. Ждало покупки
+    ещё 1 056 таких. Признак общий со сторожем (`check_nicknames.nicks_in`) плюс
+    его словарь ников из данных (`nick_vocab`): ник из одних букв в незнакомой
+    форме иначе не виден.
+
+    Пометку «переводить нечего» НЕ ставим: форму с ником правильно обобщить в
+    «{s}» и купить один раз на всех, а пометка закрыла бы абзац навсегда.
+    """
+    import check_nicknames
+
+    known = check_nicknames.known_names()
+    vocab = check_nicknames.nick_vocab(known)
+    out = []
+    for para in paragraphs:
+        text = para.get("text") or ""
+        if check_nicknames.nicks_in(text, known) or check_nicknames.has_seen_nick(text, vocab):
+            out.append(para)
+    return out
+
+
 def mark_nothing(paragraphs: list[dict]) -> int:
     """
     Помечает абзацы, где переводить нечего: кроме имён предметов там ничего нет.
@@ -1473,9 +1500,17 @@ def main() -> int:
         if templated:
             closed = {id(p) for p in templated}
             pending = [p for p in pending if id(p) not in closed]
+        # ⚠️ И абзацы с ЧУЖИМ НИКОМ (17.12): не покупаем и не помечаем.
+        nicked = with_nicks(pending)
+        if nicked:
+            closed = {id(p) for p in nicked}
+            pending = [p for p in pending if id(p) not in closed]
         occurrences = sum(p.get("count") or 1 for p in paragraphs)
         print(f"файл: {path}")
         print(f"абзацев всего: {len(paragraphs)}, ждут перевода: {len(pending)}")
+        if nicked:
+            print(f"  не спрашиваю: {len(nicked)} — в них чужой ник"
+                  f" (tools/check_nicknames.py; пометку не ставлю)")
         if skipped:
             print(f"  не спрашиваю: {skipped} — в них только имена предметов"
                   f" (поле nothing, убрать = спросить снова)")
