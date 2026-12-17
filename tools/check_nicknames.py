@@ -68,7 +68,10 @@ STRUCTURAL = [
     re.compile(r"^(To )(\S+?s)(' Profile.*)$"),
     re.compile(r"^()(\S+?)('s Profile.*)$"),
     re.compile(r"^()(\S+?s)(' Profile.*)$"),
-    re.compile(r"^(LOOT SHARE You received loot for assisting )(\S+?)(!?$)"),
+    # 17.12: «LOOT SHARE!» бывает с восклицательным знаком, а вместо «loot» стоит
+    # сама добыча («…received {n} Shellwise Shards for assisting <ник>!») — прежняя
+    # форма знала одно слово «loot».
+    re.compile(r"^(LOOT SHARE!? You received .+ for assisting )(\S+?)(!?)$"),
     re.compile(r"^()(\S+)( invited .* to visit )"),
     re.compile(r"^(Player: )(\S+)($)"),
     # ⚠️ Ник в ПРИТЯЖАТЕЛЬНОЙ форме — вторая сторона приглашения:
@@ -127,7 +130,7 @@ STRUCTURAL = [
     # ifakedthisone found…», «DemosNamesGo died.» и «/guild accept wordnick!»
     # проходили. Нашлось сравнением: та же фраза в очереди стоит с РАЗНЫМИ
     # словами на этом месте (`_run_20261212/nick_shape_hits.json`).
-    re.compile(r"^()(\S+)( (?:died|drowned|reconnected|disconnected|fainted from pressure)\.)$"),
+    re.compile(r"^()(\S+)( (?:died|drowned|suffocated|reconnected|disconnected|fainted from pressure)\.)$"),
     re.compile(r"^(Trading with )(\S+?)(\. .*)$"),
     re.compile(r"^(ESSENCE! )(\S+)( found )"),
     re.compile(r"^(Click here to accept or type /guild accept )(\S+?)(!?)$"),
@@ -158,6 +161,42 @@ STRUCTURAL = [
     re.compile(r"^(❣ \{s\} is reviving )(\S+?)(!)$"),        # второй ник — вторым заходом --fix
     re.compile(r"^()(\S+)( \(Offline \{n\})"),
     re.compile(r"^(Online Guild Members: )(\S+)($)"),
+    # ⚠️ 17.12 — ЕЩЁ ДВАДЦАТЬ ФОРМ; под ними в выложенных `90` и `96` лежало 42
+    # записи с чужими никами, и сторож печатал «чисто». Нашёл не он, а сквозной
+    # поиск при чистке истории git: ник, виденный в ЗНАКОМОЙ форме, искали целым
+    # словом по всем записям — и он нашёлся в формах, которых здесь не было
+    # (теперь это раздел «ник из данных», `seen_nicks`). Ники из одних букв в
+    # форме, встреченной раз-два, добраны мерой «редкое слово в записи».
+    # Каждая форма примерена по всем данным из игры (393 тыс. строк): обычное
+    # слово на месте ника стоит только у «Visit Island» — оно названо явно.
+    re.compile(r"^(Visit )(?!Island\b)(\S+)((?: \(More\.\.\.\))?)$"),
+    re.compile(r"^(Teleported you to )(\S+?)(!)$"),
+    re.compile(r"^(You have teleported to )(\S+?)(!)$"),
+    re.compile(r"^()(\S+)( failed their training session with )"),
+    re.compile(r"^()(\S+?)('s Wish healed you for )"),
+    re.compile(r"^()(\S+)( formed a tether with you!)"),
+    re.compile(r"^(You gained \{n\} HP worth of absorption for \{n\}s from )(\S+?)(!)$"),
+    re.compile(r"^()(\S+)( (?:activated a (?:lever|terminal)|completed a device)! \(\{n\}/\{n\}\))"),
+    re.compile(r"^(Done! )(\S+)( was kicked from the co-op!)"),
+    re.compile(r"^()(\S+)( fell to (?:his|her|their) death with help from )"),
+    re.compile(r"^(WOAH! )(\S+)( summoned (?:a|TWO) Reindrakes? from the depths!)"),
+    re.compile(r"^(You have \{n\} hours to /coopsalvage )(\S+?)(!)$"),
+    re.compile(r"^(You were granted \{n\} Coins by )(\S+?)('s Gilded reforge!)"),
+    re.compile(r"^(.*Watcher: Welcome back to the realm of the living )(\S+?)(\.)$"),
+    re.compile(r"^(SkyBlock Report )(\S+?)('s chat| for .*)$"),
+    re.compile(r"^(The guild invite from )(\S+)( has expired)"),
+    re.compile(r"^(This gift is for )(\S+?)(, sorry!)"),
+    re.compile(r"^()(\S+)( disconnected, your .+ was refunded!)"),
+    re.compile(r"^(\+\{n\} Unique Gifts? given! To )(\S+?)(!)$"),
+    re.compile(r"^(☄ )(\S+)( placed an Arachne)"),          # лежала в режимном 04-full-strings
+    # Те же меры по абзацам корпуса, ЖДУЩИМ ПОКУПКИ (17.12): лор проданного лота,
+    # кнопка приглашения в кооператив. Сторож видел в них только ник с цифрой —
+    # 673 абзаца; с ником из одних букв такие же ушли бы в покупку.
+    re.compile(r"^(Item sold to )(\S+)( for )"),
+    re.compile(r"^(You sold your item to )(\S+)( for )"),
+    re.compile(r"^(Press this button to invite )(\S+)( to your )"),
+    re.compile(r"^(New player: )(\S+)( Has been in this co-op before!)"),
+    re.compile(r"^(Joining )(\S+)( and \{n\} other player)"),
 ]
 
 # ⚠️ 16.12 — НИК С ЦИФРОЙ ВНУТРИ, КОТОРУЮ ДАМП ЗАМЕНИЛ НА «{n}»: «Abcde{n}fg».
@@ -165,10 +204,51 @@ STRUCTURAL = [
 # слитно, — в тексте игры так не бывает: число там отделено («Tier {n}», «x{n}»)
 # либо стоит с краю слова («Lv{n}», «{n}th»). Сеть на формы, которых нет в
 # STRUCTURAL: такая запись не обобщается, а снимается (--fix).
-GLUED = re.compile(r"(?<![\w{}])[A-Za-z_]+(?:\{n\}[A-Za-z_]+)+(?![\w{}])")
+#
+# ⚠️ 17.12 — А НИК С ЦИФРОЙ У КРАЯ («Abcde{n}», «{n}abcde», «{n}a{n}Bcde») этот
+# признак не видел: он требовал букв ПО ОБЕ стороны дырки. В выложенных `90` и
+# `96` так лежало 25 записей с чужими никами — в формах, которых нет в
+# STRUCTURAL. Теперь признак один: СЛОВО С ДЫРКОЙ — латинские буквы и «{n}»
+# слитно. Ником считается, если дырка стоит между буквами (как раньше) либо у
+# края слова из трёх и более букв. Короче трёх — единицы и метки игры: «Lv{n}»,
+# «x{n}», «{n}th», «{n}k», «T{n}». Замер по словарям из игры 17.12: кроме ников
+# такую форму имеют время («{n}m{n}s», «{n}h{n}m{n}s»), «{n}min», моб «{n}ball»
+# и цвет после «#» («#FFE{n}») — названы явно; одна битая строка панели
+# («Talk to Susa{n}») попала под признак и снята — запись мёртвая.
+# ⚠️ Буква или дырка — ПО ОДНОЙ в повторе: «(?:[A-Za-z_]+|\{n\})+» на длинном
+# слове перед цифрой перебирает все разбиения и вешает сторож.
+HOLED = re.compile(r"(?<![\w{}#])(?:[A-Za-z_]|\{n\})+(?![\w{}])")
+LETTER_RUN = re.compile(r"[A-Za-z_]+")
 # Не ники (замер по словарям 16.12): имя сервера «mini{n}CD», «mega{n}A», «m{n}B»
 # и цвет «ACE{n}AF».
-GLUED_NOT = re.compile(r"^(?:(?:mini|mega|m)\{n\}[A-Z]{1,3}|[A-F]+(?:\{n\}[A-F]+)+)$")
+GLUED_NOT = re.compile(r"^(?:(?:mini|mega|m)\{n\}[A-Z]{1,3}|(?:\{n\})?[A-F]+(?:\{n\}[A-F]+)+(?:\{n\})?)$")
+# Не ники (замер 17.12): время, минуты и моб, говорящий репликой босса.
+HOLED_NOT = re.compile(r"^(?:(?:\{n\}(?:ms|[dhms]))+|\{n\}(?:min|ball))$")
+
+
+def holed_nicks(text: str, known: set[str]) -> set[str]:
+    """Слова с дыркой «{n}», похожие на ник: «Abc{n}de», «Abcde{n}», «{n}abcde».
+
+    Текст — уже без цветовых кодов и ключей локализации.
+    """
+    out = set()
+    for match in HOLED.finditer(text):
+        word = match.group(0)
+        if "{n}" not in word:
+            continue
+        # ⚠️ дырка сама содержит букву «n» — снимаем её до счёта букв
+        runs = LETTER_RUN.findall(word.replace("{n}", " "))
+        if not runs or GLUED_NOT.match(word) or HOLED_NOT.match(word):
+            continue
+        if word.lower() in known:
+            continue
+        # ⚠️ Меньше трёх букв на всё слово — не ник, а счёт: «{n}x{n}x{n}» в задаче
+        # «QUICK MATHS! Solve:», «{n}k{n}k». У ника Minecraft не меньше трёх знаков.
+        if sum(len(run) for run in runs) < 3:
+            continue
+        if len(runs) >= 2 or len(runs[0]) >= 3:
+            out.add(word)
+    return out
 
 # служебные слова, которые под признак попадают, но ником не являются
 NOT_NICK = {
@@ -272,14 +352,28 @@ TYPED = [
     # все абзацы корпуса, начинающиеся с «Note:», и строка про рюкзак). Первая
     # версия знала три и объявила вводом «Note: Bids automatically increase…».
     # Новая игровая заметка сюда попадёт как «ввод» — тогда дописать начало.
+    # ⚠️ 17.12: седьмая — «…when killing a monster. Note: Monsters already grant time
+    # on death.» (способность Wyld Helmet). Она стоит В СЕРЕДИНЕ абзаца, замер 16.12
+    # смотрел только абзацы, начинающиеся с «Note:», и `--fix` снял настоящий перевод
+    # из выложенного `96`. Замер 17.12 — по всем абзацам корпуса с « Note: » где
+    # угодно: перед заметкой игрока стоит «Floor …», «Tier» или «Current», иное — игра.
     re.compile(r"(?:^| )Note: (?!Some portals|Bids automatically|activating this will|Permanent fuel"
-               r"|Subsequent attempts|If you have any items)(.+)"),
+               r"|Subsequent attempts|If you have any items|Monsters already grant)(.+)"),
     re.compile(r"^Saved your preset named ([^.]+)"),
     re.compile(r"^(?:To )?Auctions: \"(.*?)\""),
     re.compile(r"^(?:To |\((?:\{n\}|[\d,]+)/(?:\{n\}|[\d,]+)\) )?\"(.*?)\" Recipes\b"),
     re.compile(r"^Can't find item with name '(.*?)'"),
     re.compile(r"^Invalid recipe '(.*?)'"),
     re.compile(r"^Unknown command\. Type \"/help\" for help\. \('(.*?)'\)"),
+    # 17.12: НАЗВАНИЕ ГИЛЬДИИ придумывает чужой игрок («…join their guild, Some
+    # Guild Name!» — рассылка приглашений; в выложенном `90` лежало 5 купленных).
+    # Имя из нескольких слов, поэтому это не форма ника, а ввод: строку закрывает
+    # правило `30-chat`. Замер по данным из игры: 67 разных названий в первой
+    # форме, 2 во второй; «You joined …!» в других сообщениях сервера не встречен.
+    re.compile(r" has invited you to join their guild, ([^!]+)!"),
+    re.compile(r"^You joined (?!the |a |an )([^!]+)!"),
+    # Чужой мод (шейдеры) пишет имя ФАЙЛА игрока; «(off)» — текст мода, не имя.
+    re.compile(r"^Toggled shaders to (?!\(off\))([^!]+)!"),
 ]
 # В кавычках только дырка («{x}» у шаблона семьи, «$1» у правила) — это не ввод.
 TYPED_HOLE = re.compile(r"(?:\{[nsx]\}|\$\d|\s)+")
@@ -399,9 +493,173 @@ def structural_nick(text: str) -> str | None:
         if match:
             name = match.group(2)
             # «{s}» уже обобщён — это не ник, а дырка.
-            if name and "{s}" not in name:
+            if name and "{s}" not in name and not HOLE_ONLY.fullmatch(name):
                 return name
     return None
+
+
+# ⚠️ 17.12 — «НИК» ИЗ ОДНИХ ЦИФР дамп уже превратил в «{n}»: «+{n} Unique Gift
+# given! To {n}!». Имени в такой записи нет, обобщать нечего — а замена «{n}» на
+# «{s}» в переводе перебила бы все числа («Вручено подарков: +{s}!»).
+HOLE_ONLY = re.compile(r"(?:\{n\}|[\d.,])+")
+
+
+# ⚠️ 17.12 — НИК ИЗ ДАННЫХ В НЕЗНАКОМОЙ ФОРМЕ. Дыру 17.12 показал не сторож,
+# а сквозной поиск: ник, который хоть раз встретился в ЗНАКОМОЙ форме («<ник>
+# found a Wither Essence!»), искали целым словом по всем записям — и он нашёлся
+# в «Visit <ник>», «Teleported you to <ник>!», «<ник> activated a lever!», форм
+# которых тут не было. Теперь этот поиск — часть сторожа. Он ничего не чинит и
+# красит круг: находка — это НОВАЯ ФОРМА, её заводят в STRUCTURAL руками (тогда
+# `--fix` обобщит запись), а слово игры, принятое за ник, — в NOT_NICK.
+# Ники берутся из личных данных этой машины (дамп, очередь, архив) и наружу не
+# идут: список лежит в `data/work` (закрыто от git), на экран — только «‹N›».
+DUMP = Path("C:/MultiMC/instances/26.2/.minecraft/config/skyblockru/dump")
+SEEN_CACHE = WORK / "nick_vocab_cache.json"
+# Имена, которые сквозной поиск пропускает, но называть их в этом (открытом) файле
+# нельзя: имя чужого острова голой записью в режимном словаре. Список — в закрытой
+# от git папке; слово игры, принятое за ник, по-прежнему идёт в NOT_NICK.
+SEEN_SKIP = WORK / "nick_vocab_skip.json"
+DIGITS = re.compile(r"\d+")
+NICK_SHAPE = re.compile(r"[A-Za-z0-9_{}]+")
+WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def strings_of(obj):
+    if isinstance(obj, str):
+        yield obj
+    elif isinstance(obj, dict):
+        for key, value in obj.items():
+            yield key
+            yield from strings_of(value)
+    elif isinstance(obj, list):
+        for value in obj:
+            yield from strings_of(value)
+
+
+def seen_nicks() -> set[str]:
+    """Ники, виденные ПО СТРУКТУРЕ строки где угодно в данных из игры.
+
+    Считается раз на состояние источников: подпись (время и размер файлов плюс
+    сами формы) лежит рядом со списком, без перемен берётся готовый.
+    """
+    sources = [DUMP / "collected.json", DUMP / "untranslated.json",
+               WORK / "from_game.json", WORK / "queue_archive.json", WORK / "queue_pick.json"]
+    if DUMP.is_dir():
+        sources += sorted(DUMP.glob("collected.json.before-*"))
+    sources.append(WORK / "paragraphs.json")      # корпус: в счёт идёт только поле text
+    sources = [p for p in sources if p.is_file()]
+    stamp = [[p.name, p.stat().st_mtime_ns, p.stat().st_size] for p in sources]
+    stamp.append([rule.pattern for rule in STRUCTURAL])
+    try:
+        cache = json.loads(SEEN_CACHE.read_text(encoding="utf-8"))
+        if cache.get("stamp") == stamp:
+            return set(cache.get("nicks") or [])
+    except (OSError, json.JSONDecodeError, AttributeError):
+        pass
+    nicks: set[str] = set()
+    for path in sources:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if path.name == "paragraphs.json":
+            data = [str(row.get("text") or "") for row in (data.get("paragraphs") or [])]
+        for text in strings_of(data):
+            if not text or len(text) > 400:
+                continue
+            name = structural_nick(DIGITS.sub("{n}", COLOR_CODE.sub("", text)))
+            if name:
+                nicks.add(name.strip(".,!?:;'\"()[]"))
+    try:
+        SEEN_CACHE.write_text(json.dumps({"stamp": stamp, "nicks": sorted(nicks)},
+                                         ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
+    return nicks
+
+
+def nick_vocab(known: set[str], packs: Path | None = None,
+               vocab: set[str] | None = None) -> set[str]:
+    """Ники для сквозного поиска: виденные по структуре минус слова самой игры.
+
+    Слово ручного словаря или известное имя — текст игры, даже если оно однажды
+    стояло на месте ника. `packs` и `vocab` подменяет проверка с подсаженной бедой.
+    """
+    packs = packs or PACKS
+    vocab = seen_nicks() if vocab is None else vocab
+    hand: set[str] = set()
+    for path in sorted(packs.rglob("*.json")):
+        if path.name in FROM_GAME:
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        for section in ("exact", "paragraphs", "glossary"):
+            for key in (data.get(section) or {}):
+                hand.update(WORD.findall(key))
+    try:
+        skip = {str(n).lower() for n in json.loads(SEEN_SKIP.read_text(encoding="utf-8"))}
+    except (OSError, json.JSONDecodeError, TypeError):
+        skip = set()
+    return {n for n in vocab
+            if len(n.replace("{n}", "")) >= 4 and NICK_SHAPE.fullmatch(n)
+            and n.lower() not in known and n.lower() not in NOT_NICK and n not in hand
+            and n.lower() not in skip}
+
+
+def has_seen_nick(text: str, vocab: set[str]) -> bool:
+    """В тексте целым словом стоит ник из `nick_vocab`."""
+    return not vocab.isdisjoint(NICK_SHAPE.findall(text))
+
+
+def foreign_form_hits(known: set[str], packs: Path | None = None,
+                      vocab: set[str] | None = None) -> list[tuple[str, str, str]]:
+    """Записи словарей из игры, где стоит ник из данных, а `nicks_in` молчит.
+
+    Возвращает (файл, раздел, запись с «‹N›» на месте ника). `packs` и `vocab`
+    подменяет самопроверка — подсаженная беда не должна трогать настоящие файлы.
+    """
+    packs = packs or PACKS
+    vocab = nick_vocab(known, packs, vocab)
+    if not vocab:
+        return []
+    # ⚠️ Слово целиком, поиском по множеству: одно выражение на семьсот ников
+    # перебирает их в каждой позиции каждого ключа — это десять секунд на круг.
+    hits = []
+    for path in sorted(packs.rglob("*.json")):
+        if path.name not in FROM_GAME:
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        for section in ("exact", "paragraphs", "glossary"):
+            block = data.get(section)
+            if not isinstance(block, dict):
+                continue
+            for key in block:
+                if not has_seen_nick(key, vocab) or nicks_in(key, known):
+                    continue
+                hits.append((path.name, section, NICK_SHAPE.sub(
+                    lambda m: "‹N›" if m.group(0) in vocab else m.group(0), key)))
+    return hits
+
+
+# Слева от ника — не буква, либо ЦВЕТОВОЙ КОД: в размеченном переводе ник стоит
+# сразу за ним («§rНик §r§eустановил…»), и буква кода — не часть слова. Без этой
+# оговорки 17.12 ключ обобщился, а ник в переводе режимного словаря остался.
+NICK_LEFT = r"(?:(?<=§[0-9A-FK-ORa-fk-or])|(?<![A-Za-z0-9_{}]))"
+NICK_RIGHT = r"(?![A-Za-z0-9_{}])"
+
+
+def swap_nick(text: str, nick: str, flags: int = 0) -> str:
+    """Ник -> «{s}» ЦЕЛЫМ СЛОВОМ: короткий ник иначе правит и чужие слова."""
+    return re.sub(NICK_LEFT + re.escape(nick) + NICK_RIGHT, "{s}", text, flags=flags)
 
 
 def generalized(text: str) -> str:
@@ -416,7 +674,7 @@ def generalized(text: str) -> str:
     for rule in STRUCTURAL:
         match = rule.match(text)
         name = match.group(2) if match else None
-        if not name or "{s}" in name:
+        if not name or "{s}" in name or HOLE_ONLY.fullmatch(name):
             continue
         if name.lower() in NOT_NICK:
             continue
@@ -449,9 +707,7 @@ def nicks_in(text: str, known: set[str]) -> set[str]:
             out.add(structural)
     # признаки НАПИСАНИЯ — по тексту без цветовых кодов (см. COLOR_CODE)
     text = COLOR_CODE.sub(" ", text)
-    for word in GLUED.findall(text):
-        if not GLUED_NOT.match(word) and word.lower() not in known:
-            out.add(word)
+    out |= holed_nicks(text, known)
     for word in NICK.findall(text):
         low = word.lower()
         if low in known or low in NOT_NICK:
@@ -528,7 +784,8 @@ def drop_from(path: Path, keys: set[str], sections: tuple[str, ...]) -> int:
     return removed
 
 
-def generalize_in(path: Path, sections: tuple[str, ...], known: set[str]) -> tuple[int, int]:
+def generalize_in(path: Path, sections: tuple[str, ...], known: set[str],
+                  warn: bool = True) -> tuple[int, int]:
     """Ник -> «{s}» там, где он найден ПО СТРУКТУРЕ. Возвращает (обобщено, слито).
 
     ⚠️ Обобщение лучше удаления: «RARE REWARD! {s} found …» полезен ВСЕМ
@@ -557,12 +814,18 @@ def generalize_in(path: Path, sections: tuple[str, ...], known: set[str]) -> tup
                 continue
             value = block.pop(key)
             if isinstance(value, str) and nick in value:
-                value = value.replace(nick, "{s}")
+                value = swap_nick(value, nick)
             if fresh in block:
                 merged += 1          # такой шаблон уже есть — лишняя копия
-            else:
-                changed += 1
+                continue             # и перевод у него свой, проверенный: не затираем
+            changed += 1
             block[fresh] = value
+            # ⚠️ Дырок в ключе и переводе должно быть поровну: перевод, в котором
+            # ника не было («Приглашение в гильдию истекло.»), после обобщения
+            # теряет имя — такое правят руками в рабочем файле.
+            if warn and isinstance(value, str) and fresh.count("{s}") != value.count("{s}"):
+                print("      ⚠️ %s: в переводе другое число {s} — поправить руками: %s"
+                      % (path.name, fresh[:70]))
     if changed or merged:
         path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     return changed, merged
@@ -606,7 +869,16 @@ TYPED_CASES = [
     # так спрашивает check_release: ключ и перевод одной строкой
     ("Invalid recipe 'CHEST'. Неверный рецепт 'CHEST'.", True),
     ('To Auctions: "glacite" К аукционам: "glacite"', True),
+    # 17.12: название гильдии и имя файла шейдеров
+    ("{s} has invited you to join their guild, Some Guild Name!", True),
+    ("Somenick has invited you to join their guild, SomeGuild!", True),
+    ("You joined Some Guild Name!", True),
+    ("Toggled shaders to SomePack_r{n}.zip!", True),
     # --- обратный край: похоже, но не ввод ---
+    ("Toggled shaders to (off)!", False),                                # текст мода
+    ("{s} has invited you to join their guild, $2!", False),            # правило
+    ("You joined the party!", False),
+    ("You joined a rift instance {n} time using this infusion.", False),
     ("Unknown command. Type \"/help\" for help. ('')", False),          # ничего не набрано
     ("Could not find any shards matching the query '{x}'.", False),     # дырка шаблона
     ("View all of the museum items for '{s}'.", False),
@@ -619,6 +891,7 @@ TYPED_CASES = [
     ("Note: {x}", False),
     ("Note: Bids automatically increase the duration of auctions.", False),
     ("Note: Subsequent attempts today will cost XP levels.", False),
+    ("Ability: Helmets All The Way Down Regain +{n} when killing a monster. Note: Monsters already grant time on death.", False),
     ("Notes about this item", False),
     ("To Auctions Browser", False),
     ("Auctions: Sellers", False),                                        # без кавычек — не запрос
@@ -649,7 +922,41 @@ NICK_CASES = [
     ("Online Guild Members: somenick", True),
     ("Hello Abcde{n}fg, welcome", True),                   # формы нет — ловит слитная дырка
     ("§7Привет, §bAbcde{n}fg§7, заходи", True),            # ник за цветовым кодом виден
+    # беда 17.12: ник из одних букв в форме, которой не было, и цифра у края слова
+    ("Visit somenick", True),
+    ("Visit Somenick (More...)", True),
+    ("Teleported you to somenick!", True),
+    ("Somenick activated a lever! ({n}/{n})", True),
+    ("somenick completed a device! ({n}/{n})", True),
+    ("LOOT SHARE! You received {n} Titanoboa Shards for assisting somenick!", True),
+    ("LOOT SHARE You received a Miner Zombie Shard for assisting Somenick!", True),
+    ("SkyBlock Report somenick for cross teaming", True),
+    ("SkyBlock Report somenick's chat", True),
+    ("Somenick suffocated.", True),
+    ("The guild invite from Somenick has expired.", True),
+    ("Hello Abcde{n}, welcome", True),                     # формы нет — цифра в конце ника
+    ("Hello {n}abcde, welcome", True),                     # цифра в начале
+    ("{n}a{n}Bcde formed a tether with you!", True),
+    ("Item sold to somenick for a marvelous {n} coins, gg!", True),
+    ("Press this button to invite Somenick to your Lime profile!", True),
+    ("Привет, §bAbcde{n}§7!", True),
     # --- обратный край ---
+    ("Visit Island", False),                               # кнопка, а не ник
+    ("Visit {s}", False),
+    ("Teleported you to {s}!", False),
+    ("Item sold to {s} for a marvelous {n} coins, gg!", False),
+    ("+{n} Unique Gift given! To {n}!", False),            # «ник» из одних цифр — имени нет
+    ("You suffocated.", False),                            # сам игрок
+    ("Use cost: {n}m{n}s  Rift Time", False),              # время
+    ("Until ready: {n}h{n}m{n}s", False),
+    ("grants +{n} Stack to all players on the island for {n}min.", False),
+    ("{n}ball: You cannot damage me that way! Muahaha.", False),   # моб, а не игрок
+    ("Changes the color of an armor piece to #FFE{n}!", False),    # цвет
+    ("Animates the color of an armor piece between #{n}B{n}C{n}D and #{n}E{n}B{n}C!", False),
+    ("Enchanting Lv{n} {n}th x{n} {n}k T{n}", False),      # короче трёх букв — метки игры
+    ("{n}RD SPOOKY FESTIVAL", False),
+    ("QUICK MATHS! Solve: {n}x{n}x{n}", False),            # счёт, а не слово
+    ("HOTF: {n}k{n}k (+{n})", False),
     ("Даёт §b{n}x§7 опыта против §aзомби§7.", False),      # цветовой код, а не буква слова
     ("до уровня {n}:§e {n}% {n}§6/§e{n}M", False),
     ("{s} found a Wither Essence! Everyone gains an extra essence!", False),
@@ -665,9 +972,51 @@ NICK_CASES = [
 ]
 
 
+# Замена ника на «{s}» в переводе: (текст, ник, что должно выйти).
+SWAP_CASES = [
+    ("Игрок Somenick вышел", "Somenick", "Игрок {s} вышел"),
+    ("§4☄ §rSomenick §r§eустановил кристалл", "Somenick", "§4☄ §r{s} §r§eустановил кристалл"),
+    ("§bAbc{n}§7 вышел", "Abc{n}", "§b{s}§7 вышел"),
+    ("Maximum для Max", "Max", "Maximum для {s}"),              # целым словом
+    ("Подарков: +{n}! Игроку Somenick!", "Somenick", "Подарков: +{n}! Игроку {s}!"),
+]
+
+
+def selftest_foreign() -> int:
+    """Сквозной поиск «ник из данных»: подсаженная беда и обратный край.
+
+    Словари и ники свои, во временной папке — настоящие файлы не читаются.
+    """
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp) / "ru_ru"
+        base.mkdir()
+        (base / "90-from-game.json").write_text(json.dumps({"exact": {
+            "Hello there Plantednick how are you": "-",          # беда: формы такой нет
+            "Hello there Gameword how are you": "-",             # слово игры, не ник
+            "Plantednick found a Wither Essence! Everyone gains an extra essence!": "-",
+            "Nothing to see here": "-",
+        }}), encoding="utf-8")
+        (base / "20-ui.json").write_text(json.dumps({"exact": {"Gameword of the day": "-"}}),
+                                         encoding="utf-8")
+        hits = foreign_form_hits(set(), Path(tmp), {"Plantednick", "Gameword", "Abc"})
+    got = sorted(form for _name, _section, form in hits)
+    want = ["Hello there ‹N› how are you"]     # знакомую форму ловит nicks_in, сюда она не идёт
+    if got != want:
+        print(f"  ⚠️ ник из данных: ждали {want}, вышло {got}")
+        return 1
+    return 0
+
+
 def selftest() -> int:
     """Число сломанных случаев признака «ввод игрока» и признаков ника."""
-    bad = 0
+    bad = selftest_foreign()
+    for text, nick, expect in SWAP_CASES:
+        got = swap_nick(text, nick)
+        if got != expect:
+            bad += 1
+            print(f"  ⚠️ замена ника: ждали {expect!r}, вышло {got!r}")
     for text, expect in NICK_CASES:
         got = bool(nicks_in(text, set()))
         if got != expect:
@@ -726,13 +1075,37 @@ def main() -> int:
         print("  Шаблон сервера («[MVP+] X has betrayed us all…») — обобщить в {s}:")
         print("  с живым ником он не совпадёт ни у кого. Сюжетную сценку — оставить.")
 
-    if not total_keys:
+    foreign = foreign_form_hits(known)
+    if foreign:
+        print()
+        print("=== НИК ИЗ ДАННЫХ В НЕЗНАКОМОЙ ФОРМЕ: записей %d ===" % len(foreign))
+        forms: dict[str, int] = {}
+        for name, _section, form in foreign:
+            forms[name[:2] + " " + form] = forms.get(name[:2] + " " + form, 0) + 1
+        for form, count in sorted(forms.items(), key=lambda kv: -kv[1])[:15]:
+            print("  %3d  %s" % (count, form[:110].replace("\n", " ⏎ ")))
+        if len(forms) > 15:
+            print("  ... ещё форм: %d" % (len(forms) - 15))
+        print("  Сторож такую запись не чинит. Это новая форма строки с ником — завести её")
+        print("  в STRUCTURAL (тогда --fix обобщит запись в {s}); слово игры — в NOT_NICK.")
+
+    stale = archive_hits(known)
+    if stale:
+        print()
+        print("=== АРХИВ ОЧЕРЕДИ: переводов с ником или вводом игрока — %d ===" % len(stale))
+        print("  В словаре их уже нет, но `export_pack` берёт переводы отсюда: строка вернётся")
+        print("  в словарь, как только снова попадёт в очередь.")
+
+    if not total_keys and not stale:
+        if foreign:
+            return 1
         print("  чисто — ников не найдено")
         return 0
 
-    print()
-    print("ников: %d — %s" % (len(all_nicks), ", ".join(sorted(all_nicks))))
-    print("записей к удалению: %d" % len(total_keys))
+    if total_keys:
+        print()
+        print("ников: %d — %s" % (len(all_nicks), ", ".join(sorted(all_nicks))))
+        print("записей к удалению: %d" % len(total_keys))
 
     if not fix:
         print("\nпоказ — ничего не изменено (--fix уберёт)")
@@ -753,12 +1126,17 @@ def main() -> int:
                            ("queue_pick.json", ("exact",))):
         path = WORK / name
         if path.is_file():
-            did, dup = generalize_in(path, sections, known)
+            # у очереди значение — не перевод, а откуда строка: дырки там не сверяем
+            did, dup = generalize_in(path, sections, known, warn=(name == "queue_archive.json"))
             if did or dup:
                 print("  %-28s +%d обобщено  (источник)" % (name, did))
+    added, joined = generalize_corpus(known)
+    if added or joined:
+        print("  %-28s +%d обобщённых абзацев, %d слито с готовым  (источник)"
+              % ("paragraphs.json", added, joined))
     gone = drop_generalized_from_corpus(targets, known)
     if gone:
-        print("  %-28s -%d  (источник: обобщённая форма уже в словаре)"
+        print("  %-28s %d заглушено  (источник: обобщённая форма уже в словаре)"
               % ("paragraphs.json", gone))
 
     # Что осталось после обобщения — ник не на своём месте, такое удаляем.
@@ -766,11 +1144,14 @@ def main() -> int:
     for path in targets:
         for _section, key, _hits in scan_pack(path, known):
             total_keys.add(key)
-    if not total_keys:
+    # обобщение прошло и по архиву — что в нём осталось, снимаем вместе с остатком
+    stale = archive_hits(known)
+    if not total_keys and not stale:
         print("\nвсё обобщено — удалять нечего")
-        return 0
+        return 1 if foreign else 0
 
     print("\n=== УБИРАЮ ОСТАТОК ===")
+    total_keys |= stale
     for path in targets:
         gone = drop_from(path, total_keys, ("exact", "paragraphs", "glossary"))
         if gone:
@@ -787,8 +1168,25 @@ def main() -> int:
                 print("  %-28s -%d  (источник)" % (name, gone))
     gone = drop_from_corpus(total_keys)
     if gone:
-        print("  %-28s -%d  (источник)" % ("paragraphs.json", gone))
-    return 0
+        print("  %-28s %d заглушено  (источник)" % ("paragraphs.json", gone))
+    return 1 if foreign else 0
+
+
+def archive_hits(known: set[str]) -> set[str]:
+    """Переводы в архиве очереди, в ключе которых сторож видит ник или ввод игрока.
+
+    ⚠️ 17.12: `--fix` чистил источники только по ключам, найденным В СЛОВАРЕ. Запись,
+    снятая из словаря раньше (или не попавшая в него), оставалась в архиве с
+    переводом — 11 таких лежало с 16.12 — и ждала случая вернуться.
+    """
+    path = WORK / "queue_archive.json"
+    try:
+        block = json.loads(path.read_text(encoding="utf-8")).get("ru")
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return set()
+    if not isinstance(block, dict):
+        return set()
+    return {key for key in block if nicks_in(key, known)}
 
 
 def drop_from_corpus(keys: set[str]) -> int:
@@ -818,13 +1216,14 @@ def drop_from_corpus(keys: set[str]) -> int:
             left.append(p)
             continue
         gone += 1
-        # ⚠️ Абзац с ВВОДОМ ИГРОКА не удаляем, а глушим: удалённый вернётся из
-        # дампа при первой пересборке корпуса уже без пометки — и встанет в
-        # очередь на покупку. Перевод снимаем, «переводить нечего» ставим.
-        if typed_text(text):
-            p.pop("ru", None)
-            p["nothing"] = True
-            left.append(p)
+        # ⚠️ Абзац не удаляем, а ГЛУШИМ: удалённый вернётся из дампа при первой
+        # пересборке корпуса уже без пометки — и встанет в очередь на покупку.
+        # Перевод снимаем, «переводить нечего» ставим. С 16.12 так обходились
+        # только с вводом игрока, с 17.12 — и с ником: 4 таблицы «You | <ник> |
+        # R{n}» купили как раз после такого возвращения.
+        p.pop("ru", None)
+        p["nothing"] = True
+        left.append(p)
     if gone:
         data["paragraphs"] = left
         path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n",
@@ -856,20 +1255,82 @@ def drop_generalized_from_corpus(targets: list[Path], known: set[str]) -> int:
     paras = data.get("paragraphs")
     if not isinstance(paras, list):
         return 0
-    left = []
+    # ⚠️ 17.12: не удаляем, а глушим — по той же причине, что в drop_from_corpus:
+    # удалённый абзац возвращается из дампа без пометки и ждёт покупки.
+    gone = 0
     for p in paras:
         text = str(p.get("text") or "")
         nick = structural_nick(text)
         if (nick and nick.lower() not in known and nick.lower() not in NOT_NICK
-                and generalized(text) != text and generalized(text) in have):
-            continue
-        left.append(p)
-    gone = len(paras) - len(left)
+                and generalized(text) != text and generalized(text) in have
+                and (p.get("ru") or not p.get("nothing"))):
+            p.pop("ru", None)
+            p["nothing"] = True
+            gone += 1
     if gone:
-        data["paragraphs"] = left
         path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n",
                         encoding="utf-8")
     return gone
+
+
+GENERALIZED_SOURCE = "обобщено из абзаца с ником (check_nicknames --fix)"
+
+
+def generalize_corpus(known: set[str]) -> tuple[int, int]:
+    """ПЕРЕВЕДЁННЫЙ абзац корпуса с ником по структуре -> ещё и обобщённая запись «{s}».
+
+    Возвращает (заведено обобщённых, слито с готовой).
+
+    ⚠️ 17.12. `96-paragraphs` собирается из корпуса, и обобщение, сделанное только
+    в словаре, жило до первой пересборки: записи с «{s}» в корпусе не было. Теперь
+    обобщённая запись заводится в корпусе с полем `source` — `make_paragraphs`
+    такие переносит целиком, хотя в дампе их нет. Исходный абзац с ником глушит
+    `drop_generalized_from_corpus` следующим шагом.
+    """
+    path = WORK / "paragraphs.json"
+    if not path.is_file():
+        return 0, 0
+    data = json.loads(path.read_text(encoding="utf-8"))
+    paras = data.get("paragraphs")
+    if not isinstance(paras, list):
+        return 0, 0
+    by_text = {str(p.get("text") or ""): p for p in paras}
+    added = merged = 0
+    for p in list(paras):
+        text = str(p.get("text") or "")
+        ru = p.get("ru")
+        if not isinstance(ru, str) or not ru:
+            continue
+        nick = structural_nick(text)
+        if not nick or nick.lower() in known or nick.lower() in NOT_NICK:
+            continue
+        fresh = generalized(text)
+        new_ru = swap_nick(ru, nick)
+        if fresh == text or fresh.count("{s}") != new_ru.count("{s}"):
+            continue                     # чисто не обобщается — абзац заглушат ниже
+        twin = by_text.get(fresh)
+        if twin is not None:
+            if not twin.get("ru"):
+                twin["ru"] = new_ru
+                twin.pop("nothing", None)
+            merged += 1
+            continue
+        twin = {
+            "text": fresh,
+            "lines": [swap_nick(str(line), nick) for line in (p.get("lines") or [])],
+            "item": swap_nick(str(p.get("item") or ""), nick, re.I),     # «/report Ник» — регистр свой
+            "count": p.get("count", 0),
+            "live": p.get("live", 0),
+            "ru": new_ru,
+            "source": GENERALIZED_SOURCE,
+        }
+        paras.append(twin)
+        by_text[fresh] = twin
+        added += 1
+    if added or merged:
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n",
+                        encoding="utf-8")
+    return added, merged
 
 
 if __name__ == "__main__":
