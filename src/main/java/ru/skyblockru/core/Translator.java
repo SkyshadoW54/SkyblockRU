@@ -3292,6 +3292,86 @@ public final class Translator {
 	}
 
 
+	/**
+
+	 * Ищет запись абзаца «по рядам» ({@link RowLayout}): тот же ключ с пометкой впереди.
+
+	 *
+
+	 * <p>Только точное совпадение и обобщение по числам. Шаблоны семей и переводы
+
+	 * «по предмету» сюда не ходят: у записи по рядам размеры считаны в словах ключа,
+
+	 * а имя в дырке шаблона бывает из двух слов. И отдельным методом, а не
+
+	 * {@link #lookupParagraph} с пометкой в ключе: тот перебрал бы ещё и все шаблоны,
+
+	 * а спрашивают это на каждом абзаце каждой подсказки.
+
+	 */
+
+	public static String lookupParagraphRows(String source, String origin) {
+
+		if (source == null || source.isBlank()) {
+
+			return null;
+
+		}
+
+		Entry exact = PARAGRAPHS.get(RowLayout.PREFIX + source);
+
+		if (exact != null && exact.allows(origin)) {
+
+			return expanded(exact.value());
+
+		}
+
+		String template = toTemplate(source);
+
+		if (template != null) {
+
+			Entry byNumbers = PARAGRAPHS.get(RowLayout.PREFIX + template);
+
+			if (byNumbers != null && byNumbers.allows(origin)) {
+
+				return expanded(fillNumbers(byNumbers.value(), source));
+
+			}
+
+		}
+
+		return null;
+
+	}
+
+	/**
+
+	 * Запись по рядам с развёрнутыми «@ключами» клиента — ровно как обычный перевод в {@link #match}.
+
+	 *
+
+	 * <p>⚠️ Без этого запись расходилась с победившим переводом (тот уже развёрнут) и не
+
+	 * применялась, а там, где обычного перевода нет, на экран вышел бы сам ключ
+
+	 * «@enchantment.minecraft…». Игра ключа не знает — записи нет, абзац идёт прежним путём.
+
+	 */
+
+	private static String expanded(String value) {
+
+		if (value == null || !VanillaNames.hasKeys(value)) {
+
+			return value;
+
+		}
+
+		return VanillaNames.expand(value);
+
+	}
+
+
+
 
 	/** Подстановки в записи словаря: {s} — ник игрока, {n} — число. */
 

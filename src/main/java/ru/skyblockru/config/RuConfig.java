@@ -107,6 +107,16 @@ public final class RuConfig {
 	 */
 	public boolean mergeHeaderRuns = true;
 
+	/**
+	 * Раскладывать абзац ПО РЯДАМ, когда в словаре есть такая запись
+	 * ({@code core/RowLayout}, 0.2.42).
+	 *
+	 * <p>Выключатель на случай беды: с {@code false} абзацы идут прежним путём,
+	 * как в 0.2.41. Им же пользуется стенд {@code tools/paragraph_layout.py},
+	 * чтобы показать раскладку «как было» теми же классами.
+	 */
+	public boolean paragraphRows = true;
+
 	/** Записывать непереведённые строки в config/skyblockru/dump/. */
 	public boolean dumpUntranslated = true;
 

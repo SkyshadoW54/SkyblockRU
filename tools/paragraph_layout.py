@@ -82,6 +82,10 @@ public class LayoutRun {
         RuConfig.get().language = "ru_ru";
         RuConfig.get().onlyOnHypixel = false;
         RuConfig.get().onlySkyBlock = false;
+        // «как было»: записи по рядам выключены конфигом (поле появилось в 0.2.42 — у старых классов его нет)
+        if (args.length > 3 && args[3].equals("norows")) {
+            RuConfig.class.getField("paragraphRows").setBoolean(RuConfig.get(), false);
+        }
         Translator.reload(Path.of(args[0]));
         String sep = String.valueOf((char) 1);
         StringBuilder out = new StringBuilder();
@@ -231,7 +235,8 @@ def classpath() -> list[str] | None:
     return cp
 
 
-def lay_out(cases: list[dict], probe_paragraphs: dict | None = None) -> list[tuple[list[str], list[str]]] | None:
+def lay_out(cases: list[dict], probe_paragraphs: dict | None = None,
+            classes: Path | None = None, with_rows: bool = True) -> list[tuple[list[str], list[str]]] | None:
     """Вывод мода для каждого случая: {"text", "lines", "ru", "item"} -> (серый проход, с цветным заголовком)."""
     cp = classpath()
     if cp is None:
@@ -254,7 +259,9 @@ def lay_out(cases: list[dict], probe_paragraphs: dict | None = None) -> list[tup
             rows.append(f"{number}\t{item}\t{SEP.join(lines)}")
         (work / "cases.tsv").write_text("\n".join(rows), encoding="utf-8")
         (work / "LayoutRun.java").write_text(JAVA_SRC, encoding="utf-8")
-        full = [str(CLASSES), str(RESOURCES), *cp]
+        # `classes` — чужая сборка мода (снимок `engine_ab --snapshot`): так сравнивают раскладку ДО и ПОСЛЕ
+        # правки кода на одних и тех же словарях
+        full = [str(classes or CLASSES), str(RESOURCES), *cp]
         sep = ";" if sys.platform == "win32" else ":"
         rc = subprocess.run(["javac", "-encoding", "UTF-8", "-cp", sep.join(full),
                              "-d", str(work), str(work / "LayoutRun.java")],
@@ -265,7 +272,8 @@ def lay_out(cases: list[dict], probe_paragraphs: dict | None = None) -> list[tup
         result = work / "out.tsv"
         rc = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Xmx2g",
                              "-cp", sep.join([str(work), *full]),
-                             "LayoutRun", str(packs), str(work / "cases.tsv"), str(result)],
+                             "LayoutRun", str(packs), str(work / "cases.tsv"), str(result),
+                             "rows" if with_rows else "norows"],
                             capture_output=True, text=True, encoding="utf-8", errors="replace")
         if rc.returncode != 0 or not result.exists():
             print(rc.stdout[-1500:])
@@ -283,9 +291,10 @@ def lay_out(cases: list[dict], probe_paragraphs: dict | None = None) -> list[tup
         return [(shown[i, 0], shown[i, 1]) for i in range(len(cases))]
 
 
-def examine(cases: list[dict], probe_paragraphs: dict | None = None) -> list[dict] | None:
+def examine(cases: list[dict], probe_paragraphs: dict | None = None,
+            classes: Path | None = None) -> list[dict] | None:
     """Случаи с вердиктом: добавляет shown (серый проход), shown_head (цветной заголовок), verdict, reason."""
-    shown = lay_out(cases, probe_paragraphs)
+    shown = lay_out(cases, probe_paragraphs, classes)
     if shown is None:
         return None
     out = []

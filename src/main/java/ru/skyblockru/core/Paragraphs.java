@@ -1643,6 +1643,67 @@ public final class Paragraphs {
 		}
 	}
 
+	/**
+	 * Раскладывает абзац по записи «по рядам» ({@link RowLayout}).
+	 *
+	 * <p>Каждый ряд переносится отдельно и красится по СВОИМ строкам оригинала: у пары
+	 * «подпись / значение» цвет значения не утекает в соседний ряд. Оставленный ряд
+	 * («=») остаётся как пришёл — его переведёт построчный проход (в {@code made} он не
+	 * попадает). Запись из одних оставленных рядов значит «не клеить»: строки абзаца
+	 * не трогаем вовсе, но и обычный перевод абзаца не применяем.
+	 *
+	 * @param whole обычный перевод абзаца, если он найден: запись по рядам обязана быть
+	 *              его разрезом ({@link RowLayout#cutOf}), иначе её перебил бы режим full
+	 *              или свежая правка словаря
+	 * @return {@code true}, если абзац разложен и дальше с ним делать нечего
+	 */
+	private static boolean byRows(List<Component> lines, Run run, String source, String origin,
+			String whole, Set<Component> made) {
+		if (!ru.skyblockru.config.RuConfig.get().paragraphRows) {
+			return false;
+		}
+		RowLayout.Plan plan = RowLayout.parse(Translator.lookupParagraphRows(source, origin));
+		if (plan == null || (whole != null && !RowLayout.cutOf(whole, plan.parts()))) {
+			return false;
+		}
+		int[] counts = new int[run.size()];
+		for (int i = 0; i < counts.length; i++) {
+			counts[i] = RowLayout.tokens(LegacyText.strip(lines.get(run.from() + i).getString()));
+		}
+		int[] ends = RowLayout.group(counts, plan.sizes());
+		if (ends == null) {
+			return false;
+		}
+		int widthPx = width(lines, run);
+		List<Component> out = new ArrayList<>();
+		List<Component> fresh = new ArrayList<>();
+		int from = 0;
+		for (int row = 0; row < ends.length; row++) {
+			List<Component> rowLines = new ArrayList<>(
+					lines.subList(run.from() + from, run.from() + ends[row]));
+			from = ends[row];
+			String part = plan.parts().get(row);
+			if (plan.keep()[row] || part.isEmpty() || rowLines.isEmpty()) {
+				out.addAll(rowLines);
+				continue;
+			}
+			List<Component> wrapped = wrap(part, widthPx, rowLines.get(0), rowLines);
+			out.addAll(wrapped);
+			fresh.addAll(wrapped);
+		}
+		if (fresh.isEmpty()) {
+			// все ряды оставлены построчному проходу: абзац разобран, клеить его нельзя
+			return plan.keepsAll();
+		}
+		// строки за последним рядом (пустые) остаются на месте — их в записи нет
+		for (int i = run.from() + from - 1; i >= run.from(); i--) {
+			lines.remove(i);
+		}
+		lines.addAll(run.from(), out);
+		made.addAll(fresh);
+		return true;
+	}
+
 	private static WidthOf lineWidth() {
 		Widths w = WIDTHS.get();
 		if (w != null) {
@@ -1725,6 +1786,14 @@ public final class Paragraphs {
 			// и замер покрытия считал абзац закрытым (игрок, 11.10).
 			if (match != null) {
 				UnknownStrings.noteMixed(source, match.text());
+			}
+			// ⚠️ ПО РЯДАМ — раньше всего остального (0.2.42, RowLayout). Запись говорит
+			// точно, где у абзаца ряды, и каждый переносится сам: ни склейка, ни отказ
+			// «это список» / «это таблица», ни резка заголовка и приписки тут не нужны —
+			// всё это догадки о том же самом. Нет записи или она не легла на строки —
+			// идём прежним путём, ничего не теряя.
+			if (byRows(lines, run, source, origin, match == null ? null : match.text(), made)) {
+				continue;
 			}
 			if (match == null) {
 				// ⚠️ ЗАПАСНОЙ ПУТЬ: абзаца целиком нет, но он мог быть склеен

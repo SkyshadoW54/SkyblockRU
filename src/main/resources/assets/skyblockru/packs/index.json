@@ -53,7 +53,8 @@
    "95-tooltips.json",
    "96-paragraphs.json",
    "97-enchant-sections.json",
-   "98-paragraph-templates.json"
+   "98-paragraph-templates.json",
+   "99-paragraph-rows.json"
   ]
  }
 }
