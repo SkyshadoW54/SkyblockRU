@@ -185,14 +185,21 @@ def perk_names() -> frozenset[str]:
     return _PERKS
 
 
+NICK_LAYER = "чужой ник"
+
+
 def classify(line: str, enchants: set[str], origin: str | None = None,
-             whole: bool = False) -> str:
+             whole: bool = False, blocked=None) -> str:
     """К какому слою относится строка. Слои не пересекаются — иначе счёт врёт.
 
     `origin` — откуда строка (`boss_bar`, `chat`…), если вызывающий знает.
     Нужен признаку, который по одному виду строки не решить (обрезки кадров).
     `whole` — строку видели ЦЕЛИКОМ там, где переноса нет (`queue_whole`):
     тогда она законченная фраза, где бы ни встретилась ещё.
+    `blocked` — ворота сторожа ников (`check_nicknames.gate()`): строку, которая
+    иначе пошла бы в покупку, они уводят в слой «чужой ник». Спрашиваем их
+    ПОСЛЕДНИМИ и только про покупку: остальные слои и так не покупаются, а их
+    счёт от ворот не зависит — тем, кто слоями только меряет, ворота не нужны.
     """
     text = line.strip()
     whole = whole or origin in WHOLE_LINE
@@ -250,6 +257,12 @@ def classify(line: str, enchants: set[str], origin: str | None = None,
         first = next((ch for ch in text if ch.isalpha()), "")
         if first and first.islower():
             return "обрывок"
+    # ⚠️ ВОРОТА ОТ ЧУЖИХ НИКОВ (18.12). Признаки TECH/NICK/DUNGEON_MATE выше —
+    # свои и узкие: «[B] ник [Lv{n}]», «ник: {n}M», «ник picked up an Energy
+    # Crystal!» они не знают, и 469 таких строк из 11 951 стояли в покупке.
+    # Спрашиваем сторож тем же признаком, каким он потом судит словарь.
+    if blocked is not None and blocked(text):
+        return NICK_LAYER
     return "покупка"
 
 
@@ -325,9 +338,17 @@ def merge_back(source: Path) -> int:
     done = picked.get("exact") or {}
     doc = json.loads(QUEUE.read_text(encoding="utf-8"))
     exact = doc.setdefault("exact", {})
-    added = 0
+    # ⚠️ ВОРОТА И НА ВХОДЕ В ОЧЕРЕДЬ (18.12): сюда приходят и купленные переводы,
+    # и ручные пачки, а заготовку мог собрать кто угодно в обход отбора.
+    # Перевод строки с чужим ником не вливаем — сторож снял бы его из словаря.
+    import check_nicknames
+    blocked = check_nicknames.gate()
+    added = held = 0
     for key, value in done.items():
         if value and key in exact and not exact[key]:
+            if blocked(key):
+                held += 1
+                continue
             exact[key] = value
             added += 1
     # ⚠️ «Как есть» от translate_ai (13.12): раньше терялся — модель отвечала
@@ -343,6 +364,8 @@ def merge_back(source: Path) -> int:
     QUEUE.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"влито переводов: {added} из {sum(1 for v in done.values() if v)}; "
           f"«как есть»: +{len(fresh)}")
+    if held:
+        print(f"не влито: {held} — в строке чужой ник или ввод игрока (tools/check_nicknames.py)")
     return 0
 
 
@@ -359,9 +382,12 @@ def main() -> int:
     enchants = {name.lower() for name in terms.of("enchant")}
     origins = queue_origins()
     whole = queue_whole()
+    import check_nicknames
+    blocked = check_nicknames.gate()
     groups: dict[str, list[str]] = {}
     for line in waiting_lines():
-        groups.setdefault(classify(line, enchants, origins.get(line), line in whole), []).append(line)
+        groups.setdefault(classify(line, enchants, origins.get(line), line in whole, blocked),
+                          []).append(line)
 
     for name, rows in sorted(groups.items(), key=lambda kv: -len(kv[1])):
         mark = "  <- ПОКУПАЕМ" if name == "покупка" else ""

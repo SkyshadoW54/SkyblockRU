@@ -577,6 +577,8 @@ def main() -> int:
                         help="забрать результат ранее отправленного batch")
     parser.add_argument("--model", default=MODEL, choices=sorted(PRICES),
                         help=f"модель (по умолчанию {MODEL}); для пробы на одних и тех же строках")
+    parser.add_argument("--show-held", action="store_true",
+                        help="показать строки, которые не идут на перевод из-за чужого ника")
     parser.add_argument("--forbid", default="", metavar="ГРУППЫ",
                         help="не переводить группы терминов через запятую "
                              "(python tools/terms.py — какие есть)")
@@ -626,6 +628,25 @@ def main() -> int:
     for source, target in exact.items():
         if not target and source not in AS_IS:
             pending.append({"text": source, "context": contexts.get(source)})
+    # ⚠️ ВОРОТА ОТ ЧУЖИХ НИКОВ (18.12) — здесь, а не только в отборе: 13.12 список
+    # строк собрал разовый скрипт в обход `pick_queue`, и этот инструмент был
+    # последним, кто видел строку до денег. Строка с ником годится одному
+    # человеку на свете, а запись сторож снимет уже после покупки. В `_asis`
+    # не кладём: форму с ником правильно обобщить в «{s}» и купить один раз.
+    held: dict[str, int] = {}
+    if pending:
+        import check_nicknames
+        blocked = check_nicknames.gate()
+        passed = []
+        for item in pending:
+            why = blocked(item["text"])
+            if why:
+                held[why] = held.get(why, 0) + 1
+                if args.show_held:
+                    print(f"  [{why}] {item['text'][:110]}")
+            else:
+                passed.append(item)
+        pending = passed
     for sample, rule in rule_by_sample.items():
         key = rule.get("_key") or ""
         hint = ".".join(key.split(".")[:2]) if key else None
@@ -637,6 +658,10 @@ def main() -> int:
     if known_asis:
         print(f"  не спрашиваю: {known_asis} — модель признала их непереводимыми"
               f" (секция _asis, убрать строку оттуда = спросить снова)")
+    if held:
+        print(f"  не спрашиваю: {sum(held.values())} — "
+              + ", ".join(f"{why} {count}" for why, count in sorted(held.items()))
+              + " (tools/check_nicknames.py; в _asis не кладу; показать — --show-held)")
     if rule_by_sample:
         print(f"  из них правил чата: {len(rule_by_sample)}")
     if not pending:

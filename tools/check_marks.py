@@ -82,8 +82,85 @@ def check_accept() -> int:
     return bad
 
 
+# Закреплённые термины (18.12): раздел в заголовке атрибута остаётся английским,
+# подпись категорий — «Тип моба / Типы мобов», Combat в тексте не переводится.
+# (оригинал, перевод модели, что должно выйти — None значит «не берём», пояснение)
+TERM_CASES = [
+    ("Zealot Tracker (Combat) Grants {n}→+{n} Tracking towards Special Zealots.",
+     "Zealot Tracker (Бой) Даёт {n}→+{n} Tracking против особых зилотов.",
+     "Zealot Tracker (Combat) Даёт {n}→+{n} Tracking против особых зилотов.",
+     "раздел «(Бой)» -> «(Combat)»"),
+    ("Visitor Dung III (Farming) Garden Visitors have a {n}%→+{n}% chance to bring Dung.",
+     "Visitor Dung III (Фермерство) Посетители Garden с шансом {n}%→+{n}% приносят Dung.",
+     "Visitor Dung III (Farming) Посетители Garden с шансом {n}%→+{n}% приносят Dung.",
+     "раздел «(Фермерство)» -> «(Farming)»"),
+    ("Cavernous Tracker (Hunting) Grants {n}→+{n} Tracking while on Mining Islands.",
+     "Cavernous Tracker (Hunting) Даёт {n}→+{n} Tracking, пока ты на Mining Islands.",
+     "Cavernous Tracker (Hunting) Даёт {n}→+{n} Tracking, пока ты на Mining Islands.",
+     "раздел уже английский — не трогаем"),
+    ("Necrotic (Legendary) Grants +{n} Intelligence to the wearer.",
+     "Necrotic (Легендарный) Даёт носителю +{n} к интеллекту.",
+     "Necrotic (Легендарный) Даёт носителю +{n} к интеллекту.",
+     "редкость в скобках — не раздел, перевод цел"),
+    ("Grants +{n} Defense for {n}s. (Max {n} Defense).",
+     "Даёт +{n} Защиты на {n} с. (Макс. {n} Защиты).",
+     "Даёт +{n} Защиты на {n} с. (Макс. {n} Защиты).",
+     "скобка посреди текста — не заголовок"),
+    ("Mob Types: Humanoid, Arcane First of his class. Found in the Catacombs.",
+     "Типы существ: Гуманоид, Магический Первый в своём классе. Обитает в Catacombs.",
+     "Типы мобов: Гуманоид, Магический Первый в своём классе. Обитает в Catacombs.",
+     "«Типы существ:» -> «Типы мобов:»"),
+    ("Mob Type: Undead Just more grunts in the platoon.",
+     "Тип существа: Нежить Просто очередные рядовые взвода.",
+     "Тип моба: Нежить Просто очередные рядовые взвода.",
+     "единственное число — «Тип моба:»"),
+    ("Collect these Mob Types for Ike to earn rewards.",
+     "Собери эти типы существ для Ike и получи награды.",
+     "Собери эти типы существ для Ike и получи награды.",
+     "не подпись в начале абзаца — не трогаем"),
+    ("Increases Combat stats by {n}% while on the Crimson Isle.",
+     "Увеличивает боевые характеристики на {n}%, пока ты на Crimson Isle.",
+     None,
+     "Combat в тексте переведён — не берём"),
+    ("Increases Combat stats by {n}% while on the Crimson Isle.",
+     "Увеличивает Combat stats на {n}%, пока ты на Crimson Isle.",
+     "Увеличивает Combat stats на {n}%, пока ты на Crimson Isle.",
+     "Combat в тексте английский — берём"),
+    ("Grants +{n} Strength to nearby players for {n} seconds.",
+     "Даёт +{n} к силе игрокам рядом на {n} секунд.",
+     "Даёт +{n} к силе игрокам рядом на {n} секунд.",
+     "обычный абзац — как было"),
+]
+
+
+def check_terms() -> int:
+    from translate_tooltips import accept, settle_terms
+    bad = 0
+    for source, russian, want, why in TERM_CASES:
+        out, reason = accept({"text": source, "item": ""}, russian, set())
+        ok = out == want
+        note = "" if ok else f"  вышло {out!r} ({reason})"
+        print("%s %-44s%s" % ("  [ok]  " if ok else "  [ПЛОХО]", why, note))
+        bad += not ok
+    # размеченная копия правится так же: маркер цвета вокруг заголовка и подписи
+    marked = [
+        ("Zealot Tracker (Combat) Grants +{n} Tracking.",
+         "{c1}Zealot Tracker{/c1} ({c2}Бой{/c2}) Даёт +{n} Tracking.",
+         "{c1}Zealot Tracker{/c1} ({c2}Combat{/c2}) Даёт +{n} Tracking."),
+        ("Mob Types: Undead Some text.", "{c1}Типы существ:{/c1} Нежить Какой-то текст.",
+         "{c1}Типы мобов:{/c1} Нежить Какой-то текст."),
+    ]
+    for source, russian, want in marked:
+        got, _reason = settle_terms(source, russian)
+        ok = got == want
+        print("%s %-44s%s" % ("  [ok]  " if ok else "  [ПЛОХО]", "маркер цвета не мешает правке",
+                              "" if ok else f"  вышло {got!r}"))
+        bad += not ok
+    return bad
+
+
 def main():
-    bad = check_accept()
+    bad = check_accept() + check_terms()
     for given, want, why in CASES:
         got = normalize_marks(given)
         ok = got == want
@@ -97,7 +174,8 @@ def main():
         print(f"СЛОМАНО: {bad}")
         return 1
     print(f"маркеры: чинится искажённое ({len(CASES)} случаев), чужое цело;"
-          f" разметка переживает значки ({len(ACCEPT_CASES)} случая)")
+          f" разметка переживает значки ({len(ACCEPT_CASES)} случая);"
+          f" закреплённые термины ({len(TERM_CASES) + 2} случаев)")
     return 0
 
 

@@ -746,6 +746,77 @@ def safe_key(line: str, translated: str, known: set[str]) -> str | None:
     return key
 
 
+GATE_NICK, GATE_TYPED, GATE_SEEN = "чужой ник", "ввод игрока", "ник из данных"
+
+
+def gate(known: set[str] | None = None, vocab: set[str] | None = None):
+    """Ворота покупки: функция «текст -> почему не покупаем» (None — можно).
+
+    ⚠️ ЗАЧЕМ ОДНА ФУНКЦИЯ НА ВСЕХ (18.12). Покупка абзацев спрашивала сторож
+    сама, покупка строк не спрашивала вовсе: строка с чужим ником уходила на
+    перевод, и сторож ловил запись уже в словаре — после денег. Замер 18.12:
+    в слое «покупка» 469 таких строк из 11 951 (составы групп подземелий
+    «[класс] ник [Lv{n}]», счёт игроков в панели, фразы чата с ником).
+
+    Признак РОВНО тот, которым сторож потом судит ключи словарей из игры:
+    `nicks_in` (ник по написанию и по форме строки, ввод игрока) плюс ник из
+    данных в незнакомой форме (`has_seen_nick`). Разойдутся — купленное снова
+    будет сниматься после покупки.
+
+    Ворота не помечают и не обобщают: строку с ником правильно обобщить в «{s}»
+    формой STRUCTURAL и купить один раз на всех. Ложное срабатывание чинится
+    здесь же (NOT_NICK, известные имена), а не обходом ворот: запись, которую
+    сторож считает ником, до раздачи всё равно не дойдёт.
+
+    `known` и `vocab` подменяет самопроверка; обычный вызов — без аргументов
+    (сбор известных имён — около десяти секунд, поэтому звать один раз).
+    """
+    known = known_names() if known is None else known
+    vocab = nick_vocab(known) if vocab is None else vocab
+
+    def blocked(text: str) -> str | None:
+        hits = nicks_in(text, known)
+        if hits:
+            typed_only = all(hit.startswith(TYPED_MARK) for hit in hits)
+            return GATE_TYPED if typed_only else GATE_NICK
+        if has_seen_nick(text, vocab):
+            return GATE_SEEN
+        return None
+
+    return blocked
+
+
+# ⚠️ ВОРОТА — НА КАЖДОМ ПУТИ, и это проверяется, а не помнится. Инструмент, который
+# шлёт текст модели (вызов создания сообщения или пачки) либо отбирает и вливает
+# строки очереди, обязан звать `check_nicknames.gate()`. Кому ворота не нужны —
+# записан здесь с причиной; новый инструмент сюда сам не попадёт, и сторож
+# покажет его, пока в нём не появятся ворота или причина в этом списке.
+API_CALL = re.compile(r"\.messages\.(?:batches\.)?create\(")
+GATE_CALL = re.compile(r"check_nicknames\.gate\(")
+GATED_PATHS = ("pick_queue.py",)      # в API не ходит, но отбирает строки и вливает переводы
+NO_GATE = {
+    "translate_dialogues.py": "реплики NPC взяты с вики, а не из живой игры",
+    "color_chat.py": "красит готовые переводы, текст не меняется — сторож их уже видел",
+    "color_lore.py": "красит готовые переводы, текст не меняется — сторож их уже видел",
+    "gen_enchants.py": "названия и описания зачарований, имён игроков там нет",
+}
+
+
+def ungated_buyers(tools: Path | None = None) -> list[str]:
+    """Инструменты, которым ворота покупки положены, а вызова `gate()` в них нет."""
+    tools = tools or Path(__file__).resolve().parent
+    out = []
+    for path in sorted(tools.glob("*.py")):
+        try:
+            source = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        needs = bool(API_CALL.search(source)) or path.name in GATED_PATHS
+        if needs and path.name not in NO_GATE and not GATE_CALL.search(source):
+            out.append(path.name)
+    return out
+
+
 def scan_pack(path: Path, known: set[str]) -> list[tuple[str, str, set[str]]]:
     """Записи словаря, в ключе которых есть ник."""
     try:
@@ -1009,9 +1080,57 @@ def selftest_foreign() -> int:
     return 0
 
 
+# Ворота покупки: (текст, что должны ответить). Ники придуманы; «Plantednick»
+# подсажен в словарь ников самопроверки, имён игры в ней нет.
+GATE_CASES = [
+    ("[B] Abcde{n} [Lv{n}]", GATE_NICK),                       # цифра у края ника
+    ("[M] Some_nick [Lv{n}]", GATE_NICK),                      # подчёркивание
+    ("Somenick suffocated.", GATE_NICK),                       # форма строки
+    ("You joined Some Guild Name!", GATE_TYPED),               # название гильдии
+    ("Plantednick picked up an Energy Crystal!", GATE_SEEN),   # одни буквы, формы такой нет
+    ("[B] Plantednick [Lv{n}]", GATE_SEEN),
+    ("You picked up an Energy Crystal!", None),
+    ("{s} picked up an Energy Crystal!", None),
+    ("[B] {s} [Lv{n}]", None),
+    ("+{n} Foraging Experience", None),
+    ("You joined the party!", None),
+    ("Plantednickname is not that nick", None),                # целым словом, а не куском
+]
+
+
+def selftest_gate() -> int:
+    """Ворота покупки и сторож «покупка без ворот»: подсадка и обратный край."""
+    import tempfile
+
+    bad = 0
+    blocked = gate(set(), {"Plantednick"})
+    for text, expect in GATE_CASES:
+        got = blocked(text)
+        if got != expect:
+            bad += 1
+            print(f"  ⚠️ ворота покупки: ждали {expect}, вышло {got}: {text}")
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        call = "client.messages." + "create(model=MODEL)\n"
+        batch = "client.messages.batches." + "create(requests=requests)\n"
+        (base / "buys_bare.py").write_text(call, encoding="utf-8")                  # беда
+        (base / "buys_batch_bare.py").write_text(batch, encoding="utf-8")           # беда
+        (base / "buys_gated.py").write_text(
+            "import check_nicknames\nblocked = check_nicknames." + "gate()\n" + call, encoding="utf-8")
+        (base / "color_lore.py").write_text(call, encoding="utf-8")                 # в списке причин
+        (base / "pick_queue.py").write_text("print('отбор без ворот')\n", encoding="utf-8")  # беда
+        (base / "reads_only.py").write_text("print('в API не ходит')\n", encoding="utf-8")
+        got = ungated_buyers(base)
+    want = ["buys_bare.py", "buys_batch_bare.py", "pick_queue.py"]
+    if got != want:
+        bad += 1
+        print(f"  ⚠️ покупка без ворот: ждали {want}, вышло {got}")
+    return bad
+
+
 def selftest() -> int:
     """Число сломанных случаев признака «ввод игрока» и признаков ника."""
-    bad = selftest_foreign()
+    bad = selftest_foreign() + selftest_gate()
     for text, nick, expect in SWAP_CASES:
         got = swap_nick(text, nick)
         if got != expect:
@@ -1096,8 +1215,16 @@ def main() -> int:
         print("  В словаре их уже нет, но `export_pack` берёт переводы отсюда: строка вернётся")
         print("  в словарь, как только снова попадёт в очередь.")
 
+    ungated = ungated_buyers()
+    if ungated:
+        print()
+        print("=== ПОКУПКА БЕЗ ВОРОТ: %s ===" % ", ".join(ungated))
+        print("  Инструмент шлёт текст на перевод (или отбирает строки) и не спрашивает")
+        print("  `check_nicknames.gate()`: строка с чужим ником будет куплена, а запись снимется")
+        print("  уже после денег. Поставить ворота или записать причину в NO_GATE.")
+
     if not total_keys and not stale:
-        if foreign:
+        if foreign or ungated:
             return 1
         print("  чисто — ников не найдено")
         return 0
@@ -1148,7 +1275,7 @@ def main() -> int:
     stale = archive_hits(known)
     if not total_keys and not stale:
         print("\nвсё обобщено — удалять нечего")
-        return 1 if foreign else 0
+        return 1 if foreign or ungated else 0
 
     print("\n=== УБИРАЮ ОСТАТОК ===")
     total_keys |= stale
@@ -1169,7 +1296,7 @@ def main() -> int:
     gone = drop_from_corpus(total_keys)
     if gone:
         print("  %-28s %d заглушено  (источник)" % ("paragraphs.json", gone))
-    return 1 if foreign else 0
+    return 1 if foreign or ungated else 0
 
 
 def archive_hits(known: set[str]) -> set[str]:

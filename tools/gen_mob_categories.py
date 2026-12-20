@@ -75,14 +75,36 @@ EXTRA = {
     " Critter": " Зверёк",
     " Glacial": " Ледниковый",
     " Infernal": " Инфернальный",
+    # ⚠️ Ещё две (18.12, проба покупки абзацев): «against <значок> Mythological mobs» модель
+    # оставляла английским — в глоссарии категории не было, а «Ender» в том же прогоне
+    # стал «Эндерский». В корпусе Mythological стоит 114 раз, Timid — 86, и купленное
+    # 13.12 разошлось: «Mythological» 78, «мифологических» 21, «Мифический» 11; «Робкий» 7,
+    # «Пугливый» 7. Переводы взяты ИЗ ПРОЕКТА: «Мифологический ритуал» (`41-headers`),
+    # «мифологические существа» (`90`), «Пугливые мобы …» (`96`). Значки — из корпуса
+    # (\ue07e у 81 вхождения из 81, \ue088 у 86 из 86); записаны КОДАМИ, а не символами:
+    # символ личной зоны Unicode в исходнике невидим.
+    # «Pest» сюда НЕ вносим: `Pests` остаётся английским (решение 01.08).
+    "\ue07e Mythological": "\ue07e Мифологический",
+    "\ue088 Timid": "\ue088 Пугливый",
+}
+
+
+CODE = re.compile(r"§.")
+
+# ⚠️ НИЧЬЯ в купленных сочетаниях решается ЗДЕСЬ, записью, а не жребием (18.12).
+SETTLED = {
+    # «Защищённый» 2 : «Со щитом» 2. У соседей по словарю прилагательные в именительном
+    # («Ледяной», «Лесной»), и в словаре с 04.09 стоит «Защищённый».
+    "\ue080 Shielded": "\ue080 Защищённый",
 }
 
 
 def collect() -> tuple[dict[str, str], dict[str, set[str]]]:
+    import collections
+
     import packs
 
-    pairs: dict[str, str] = {}
-    conflicts: dict[str, set[str]] = {}
+    votes: dict[str, collections.Counter] = {}
     for pack in packs.load():
         for key, value in (pack.exact or {}).items():
             if "," not in key or not value or "," not in value:
@@ -96,11 +118,31 @@ def collect() -> tuple[dict[str, str], dict[str, set[str]]]:
                 # варианты ответа, перечисления предметов) не берём.
                 if not CATEGORY.match(source):
                     continue
+                # ⚠️ С 13.12 переводы сочетаний лежат С §-КОДАМИ цвета: «§e<значок> Гуманоид§7»
+                # и «<значок> Гуманоид» — одна пара. Без снятия кодов генератор видел
+                # «разнобой» у 12 категорий из 18 и не писал словарь вовсе (нашёл 18.12).
+                target = " ".join(CODE.sub("", target).split())
                 if not target or source == target:
                     continue
-                if source in pairs and pairs[source] != target:
-                    conflicts.setdefault(source, set()).update({pairs[source], target})
-                pairs[source] = target
+                votes.setdefault(source, collections.Counter())[target] += 1
+
+    # ⚠️ Настоящий разнобой в купленном есть (строчная буква, падеж, синоним: «костяным»,
+    # «человекоподобный»), и он в меньшинстве. Берём вариант БОЛЬШИНСТВА и печатаем, что
+    # отброшено; останавливаемся только на ничьей, которой нет в SETTLED.
+    pairs: dict[str, str] = {}
+    conflicts: dict[str, set[str]] = {}
+    for source, counter in sorted(votes.items()):
+        ranked = counter.most_common()
+        if source in SETTLED:
+            pairs[source] = SETTLED[source]
+        elif len(ranked) == 1 or ranked[0][1] > ranked[1][1]:
+            pairs[source] = ranked[0][0]
+        else:
+            conflicts[source] = {variant for variant, _count in ranked}
+            continue
+        if len(ranked) > 1:
+            print(f"  разнобой в купленном, взято «{pairs[source]}»: "
+                  + ", ".join(f"{variant} ×{count}" for variant, count in ranked))
     return pairs, conflicts
 
 

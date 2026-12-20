@@ -449,7 +449,21 @@ def main() -> int:
         for c in found:
             if c.key in bad:
                 c.status, c.note = "greedy", "захват на корпусе — не имя: " + "; ".join(bad[c.key][:2])
-    _bad, closed, closed_nothing = greedy_pass(found, paragraphs, ship, lines)
+    # ⚠️ И ЕЩЁ РАЗ — БЕЗ ШАБЛОНОВ НА ПРОВЕРКЕ (20.12). Круг выше ставит рядом кандидатов
+    # «review», а в словарь они не едут: точный кандидат забирал у общего шаблона абзацы
+    # с прозой в дырке, общий выглядел чистым и уезжал один. 19.12 так вышел
+    # «{x} (Mining) Grants {n}→+{n} {x}.»: на экране «Даёт 2→+3 Gemstone Fortune while Mayor
+    # Cole's Mining Fiesta perk is active.» — смесь языков, пока точный шаблон ждал проверки.
+    # Раньше этот проход только считал закрытое, а найденную жадность выбрасывал.
+    for _round in range(5):
+        bad, closed, closed_nothing = greedy_pass(found, paragraphs, ship, lines)
+        if not bad:
+            break
+        greedy.update(bad)
+        for c in found:
+            if c.key in bad:
+                c.status = "greedy"
+                c.note = "захват на корпусе — не имя (без шаблонов на проверке): " + "; ".join(bad[c.key][:2])
 
     counts = collections.Counter(c.status for c in found)
     waiting = sum(1 for p in paragraphs if not p.get("ru") and not p.get("nothing")

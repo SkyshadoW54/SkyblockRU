@@ -364,11 +364,17 @@ def main() -> int:
     # («▶ Snowball ▶ Snow Block»). Потеряем — и они снова поедут в запрос,
     # а это был почти весь последний заход: 36 бесполезных абзацев из 47.
     nothing: set[str] = set()
+    # ⚠️ ПРИДЕРЖАННЫЕ переводы (19.12): куплены, но в словарь не идут — мод сливает у абзаца
+    # ряды без точки (`tools/paragraph_layout.py`). Лежат в поле `ru_held`, а не `ru`, чтобы ни
+    # один генератор словарей их не подхватил. Пересборка обязана их переносить: иначе абзац
+    # снова встанет в очередь и будет куплен второй раз.
+    held: dict[str, dict] = {}
     if out.exists():
         try:
             old = json.loads(out.read_text(encoding="utf-8")).get("paragraphs") or []
             done = {p["text"]: p["ru"] for p in old if p.get("ru") and p.get("text")}
             nothing = {p["text"] for p in old if p.get("nothing") and p.get("text")}
+            held = {p["text"]: p for p in old if p.get("ru_held") and p.get("text")}
         except (json.JSONDecodeError, OSError, KeyError):
             print("! старый корпус не прочитался — переводы перенести не смогу")
 
@@ -411,6 +417,9 @@ def main() -> int:
                         entry["ru"] = done[key]
                     if key in nothing:
                         entry["nothing"] = True
+                    if key in held and "ru" not in entry:
+                        entry["ru_held"] = held[key]["ru_held"]
+                        entry["held"] = held[key].get("held") or ""
                     seen[key] = entry
                 entry["count"] += 1
                 if is_live:
@@ -448,6 +457,17 @@ def main() -> int:
             carried_deliberate += 1
     if carried_deliberate:
         print(f"перенесено абзацев с полем source (сделаны намеренно): {carried_deliberate}")
+
+    # Придержанный абзац, которого в источниках больше нет (дамп редеет), оставляем целиком:
+    # перевод оплачен, и другого места у него нет.
+    for key, para in held.items():
+        if key not in seen:
+            seen[key] = para
+    if held:
+        held_now = sum(1 for p in seen.values() if p.get("ru_held"))
+        print(f"придержанных переводов (ru_held) перенесено: {held_now} из {len(held)}")
+        if held_now < len(held):
+            print(f"⚠️ придержанных стало меньше на {len(held) - held_now} — у абзаца появился обычный перевод?")
 
     # Сперва то, что игрок видел своими глазами, потом всё остальное по частоте.
     # На этом порядке держится --limit у переводчика: деньги идут сверху списка.

@@ -127,6 +127,18 @@ RULES = """Ты переводишь описания предметов Hypixel
       «damage to {i1} Undead, {i2} Wither and {i3} Skeletal mobs»
                                  -> «урон по мобам типа {i1} Нежить, {i2} Иссушитель и {i3} Костяной»
       ПЛОХО: «против {i1} Эндерский мобов», «против {i1} Эндерских мобов»
+   Подпись перед перечнем категорий: «Mob Type:» -> «Тип моба:», «Mob Types:» ->
+   «Типы мобов:» (не «существ»). Категорию «Pest» не переводи: «мобов типа {i1} Pest».
+6b. ЗАГОЛОВОК АТРИБУТА «Имя (Раздел)» — абзац начинается с «Zealot Tracker (Combat)»,
+   «Visitor Dung III (Farming)», «Echo of Ruler (Hunting)», «… (Global)». Это имя
+   целиком: верни его БЕЗ ИЗМЕНЕНИЙ, вместе со словом в скобках.
+      ХОРОШО: «Zealot Tracker (Combat) Даёт …», «Cavernous Tracker (Hunting) Даёт …»
+      ПЛОХО:  «Zealot Tracker (Бой) Даёт …», «Cavernous Tracker (Охота) Даёт …»
+6c. СЛОВО «Combat» ВСЕГДА ОСТАЁТСЯ АНГЛИЙСКИМ — в заголовке и в тексте, вместе со
+   своим термином: «Combat Stats», «Combat XP», «Combat Level», «Combat Skill»,
+   «Combat Wisdom», «Combat Islands». Не пиши «боевой», «боя», «Бой».
+      «Increases Combat stats by {n}%» -> «Увеличивает Combat stats на {n}%»
+      «+{n} Combat XP»                 -> «+{n} Combat XP»
 7. Термины бери из глоссария ниже.
 7a. ЦВЕТ. Если рядом с абзацем дан список цветов ({c1}, {c2}…), расставь эти
    маркеры в переводе вокруг тех слов, В КОТОРЫЕ переведён подсвеченный кусок:
@@ -309,7 +321,67 @@ def glossary() -> str:
     # (12.12: все 5 промахов пробы пришли отсюда; `protected.kept_english`).
     from protected import keep_english_glossary
     keep_english_glossary(terms)
+    # ⚠️ ЗАКРЕПЛЁННЫЕ ТЕРМИНЫ — последними, поверх собранного (см. PINNED_TERMS).
+    terms.update(PINNED_TERMS)
     return "ГЛОССАРИЙ:\n" + "\n".join(f"{k} = {v}" for k, v in sorted(terms.items()))
+
+
+# ⚠️ ТЕРМИНЫ, КОТОРЫЕ ГЛОССАРИЙ ПОДАВАЛ НЕВЕРНО ИЛИ НЕ ПОДАВАЛ ВОВСЕ (проба 18.12).
+# Глоссарий собирается из коротких точных записей всех словарей, а «Mob Types»
+# там — подпись КНОПКИ бестиария («Типы существ», `31-buttons`). Модель послушно
+# писала «Типы существ:» в описаниях, хотя рядом лежат «Тип моба:» (`41-headers`),
+# «Типы мобов» (`42-checklist`) и правило 6a «мобов типа …». В купленном 13.12:
+# «Типы существ» 191, «Типы мобов» 182, «Тип моба» 95. Решение игрока 18.12 —
+# «Типы мобов».
+PINNED_TERMS = {
+    "Mob Types": "Типы мобов",
+    "Mob Type": "Тип моба",
+}
+
+# Раздел в скобках после имени атрибута: «Zealot Tracker (Combat)». Список закрытый
+# нарочно: в скобках после имени бывает и РЕДКОСТЬ («Necrotic (Legendary):»), а её
+# переводим.
+TITLE_SECTIONS = ("Combat", "Mining", "Farming", "Foraging", "Fishing", "Hunting", "Taming",
+                  "Enchanting", "Alchemy", "Carpentry", "Runecrafting", "Social", "Global")
+ATTRIBUTE_TITLE = re.compile(
+    r"^((?:[\ue000-\uf8ff]\s*)?[A-Z][A-Za-z' \-]{1,40}?(?: [IVXLC]+)?) \((" + "|".join(TITLE_SECTIONS)
+    + r")\)(?= |$)")
+MOB_LABEL = re.compile(r"^Mob Type(s?):")
+# Маркер цвета может стоять где угодно возле подписи и заголовка: правим и размеченную
+# копию перевода, иначе она разойдётся с плоской и цвет абзаца пропадёт.
+_MARKS = r"(?:\{/?c\d+\})*"
+RU_MOB_LABEL = re.compile(r"^(" + _MARKS + r")(?:Типы?|Виды?|Категори[яи]) "
+                          r"(?:существ[а-я]*|мобов|моба|монстр[а-я]*)")
+
+
+def settle_terms(source: str, russian: str) -> tuple[str, str]:
+    """Закреплённые термины: (перевод с выправленным, причина отказа или "").
+
+    ⚠️ ЗАЧЕМ МЕХАНИКА, ЕСЛИ ЕСТЬ ПРАВИЛА 6a–6c. Проба 18.12 (60 абзацев): модель
+    перевела раздел в скобках у 5 заголовков из 6 («(Бой)», «(Охота)», «(Фермерство)»)
+    и «Combat stats» — «боевые характеристики». Правило снижает число промахов, а
+    одинаковый результат на 1 367 текстах даёт только проверка. Три вещи:
+      * заголовок атрибута «Имя (Раздел)» — раздел возвращаем из оригинала (решение
+        игрока 18.12: скобка остаётся английской). Правка однозначная: имя стоит
+        в переводе дословно, сразу за ним скобка;
+      * подпись «Mob Type(s):» — «Тип моба:» / «Типы мобов:», тоже однозначно;
+      * `Combat` в тексте (решение 01.08: в обычном режиме всё с Combat английское) —
+        здесь править нечем, фраза построена под русское слово. Таких не берём.
+    """
+    title = ATTRIBUTE_TITLE.match(source)
+    if title:
+        name, section = title.group(1), title.group(2)
+        # имя дословно, за ним скобка с одним-двумя словами; маркеры цвета — где угодно
+        in_russian = re.compile("^(" + _MARKS + re.escape(name) + _MARKS + r" \(" + _MARKS + ")"
+                                r"([^(){}]{1,24}?)(" + _MARKS + r"\))")
+        russian = in_russian.sub(lambda m: m.group(1) + section + m.group(3), russian, count=1)
+    label = MOB_LABEL.match(source)
+    if label:
+        target = "Типы мобов" if label.group(1) else "Тип моба"
+        russian = RU_MOB_LABEL.sub(lambda m: m.group(1) + target, russian, count=1)
+    if source.count("Combat") > russian.count("Combat"):
+        return russian, "перевёл Combat (в обычном режиме остаётся английским)"
+    return russian, ""
 
 
 # Письменности, которых у Hypixel в значках не бывает: их появление в переводе
@@ -385,6 +457,13 @@ def accept(para: dict, russian: str, guarded: set[str]) -> tuple[str | None, str
     # (`hand_paragraphs --load`), и платных. Воспроизведение — в notes/tools.md.
     if marked_russian:
         marked_russian = " ".join(unmask_icons(marked_russian, mapping).split())
+    # Закреплённые термины (18.12): раздел в заголовке атрибута, подпись категорий, Combat.
+    # Размеченной копии — та же правка, иначе сверка в конце уронит цвет.
+    russian, refused = settle_terms(source, russian)
+    if refused:
+        return None, refused
+    if marked_russian:
+        marked_russian, _refused = settle_terms(source, marked_russian)
     if not russian:
         return None, "пустой перевод"
     if russian == source:
@@ -673,14 +752,9 @@ def with_nicks(paragraphs: list[dict]) -> list[dict]:
     """
     import check_nicknames
 
-    known = check_nicknames.known_names()
-    vocab = check_nicknames.nick_vocab(known)
-    out = []
-    for para in paragraphs:
-        text = para.get("text") or ""
-        if check_nicknames.nicks_in(text, known) or check_nicknames.has_seen_nick(text, vocab):
-            out.append(para)
-    return out
+    # ворота общие с покупкой строк (`translate_ai`, `pick_queue`) — см. `gate`
+    blocked = check_nicknames.gate()
+    return [para for para in paragraphs if blocked(para.get("text") or "")]
 
 
 def mark_nothing(paragraphs: list[dict]) -> int:
@@ -1493,6 +1567,14 @@ def main() -> int:
                             encoding="utf-8")
         skipped = sum(1 for p in paragraphs if p.get("nothing") and not p.get("ru"))
         pending = [p for p in paragraphs if not p.get("ru") and not p.get("nothing")]
+        # ⚠️ ПРИДЕРЖАННЫЕ (19.12): перевод уже куплен и лежит в `ru_held`, но в словарь не идёт —
+        # мод сливает у такого абзаца ряды без точки (`tools/paragraph_layout.py`). Покупать
+        # второй раз незачем: лечится раскладкой, а не новым переводом.
+        held = [p for p in pending if p.get("ru_held")]
+        if held:
+            closed = {id(p) for p in held}
+            pending = [p for p in pending if id(p) not in closed]
+            print(f"  не спрашиваю: {len(held)} — перевод куплен, придержан из-за раскладки (ru_held)")
         # ⚠️ Закрытое шаблоном семьи (98-paragraph-templates, мод 0.2.41+)
         # в игре уже русское — покупать его второй раз незачем (13.12).
         import para_templates
