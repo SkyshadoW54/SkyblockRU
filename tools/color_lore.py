@@ -63,6 +63,8 @@ MARK = re.compile(r"\{/?c(\d+)\}")
 # Пачка небольшая нарочно: ответ длиннее запроса — в нём весь перевод
 # с разметкой, и на 25 абзацах он упирался в потолок и обрывался посередине.
 BATCH = 12
+# Та же модель, что у покупки строк и абзацев (решение игрока 12.12); цена считается по ней же.
+from translate_ai import MODEL  # noqa: E402
 
 RULES = """Ты сопоставляешь ПОДСВЕЧЕННЫЕ куски английского описания с их
 переводом на русский. Описание — из Hypixel SkyBlock.
@@ -711,13 +713,19 @@ def main() -> int:
         print(f"  пачка {start // BATCH + 1}/{(len(todo) + BATCH - 1) // BATCH}"
               f" ({len(chunk)} абзацев)...")
         response = client.messages.create(
-            model="claude-opus-5",
+            model=MODEL,
             max_tokens=16000,
             system=system,
-            output_config={"format": {"type": "json_schema", "schema": SCHEMA}},
+            output_config={"format": {"type": "json_schema", "schema": SCHEMA}, "effort": "medium"},
             messages=[{"role": "user", "content": build_user(chunk)}],
         )
         note_usage(response)
+        # Отказ или обрыв по потолку — пачка остаётся плоской и ждёт следующего прогона:
+        # обрезанный json не разобрать, а половина ответа хуже, чем никакого.
+        if response.stop_reason in ("refusal", "max_tokens"):
+            print(f"    ! пачка пропущена: {response.stop_reason} — абзацы остаются плоскими")
+            rejected += len(chunk)
+            continue
         payload = json.loads("".join(block.text for block in response.content
                                      if getattr(block, "text", None)))
         # Куски раскладываем по абзацам, а вставляем их МЫ — значит текст
@@ -731,10 +739,21 @@ def main() -> int:
         from translate_tooltips import unmask_icons
         for index, item in enumerate(chunk):
             found = by_item.get(index) or []
-            # к найденному моделью добавляем то, что нашлось само
+            # К найденному моделью добавляем то, что нашлось само.
+            # ⚠️ Кусок сравниваем В ТОМ ЖЕ ВИДЕ, что и перевод: значки в `item["ru"]` к этому месту уже
+            # спрятаны за маркеры ({i1}), и кусок с настоящим значком («♨ Vitality», значок + «Pests») в таком
+            # тексте не находился никогда — цвет терялся молча (21.12: «потеря» у 48 из 316 размеченных).
+            # Заодно подбираем куски, о которых модель спросили, а она промолчала, — если кусок стоит
+            # в переводе дословно и в нём есть слово или значок (голое число так искать нельзя: их несколько).
+            answered = {number for number, _ in found}
             for number, (_, text) in enumerate(item["marks"], 1):
-                if number not in item["ask"] and text and text in item["ru"]:
-                    found.append((number, text))
+                piece = NUMBER.sub("{n}", text or "").strip()
+                for marker, icon in (item.get("_icons") or {}).items():
+                    piece = piece.replace(icon, marker)
+                if number in answered or not piece or piece not in item["ru"]:
+                    continue
+                if number not in item["ask"] or re.search(r"[A-Za-z]{3,}|\{i\d+\}", piece):
+                    found.append((number, piece))
             marked = wrap_spans(item["ru"], found, item["marks"], item["body"])
             if not marked:
                 print(f"    ! {item['ru'][:44]!r}: куски не нашлись в переводе")

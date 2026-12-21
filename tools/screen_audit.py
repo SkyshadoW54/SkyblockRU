@@ -386,6 +386,7 @@ def tight(key: str) -> str:
     return re.sub(r"\s+", "", ICONS.sub("", key))
 
 
+KEY_TAIL = re.compile(r"@[a-z_]+(?:\.[a-z_]+)*\.([a-z_]+)")   # последнее звено ключа клиента
 HEAD_EN = re.compile(r"^(.+?) ([IVXLCDM]+)$")
 HEAD_RU = re.compile(r"^(?:§.)*[^§]+?\s[IVXLCDM]+(?=§|\s)")
 
@@ -574,7 +575,10 @@ def audit_colour(paragraphs: list[dict], show: int) -> dict:
             row = {"key": key, "ru": ru, "pieces": pieces,
                    "shows": counts.get(key) or loose_counts.get(loose(key), 0)}
             if "§" in ru:
-                row["segments"] = segments_of_markup(ru)
+                # ⚠️ Ключ клиента («@enchantment.minecraft.smite») на экране — одно слово: «Небесная кара».
+                # Доля цвета меряется по знакам, и 27 знаков ключа против семи у «Smite I» давали «утечку»
+                # у верно размеченного имени (21.12). Меряем по последнему звену ключа.
+                row["segments"] = segments_of_markup(KEY_TAIL.sub(lambda m: m.group(1), ru))
                 row["guess"] = False
             else:
                 row["guess"] = True
