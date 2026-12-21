@@ -197,6 +197,14 @@ STRUCTURAL = [
     re.compile(r"^(Press this button to invite )(\S+)( to your )"),
     re.compile(r"^(New player: )(\S+)( Has been in this co-op before!)"),
     re.compile(r"^(Joining )(\S+)( and \{n\} other player)"),
+    # ⚠️ 22.12 — три записи с чужими никами лежали в выложенных `90` и `42`: ник — одно слово из букв, признаки
+    # формы и «слово с дыркой» его не видят. Нашлись замером «на месте {s} записи-двойника стоит живое слово».
+    re.compile(r"^(PUZZLE FAIL! )(\S+)( was fooled by )"),
+    re.compile(r"^(PUZZLE FAIL! )(\S+)( (?:lost |killed a ))"),
+    re.compile(r"^(Co-op with )(?!Friends?\b|friends?\b|your\b|you\b|other\b|the\b|a\b)(\S+)($)"),
+    re.compile(r"^((?:[✔✖] )?)(\S+)( is not on Hypixel!)"),
+    re.compile(r"^()(\S+)( is currently Hunting this monster with a Huntaxe)"),
+    re.compile(r"^(SHINING! |RIBBIT! )(\S+)( caught their first )"),
 ]
 
 # ⚠️ 16.12 — НИК С ЦИФРОЙ ВНУТРИ, КОТОРУЮ ДАМП ЗАМЕНИЛ НА «{n}»: «Abcde{n}fg».
@@ -407,8 +415,15 @@ FROM_GAME = {"90-from-game.json", "96-paragraphs.json", "95-tooltips.json",
              # Условие для списка одно: словарь собран из ЖИВОЙ ИГРЫ.
              # `81-item-names` сюда НЕ берём — он из каталога сервера,
              # и признак даёт там ложное («Mithril Drill SX-R326»).
+             # ⚠️ 22.12 — чек-лист собирается из ТОЙ ЖЕ очереди, что `90`, а в списке его не было: две
+             # записи с чужим ником уехали к игрокам, и сторож печатал «чисто».
+             "42-checklist.json",
              "01-full-icons.json", "02-full-names.json",
              "03-full-jargon.json", "04-full-strings.json"}
+# Собраны из живой игры, но их ключи — ещё и источник имён (NPC, кнопки): в FROM_GAME их вносить нельзя,
+# пропадут известные имена. Сторож их СМОТРИТ, а правит не он — рабочий файл и генератор.
+LOOK_ONLY = {"29-nametags.json", "31-buttons.json", "41-headers.json",
+             "98-paragraph-templates.json", "99-paragraph-rows.json"}
 
 # ⚠️ НО У ЭТОГО ПРАВИЛА ЕСТЬ ВТОРАЯ ПОЛОВИНА, и она вскрылась 16.08. Реплика
 # «[NPC] Goon: [MVP+] Invented_Name has betrayed us all by removing Mayor
@@ -1011,7 +1026,17 @@ NICK_CASES = [
     ("Item sold to somenick for a marvelous {n} coins, gg!", True),
     ("Press this button to invite Somenick to your Lime profile!", True),
     ("Привет, §bAbcde{n}§7!", True),
+    # беда 22.12: ник — одно слово из букв, на месте {s} у записи-двойника
+    ("PUZZLE FAIL! somenick was fooled by Melrose! Yikes!", True),
+    ("Co-op with Somenick", True),
+    ("✖ Somenick is not on Hypixel!", True),
+    ("somenick is currently Hunting this monster with a Huntaxe. Don't kill it!", True),
+    ("SHINING! Somenick caught their first DIAMOND Gusher!", True),
     # --- обратный край ---
+    ("PUZZLE FAIL! {s} was fooled by Melrose! Yikes!", False),
+    ("Co-op with {s}", False),
+    ("Co-op with friends", False),
+    ("✖ {s} is not on Hypixel!", False),
     ("Visit Island", False),                               # кнопка, а не ник
     ("Visit {s}", False),
     ("Teleported you to {s}!", False),
@@ -1168,7 +1193,7 @@ def main() -> int:
     all_nicks: set[str] = set()
     print("=== НИКИ В СЛОВАРЯХ ===")
     for path in sorted(PACKS.rglob("*.json")):
-        if path.name not in FROM_GAME:
+        if path.name not in FROM_GAME | LOOK_ONLY:
             continue
         found = scan_pack(path, known)
         if not found:

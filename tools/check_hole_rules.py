@@ -116,19 +116,47 @@ def rules_with_holes() -> list[tuple[str, str, str, str | None]]:
     return out
 
 
+def split_cases(holed: list[tuple]) -> tuple[list[tuple], list[tuple]]:
+    """(правила с живой строкой, правила, для которых строку построить не удалось)."""
+    cases, blind = [], []
+    for name, pattern, repl, area in holed:
+        line = sample(pattern) or live_line(pattern)
+        (cases if line else blind).append((name, pattern, repl, area, line))
+    return cases, blind
+
+
+def selftest() -> bool:
+    """Мёртвое правило музея 13.12 обязано дойти до движка, а неразбираемое — попасть в «слепые», не пропасть."""
+    museum = r"^You donated your (.+) to the Combat section of the Museum! \+\{n\} SkyBlock XP$"
+    odd = r"^(?:A|B)[a-z]+ \{n\} (?=x).*$"
+    cases, blind = split_cases([("a", museum, "", "chat"), ("b", odd, "", "chat")])
+    ok = ([c[4] for c in cases] == ["You donated your Sample Thing to the Combat section of the Museum! +1,234 SkyBlock XP"]
+          and [b[1] for b in blind] == [odd])
+    print("подсадка: " + ("мёртвое правило доходит до движка, неразбираемое названо" if ok else
+                          f"НЕ СОШЛАСЬ — строки {[c[4] for c in cases]}, слепых {len(blind)}"))
+    return ok
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if not selftest():
+        return 1
     holed = rules_with_holes()
     print(f"правил с дыркой в шаблоне: {len(holed)} (во ВКЛЮЧЁННЫХ словарях)")
 
-    cases = []
-    for name, pattern, repl, area in holed:
-        line = sample(pattern)
-        if line:
-            cases.append((name, pattern, repl, area, line))
+    cases, blind = split_cases(holed)
     print(f"из них удалось построить живую строку: {len(cases)}")
+    # ⚠️ НЕ УДАЛОСЬ ПРОВЕРИТЬ — ЭТО КРАСНОЕ, а не «проверять нечего» (22.12). Шесть правил музея с «\+\{n\}»
+    # в шаблоне были мертвы с 13.12, сторож их считал — и выходил с кодом 0: строку построить не умел.
+    # Дырка в шаблоне мертва почти всегда, поэтому молчать о такой нельзя: пусть человек посмотрит.
+    if blind:
+        print(f"\nСЛОМАНО: правил с дыркой, которые проверить не удалось: {len(blind)}")
+        for name, pattern, *_ in blind[:12]:
+            print(f"    {name}: {pattern[:110]}")
+        print("  Правила гоняются по сырой строке: вместо \\{n\\} в шаблоне нужно ([\\d,]+).")
+        return 1
     if not cases:
-        print("проверять нечего")
+        print("правил с дыркой нет — всё в порядке")
         return 0
 
     javac, java = base.find_java("javac"), base.find_java("java")
@@ -183,13 +211,9 @@ def main() -> int:
         print(f"      шаблон: {pattern[:76]}")
     if len(dead) > 12:
         print(f"    ... ещё {len(dead) - 12}")
-    print(r"\n  Чинить: в шаблоне вместо {n} писать ([\d,]+) — движок ловит")
+    print("\n  Чинить: в шаблоне вместо {n} писать ([\\d,]+) — движок ловит")
     print("  строку ДО обобщения, с живым числом.")
     return 1
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
 
 
 def live_line(pattern: str) -> str | None:
@@ -222,3 +246,7 @@ def live_line(pattern: str) -> str | None:
     if re.search(r"(?<!\\)[\[\]()|?*+{}]", body):
         return None                                          # остались метасимволы
     return re.sub(r"\\(.)", r"\1", body)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
