@@ -1439,8 +1439,6 @@
   "✖ Wait for Beth to revisit your Garden": "✖ Дождись, когда Beth снова зайдёт в сад",
   "✔ Wait for Beth to revisit your Garden.": "✔ Дождись, когда Beth снова заглянет в твой Garden",
   "✖ Wait for Beth to revisit your Garden.": "✖ Дождись, когда Beth снова заглянет в твой Garden",
-  "✔ Waldemarin is not on Hypixel!": "✔ Waldemarin нет на Hypixel!",
-  "✖ Waldemarin is not on Hypixel!": "✖ Waldemarin нет на Hypixel!",
   "Warning!": "Внимание!",
   "Warp to: Jerry's Workshop": "Телепорт в: Jerry's Workshop",
   "Warrior": "Воин",
@@ -1505,6 +1503,8 @@
   "✖  Undead": "✖  Нежить",
   " Undead": " Нежить",
   "🌊 Commission #{n}": "🌊 Поручение #{n}",
-  "🌊 Two-for-one": "🌊 Два по цене одного"
+  "🌊 Two-for-one": "🌊 Два по цене одного",
+  "✔ {s} is not on Hypixel!": "✔ {s} нет на Hypixel!",
+  "✖ {s} is not on Hypixel!": "✖ {s} нет на Hypixel!"
  }
 }

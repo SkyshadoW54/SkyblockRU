@@ -2503,6 +2503,934 @@
    "_": "то же",
    "p": "^The (.+) Widget is now DISABLED when (?:in|on) (?:the |a |an )?(.+)\\.$",
    "r": "Виджет $1 теперь ВЫКЛЮЧЕН в $2."
+  },
+  {
+   "_": "22.12, семьи строк: топливо дрели; формулировка купленной «В твоей Ruby Drill…»",
+   "p": "^Your (.+) has ([\\d,.]*\\d)% fuel remaining!$",
+   "r": "В твоей $1 осталось $2% топлива!"
+  },
+  {
+   "_": "22.12, семьи строк: топливо дрели на исходе",
+   "p": "^Your (.+) is close to empty! Refuel it by talking to a Drill Mechanic!$",
+   "r": "Топливо в $1 на исходе! Заправь, поговорив с Drill Mechanic!"
+  },
+  {
+   "_": "22.12, семьи строк: топливо дрели кончилось",
+   "p": "^Your (.+) is empty! Refuel it by talking to a Drill Mechanic!$",
+   "r": "Топливо в $1 кончилось! Заправь, поговорив с Drill Mechanic!"
+  },
+  {
+   "_": "22.12, семьи строк: меняется культура",
+   "p": "^\\[NPC\\] Rusty: Ever wondered how I find all the things that other players lost\\? I outsource it\\. Right now, someone is looking for their (.+)\\. Can you find that for me\\?$",
+   "r": "[NPC] Rusty: Не думал, как я нахожу всё, что теряют другие игроки? Я это поручаю. Вот сейчас кое-кто ищет $1. Найдёшь для меня?"
+  },
+  {
+   "_": "22.12, семьи строк: меняется культура",
+   "p": "^\\[NPC\\] Jerry: Hello ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16})\\. Glad to meet you here\\. I need some (.+)\\.$",
+   "r": "[NPC] Jerry: Привет, $1. Рад тебя здесь видеть. Мне нужно немного $2."
+  },
+  {
+   "_": "22.12, семьи строк: головоломка: ник и NPC",
+   "p": "^PUZZLE FAIL! ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) was fooled by (.+)! Yikes!$",
+   "r": "ГОЛОВОЛОМКА ПРОВАЛЕНА! $1 попался на уловку $2! Ой!"
+  },
+  {
+   "_": "22.12, семьи строк: первая трофейная рыба; ранг в скобках, как у «ТРОФЕЙНАЯ РЫБА!»",
+   "p": "^SHINING! ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) caught their first DIAMOND (.+)!$",
+   "r": "СИЯНИЕ! $1 впервые поймал $2 (АЛМАЗ)!"
+  },
+  {
+   "_": "22.12, семьи строк: первая трофейная лягушка",
+   "p": "^RIBBIT! ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) caught their first DIAMOND (.+)!$",
+   "r": "КВА! $1 впервые поймал $2 (АЛМАЗ)!"
+  },
+  {
+   "_": "22.12, семьи строк: формулировка купленной записи",
+   "p": "^The Pocket Black Hole isn't effective against (.+)!$",
+   "r": "Pocket Black Hole не действует против $1!"
+  },
+  {
+   "_": "22.12, семьи строк: переключатели во множественном числе; безличная форма, как у «is now disabled»",
+   "p": "^(.+) are now disabled!$",
+   "r": "Настройка «$1» выключена!",
+   "tg": true
+  },
+  {
+   "_": "22.12, семьи строк: то же",
+   "p": "^(.+) are now enabled!$",
+   "r": "Настройка «$1» включена!",
+   "tg": true
+  },
+  {
+   "_": "22.12, семьи строк: вредитель в начале строки остаётся английским, как Pests",
+   "p": "^MOSQUITO! You found an? (.+)!$",
+   "r": "MOSQUITO! Ты нашёл $1!"
+  },
+  {
+   "_": "22.12, семьи строк: то же",
+   "p": "^RAT! You dropped an additional (.+)!$",
+   "r": "RAT! Дополнительная добыча: $1!"
+  },
+  {
+   "_": "22.12, семьи строк: сад",
+   "p": "^BLESSED! You found an? (.+)!$",
+   "r": "БЛАГОСЛОВЕНИЕ! Ты нашёл $1!"
+  },
+  {
+   "_": "22.12, семьи строк: души фей",
+   "p": "^(.+ the Fairy): You killed me! I'll revive you so that my death is not in vain!$",
+   "r": "$1: Ты меня убил! Я воскрешу тебя, чтобы моя смерть не была напрасной!"
+  },
+  {
+   "_": "22.12, семьи строк: рыба кооператива; формулировка купленной записи",
+   "p": "^Your (.+ the Fish) is now Co-op Soulbound!$",
+   "r": "Твой $1 теперь Co-op Soulbound!"
+  },
+  {
+   "_": "22.12, семьи строк: Rift",
+   "p": "^You sold (.+) x([\\d,.]*\\d) for ([\\d,.]*\\d) Motes!$",
+   "r": "Ты продал $1 x$2 за $3 Motes!"
+  },
+  {
+   "_": "22.12, семьи строк: истёкший лот",
+   "p": "^You claimed (.+) back from your expired auction!$",
+   "r": "Ты вернул $1 с истёкшего аукциона!"
+  },
+  {
+   "_": "22.12, семьи строк: пляжный мяч",
+   "p": "^BOUNCE BONANZA EX! ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) tossed a Giant Bouncy Beach Ball in the air in (.+)\\. Help keep it in the air by bouncing it on your head to earn Fishy Treats!$",
+   "r": "BOUNCE BONANZA EX! $1 подбросил Giant Bouncy Beach Ball в воздух (место: $2). Помоги удержать его в воздухе, отбивая головой, и получи Fishy Treats!"
+  },
+  {
+   "_": "22.12, семьи строк: журнал подземелий; формулировка купленной записи",
+   "p": "^Added (.+) to your dungeon journal collection!$",
+   "r": "В твою коллекцию журналов подземелий добавлено: $1!"
+  },
+  {
+   "_": "22.12, семьи строк: выборы; числительное требует трёх форм — счётчиком",
+   "p": "^You cast ([\\d,.]*\\d) votes for (.+) in the Year ([\\d,.]*\\d) Elections!$",
+   "r": "Отдано голосов за $2 на выборах $3 года: $1!"
+  },
+  {
+   "_": "22.12, семьи строк: наборы инструментов",
+   "p": "^You added an? (.+) to your (Farming|Hunting|Fishing|Mining|Foraging) Toolkit\\.$",
+   "r": "Ты добавил $1 в свой $2 Toolkit."
+  },
+  {
+   "_": "22.12, семьи строк: продажа питомца",
+   "p": "^You sold your (\\[Lvl \\d+\\] .+) to George for ([\\d,.]*\\d) Coins!$",
+   "r": "Ты продал $1 персонажу George за $2 монет!"
+  },
+  {
+   "_": "22.12, семьи строк: чипы сада",
+   "p": "^UPGRADE! (.+) Chip upgraded to (COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE)!$",
+   "r": "УЛУЧШЕНИЕ! Чип $1 теперь $2!",
+   "tg": true
+  },
+  {
+   "_": "22.12, семьи строк: чипы сада: сколько осталось",
+   "p": "^\\+([\\d,.]*\\d) (.+) Chip - ([\\d,.]*\\d) more until (COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE) upgrade!$",
+   "r": "Чип $2: +$1 — до редкости «$4» осталось $3!",
+   "tg": true
+  },
+  {
+   "_": "22.12, семьи строк: удочка",
+   "p": "^You removed the (.+ Sinker) from your (.+)!$",
+   "r": "Ты снял $1 с $2!"
+  },
+  {
+   "_": "22.12, семьи строк: удочка",
+   "p": "^Your (.+) already has a Sinker applied!$",
+   "r": "На $1 уже установлено грузило!"
+  },
+  {
+   "_": "22.12, семьи строк: счётчик RNG — термин из `31-buttons`",
+   "p": "^You set your (.+) RNG Meter to drop (.+)!$",
+   "r": "Счётчик RNG ($1) настроен на $2!"
+  },
+  {
+   "_": "22.12, семьи строк: повторный выбор: этаж катакомб",
+   "p": "^RNG METER! Reselected the (.+) for Catacombs - Floor (\\d+)( \\(Master Mode\\))?! CLICK HERE to select a new drop!$",
+   "r": "RNG METER! Снова выбрано: $1 для Catacombs - этаж $2$3! НАЖМИ ЗДЕСЬ, чтобы выбрать новый дроп!"
+  },
+  {
+   "_": "22.12, семьи строк: повторный выбор",
+   "p": "^RNG METER! Reselected the (.+) for (.+)! CLICK HERE to select a new drop!$",
+   "r": "RNG METER! Снова выбрано: $1 для $2! НАЖМИ ЗДЕСЬ, чтобы выбрать новый дроп!"
+  },
+  {
+   "_": "22.12, семьи строк: Shiny Pig: монеты",
+   "p": "^SHINY! You received a Shiny Token and \\+([\\d,.]*\\d) Coins from the Shiny Pig's orb!$",
+   "r": "СИЯНИЕ! Ты получил Shiny Token и +$1 монет из сферы Shiny Pig!"
+  },
+  {
+   "_": "22.12, семьи строк: Shiny Pig: опыт навыка",
+   "p": "^SHINY! You received a Shiny Token and \\+([\\d,.]*\\d) (.+) XP from the Shiny Pig's orb!$",
+   "r": "СИЯНИЕ! Ты получил Shiny Token и +$1 опыта ($2) из сферы Shiny Pig!",
+   "tg": true
+  },
+  {
+   "_": "22.12, семьи строк: Shiny Pig: предмет",
+   "p": "^SHINY! You received a Shiny Token and (?:an? )?([^+].*) from the Shiny Pig's orb!$",
+   "r": "СИЯНИЕ! Ты получил Shiny Token и $1 из сферы Shiny Pig!"
+  },
+  {
+   "_": "22.12, семьи строк: улучшение предмета",
+   "p": "^Your (.+) was upgraded to (.+)!$",
+   "r": "Предмет $1 улучшен до $2!"
+  },
+  {
+   "_": "22.12, семьи строк: смерть от падения; формулировка купленной записи",
+   "p": "^((?:☠ )?)You fell to your death with help from (.+)\\.$",
+   "r": "$1Ты разбился насмерть не без помощи $2."
+  },
+  {
+   "_": "22.12, семьи строк: смерть в пустоте; настоящее время — род моба не выводится",
+   "p": "^((?:☠ )?)You were knocked into the void by (.+)\\.$",
+   "r": "$1$2 сбрасывает тебя в пустоту.",
+   "tg": true
+  },
+  {
+   "_": "22.12, семьи строк: Rift: повар",
+   "p": "^\\[NPC\\] Alcina: Your (.+) is ready!$",
+   "r": "[NPC] Alcina: Готово: $1!"
+  },
+  {
+   "_": "22.12, семьи строк: души мобов",
+   "p": "^You have spawned your (.+) soul! \\(([\\d,.]*\\d) Mana\\)$",
+   "r": "Ты призвал душу $1! ($2 маны)"
+  },
+  {
+   "_": "22.12, семьи строк: души мобов",
+   "p": "^You added an? (.+) Lv(\\d+) soul to your weapon!$",
+   "r": "Ты добавил душу $1 (ур. $2) в своё оружие!"
+  },
+  {
+   "_": "22.12, семьи строк: пластинки сада; формулировка купленной записи",
+   "p": "^You are now playing (.+)!$",
+   "r": "Сейчас играет $1!"
+  },
+  {
+   "_": "22.12, семьи строк: переход между серверами; формулировка купленной записи",
+   "p": "^Request join for (.+) #(\\d+) \\((.+)\\)\\.\\.\\.$",
+   "r": "Запрос на вход в $1 #$2 ($3)..."
+  },
+  {
+   "_": "22.12, семьи строк: магмовые мобы Kuudra; формулировка купленной записи",
+   "p": "^((?:☠ )?)([A-Z].*) has been extinguished!$",
+   "r": "$1$2 потушен!"
+  },
+  {
+   "_": "22.12, семьи строк: урон способности; «врага / врагов» — счётчиком",
+   "p": "^Your (.+) hit ([\\d,.]*\\d) enem(?:y|ies) for ([\\d,.]*\\d) damage\\.$",
+   "r": "Твой $1 нанёс $3 урона. Задето врагов: $2."
+  },
+  {
+   "_": "22.12, семьи строк: звонок Abiphone",
+   "p": "^☎ (.+) may call you occasionally!$",
+   "r": "☎ $1 может иногда тебе звонить!"
+  },
+  {
+   "_": "22.12, семьи строк: вехи Rift",
+   "p": "^CRUX MILESTONE You reached (.+) ([IVXLCDM]+)! \\(([\\d,.]*\\d) kills\\)$",
+   "r": "ВЕХА CRUX Ты достиг $1 $2! (убийств: $3)"
+  },
+  {
+   "_": "22.12, семьи строк: задание Barry",
+   "p": "^I should tell Barry about (.+?)'s? complaints\\.\\.\\.$",
+   "r": "Надо рассказать Barry о жалобах $1..."
+  },
+  {
+   "_": "22.12, семьи строк: Rift: сок",
+   "p": "^Your (.+) gained \\+([\\d,.]*\\d)% juice! Upgrades in ([\\d,.]*\\d)%!$",
+   "r": "$1: +$2% сока! До улучшения $3%!"
+  },
+  {
+   "_": "22.12, семьи строк: доставка; формулировка купленной записи",
+   "p": "^Successfully claimed your delivery of (.+)!$",
+   "r": "Доставка $1 успешно получена!"
+  },
+  {
+   "_": "22.12, семьи строк: игрок на другом острове",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) is on (.+), but you are currently on (.+)\\. Travel there and try again\\.$",
+   "r": "$1 сейчас на $2, а ты — на $3. Отправься туда и попробуй снова."
+  },
+  {
+   "_": "22.12, семьи строк: осколки",
+   "p": "^\\[NPC\\] Hunter Harry: Say, do you have a use for an? (.+) Shard\\? I found it lying around\\.\\.\\.$",
+   "r": "[NPC] Hunter Harry: Слушай, тебе не пригодится $1 Shard? Валялся тут без дела..."
+  },
+  {
+   "_": "22.12, семьи строк: обмен; формулировка купленной записи",
+   "p": "^\\[NPC\\] Hunter Harry: I'll give you it in exchange for an? (.+)!$",
+   "r": "[NPC] Hunter Harry: Отдам его тебе в обмен на $1!"
+  },
+  {
+   "_": "22.12, семьи строк: обмен; формулировка купленной записи",
+   "p": "^\\[NPC\\] Huntress Melissa: How about I give you it in exchange for, say, an? (.+)\\?$",
+   "r": "[NPC] Huntress Melissa: Как насчёт того, чтобы я отдала его тебе в обмен на, скажем, $1?"
+  },
+  {
+   "_": "22.12, семьи строк: осколки",
+   "p": "^\\[NPC\\] Huntress Melissa: Do you want this (.+) Shard\\? I already maxed that Attribute\\.\\.\\.$",
+   "r": "[NPC] Huntress Melissa: Хочешь этот $1 Shard? Я этот атрибут уже довела до максимума..."
+  },
+  {
+   "_": "22.12, семьи строк: договоры; формулировка купленной записи",
+   "p": "^Click HERE to sign the (.+)\\.$",
+   "r": "Нажми ЗДЕСЬ, чтобы подписать $1."
+  },
+  {
+   "_": "22.12, семьи строк: возврат предметов",
+   "p": "^Processing your (.+) claim\\.\\.\\.$",
+   "r": "Обрабатываем твой запрос: $1..."
+  },
+  {
+   "_": "22.12, семьи строк: возврат предметов",
+   "p": "^Your (.+) claim has been processed!$",
+   "r": "Запрос обработан: $1!"
+  },
+  {
+   "_": "22.12, семьи строк: Diana",
+   "p": "^You need to equip an? (COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE) griffin pet to fight this!$",
+   "r": "Для этого боя нужен $1 питомец Griffin!",
+   "tg": true
+  },
+  {
+   "_": "22.12, семьи строк: ультимативная способность подземелий",
+   "p": "^Your (Archer|Berserk|Healer|Mage|Tank) ULTIMATE (.+) is now available!$",
+   "r": "Твоя ультимативная способность $2 снова доступна! ($1)",
+   "tg": true
+  },
+  {
+   "_": "22.12, семьи строк: Dark Auction",
+   "p": "^\\[NPC\\] Sirius: Next up we have an? (.+), the starting bid is ([\\d,.]*\\d) Coins!$",
+   "r": "[NPC] Sirius: Следующий лот — $1, начальная ставка $2 монет!"
+  },
+  {
+   "_": "22.12, семьи строк: Dark Auction",
+   "p": "^\\[NPC\\] Sirius: First up we have an? (.+), the starting bid is ([\\d,.]*\\d) Coins!$",
+   "r": "[NPC] Sirius: Первый лот — $1, начальная ставка $2 монет!"
+  },
+  {
+   "_": "22.12, семьи строк: звери Trevor; формулировка записи вики",
+   "p": "^\\[NPC\\] Trevor: You can find your ([A-Z]+) animal near the (.+)\\.$",
+   "r": "[NPC] Trevor: Твой зверь ($1) бродит где-то возле $2."
+  },
+  {
+   "_": "22.12, семьи строк: площадки телепорта",
+   "p": "^Set Teleport Pad destination to the (.+) Teleport Pad!$",
+   "r": "Место назначения Teleport Pad: площадка $1!"
+  },
+  {
+   "_": "22.12, семьи строк: теплица",
+   "p": "^You need Garden Level (\\d+) to place (.+)!$",
+   "r": "Нужен уровень Garden $1, чтобы поставить $2!"
+  },
+  {
+   "_": "22.12, семьи строк: Rift: еда",
+   "p": "^EW! You ate an? (.+)\\. Was it worth it\\?$",
+   "r": "ФУ! Ты съел $1. Оно того стоило?"
+  },
+  {
+   "_": "22.12, семьи строк: охота с Huntaxe: ник игрока",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) is currently Hunting this monster with a Huntaxe\\. Don't kill it!$",
+   "r": "$1 охотится на этого монстра с Huntaxe. Не убивай его!"
+  },
+  {
+   "_": "22.12, семьи строк: яйца Hoppity: рядом с именем (место прозой — не сюда)",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+) Egg (?:near|beside|next to) (?:the )?((?:[A-Z][\\w'’-]*)(?: (?:of |the )?[A-Z][\\w'’-]*)*)!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с $2!"
+  },
+  {
+   "_": "22.12, семьи строк: яйца Hoppity: два имени",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+) Egg near Zealots and Seers!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с Zealots и Seers!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Alright here we go Thorn! Drop some spirits on these fools!$",
+   "r": "$1: Ну, понеслась, Thorn! Обрушь на этих дурней духов!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Alright those humans are a joke, missing easy shots like that\\.\\.\\.$",
+   "r": "$1: Да эти люди просто смех, мажут по таким лёгким целям..."
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Another catastrophe!$",
+   "r": "$1: Ещё одна катастрофа!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Avenge Bonzo! #RememberBonzo$",
+   "r": "$1: Отомсти за Bonzo! #RememberBonzo"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): BOOOOO!!!$",
+   "r": "$1: БУУУУУ!!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Cheaters!!! We need a replay!!$",
+   "r": "$1: Читеры!!! Требуем переигровки!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Go Thorn! Gooooo!!!$",
+   "r": "$1: Давай, Thorn! Вперё-ё-ёд!!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Here we go Thorn! Take it to 'em!$",
+   "r": "$1: Ну, понеслась, Thorn! Задай им жару!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): I hope you get terrible loot! Booooo!!$",
+   "r": "$1: Чтоб тебе выпал самый жалкий лут! Бууууу!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): I need a refund!!$",
+   "r": "$1: Верните мне деньги!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): I see they've figured out how to damage Thorn\\. Finally\\.$",
+   "r": "$1: Вижу, они разобрались, как ранить Thorn. Наконец-то."
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): I'm reporting them right now!$",
+   "r": "$1: Я прямо сейчас на них пожалуюсь!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Keep fighting Thorn! Show them!!$",
+   "r": "$1: Не сдавайся, Thorn! Покажи им!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Lame!!! Boooo!!!$",
+   "r": "$1: Отстой!!! Бууу!!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Let's go Thorn! They don't stand a chance!$",
+   "r": "$1: Вперёд, Thorn! У них нет шансов!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Make it a best of ([\\d,.]*\\d), best of ([\\d,.]*\\d)!!!!$",
+   "r": "$1: Играем серию из $2, серию из $3!!!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): My disappointment is immeasurable and my day is ruined\\.$",
+   "r": "$1: Моё разочарование безмерно, а день испорчен."
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Nooo! You can't just beat Thorn!$",
+   "r": "$1: Не-е-ет! Нельзя просто взять и победить Thorn!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Not coool\\.\\.\\.not cool\\.$",
+   "r": "$1: Не круто... совсем не круто."
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Remember Bonzo! #NeverForget$",
+   "r": "$1: Помни о Bonzo! #NeverForget"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): That wasn't fair!! He can't fight back!!$",
+   "r": "$1: Так нечестно!! Он же не может дать сдачи!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): That's not a legal move!$",
+   "r": "$1: Так ходить нельзя!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): There is no justice in this world\\.\\.\\.$",
+   "r": "$1: Нет в этом мире справедливости..."
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): There was a bug\\.\\.\\.rematch!!!$",
+   "r": "$1: Это был баг... реванш!!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): This game is UNBALANCED!!!$",
+   "r": "$1: Эта игра НЕСБАЛАНСИРОВАНА!!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Thorn is preparing his attacks! What an amazing spirit!$",
+   "r": "$1: Thorn готовит удары! Какой поразительный дух!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Thorn was lagging! Not fair!$",
+   "r": "$1: У Thorn лагало! Нечестно!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Those people are so rude\\. I feel sorry for Thorn\\.$",
+   "r": "$1: Какие же они грубые. Жаль Thorn."
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Turn them into spirits!$",
+   "r": "$1: Обрати их в духов!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Vegans! Yeahhh!!! Now let's exploit some animals for personal gain! Woo woo!$",
+   "r": "$1: Веганы! Да-а-а!!! А теперь давайте эксплуатировать животных ради выгоды! У-ху!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Whatttt\\? How did they win\\?\\?$",
+   "r": "$1: Чтоооо? Как они победили??"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Where is the arbiter\\? That wasn't right\\.\\.\\.$",
+   "r": "$1: Где судья? Это было неправильно..."
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Where is watchdog when we need it\\?\\?$",
+   "r": "$1: Ну и где watchdog, когда он нужен??"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Why do the good guys always win!!$",
+   "r": "$1: Ну почему хорошие всегда побеждают!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) has no thumbs!$",
+   "r": "$1: У $2 нет больших пальцев!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Another one bites the dust!! You the best Thorn!$",
+   "r": "$1: Ещё один готов!! Ты лучший, Thorn!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Dolphins are my spirit animal\\. Too bad this is ([\\d,.]*\\d)\\.$",
+   "r": "$1: Дельфин — моё тотемное животное. Жаль, что это $2."
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): I shouldn't have put so many Coins on this match\\.\\.$",
+   "r": "$1: Зря я поставил на этот бой столько монет.."
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Killing a spirit\\.\\.\\.what kind of man does that\\? \\.\\.\\. No man at all\\.$",
+   "r": "$1: Убить духа... что за человек на такое способен? ... Никакой."
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): More chickens!!!$",
+   "r": "$1: Больше куриц!!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): OOF$",
+   "r": "$1: ОЙ"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Pack it up boys\\.\\.\\.nothing to see here\\.\\.\\.$",
+   "r": "$1: Расходимся, парни... смотреть тут не на что..."
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Vegan power!$",
+   "r": "$1: Сила веганов!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Wow! ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) is bad!$",
+   "r": "$1: Ого! $2 ужасно играет!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Yeah!!! Keep dodging them Thorn!$",
+   "r": "$1: Да-а!!! Уворачивайся, Thorn!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Yeah, show them Thorn!$",
+   "r": "$1: Да, покажи им, Thorn!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): You won't beat the next floor anyways!!$",
+   "r": "$1: Следующий этаж вам всё равно не пройти!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Kill ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}), they are ugly!$",
+   "r": "$1: Убей $2, они уроды!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Nerf Berserk!$",
+   "r": "$1: Понерфите берсерка!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Pathetic performance\\. Loved it!!$",
+   "r": "$1: Жалкое зрелище. Мне понравилось!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Yeahhh!!!! You got 'em!$",
+   "r": "$1: Даааа!!!! Ты их сделал!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) couldn't handle Thorn's onslaught! Yikes!!$",
+   "r": "$1: $2 не выдерживает натиска Thorn! Ой!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) missed the shot! No way!! Hahaha$",
+   "r": "$1: $2 промахивается! Не может быть!! Ха-ха-ха"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Come back any time! Just kidding, you CAN'T!!$",
+   "r": "$1: Возвращайтесь в любое время! Шучу, НЕ МОЖЕТЕ!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Fs in the chat!$",
+   "r": "$1: Ставим F в чат!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): My goodness, ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) really can't aim!!$",
+   "r": "$1: Боже мой, $2 совсем не умеет целиться!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Thorn go brrrrrrr$",
+   "r": "$1: Thorn делает бррррррр"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Yikes! Shoot the bow next time! F$",
+   "r": "$1: Ой! В следующий раз стреляй из лука! F"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): You may have gotten a ([\\d,.]*\\d) but I give you an F!!!!$",
+   "r": "$1: Может, вы и получили $2, но я ставлю вам F!!!!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Are they blind\\?! The Spirit Bow just sat there untouched!$",
+   "r": "$1: Они что, слепые?! Spirit Bow так и пролежал нетронутым!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): LOL! Pickup the Spirit Bow next time you fools!$",
+   "r": "$1: ЛОЛ! В следующий раз подберите Spirit Bow, глупцы!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Nerf Mage!$",
+   "r": "$1: Понерфите мага!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Do these fools even know what to do with the Spirit Bow\\? SHOOOOOTTTTT ITTTTT!$",
+   "r": "$1: Эти глупцы вообще знают, что делать со Spirit Bow? СТРЕЛЯЯЯЙТЕ ИЗ НЕГОООО!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): They didn't even pickup the Spirit Bow! Whoopsies!$",
+   "r": "$1: Они даже не подобрали Spirit Bow! Упс!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): They lost!! HURRAY!$",
+   "r": "$1: Они проиграли!! УРА!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): They're not even trying to win!$",
+   "r": "$1: Они даже не пытаются победить!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): You miss ([\\d,.]*\\d)% of the shots you don't take!$",
+   "r": "$1: Ты промахиваешься в $2% выстрелов, которых не делаешь!"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) didn't even shoot the Spirit Bow!! LOL$",
+   "r": "$1: $2 даже не стреляет из Spirit Bow!! ЛОЛ"
+  },
+  {
+   "_": "22.12, семьи строк: толпа Thorn — реплика одна, говорящие разные",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} (?:Adventurer|Archaeologist|Archer|Dreadlord|Knight|Lurker|Master|Soldier|Souleater|Tank Zombie)): Nerf Archer!$",
+   "r": "$1: Понерфите лучника!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16})! Have you talked to Hina at the front of the island to get your hands on a Heart of the Forest\\?$",
+   "r": "[NPC] $1: $2! Ты уже поговорил с Hina в начале острова, чтобы получить Heart of the Forest?"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): ([\\d,.]*\\d) Intelligence! That's\\.\\.\\.ok I guess!$",
+   "r": "[NPC] $1: $2 Intelligence! Это... ну, неплохо!"
+  },
+  {
+   "_": "22.12, семьи строк: улов; имя существа с заглавной",
+   "p": "^You caught an? ((?:[A-Z][\\w'’-]*)(?: (?:of |the )?[A-Z][\\w'’-]*)*)!$",
+   "r": "Ты поймал $1!"
+  },
+  {
+   "_": "22.12, семьи строк: способность; формулировка купленных записей",
+   "p": "^(?!Your )((?:[A-Z][\\w'’-]*)(?: (?:of |the )?[A-Z][\\w'’-]*)*) is now available!$",
+   "r": "$1 снова доступен!"
+  },
+  {
+   "_": "22.12, семьи строк: находки Diana — междометие вписано, меняется существо",
+   "p": "^Oi! You dug out (?:an? )?((?:[A-Z][\\w'’-]*)(?: (?:of |the )?[A-Z][\\w'’-]*)*)!((?: \\([\\d,]+\\))?)$",
+   "r": "Эй! Ты выкопал $1!$2"
+  },
+  {
+   "_": "22.12, семьи строк: находки Diana — междометие вписано, меняется существо",
+   "p": "^Uh oh! You dug out (?:an? )?((?:[A-Z][\\w'’-]*)(?: (?:of |the )?[A-Z][\\w'’-]*)*)!((?: \\([\\d,]+\\))?)$",
+   "r": "Ой-ой! Ты выкопал $1!$2"
+  },
+  {
+   "_": "22.12, семьи строк: находки Diana — междометие вписано, меняется существо",
+   "p": "^Woah! You dug out (?:an? )?((?:[A-Z][\\w'’-]*)(?: (?:of |the )?[A-Z][\\w'’-]*)*)!((?: \\([\\d,]+\\))?)$",
+   "r": "Ого! Ты выкопал $1!$2"
+  },
+  {
+   "_": "22.12, семьи строк: находки Diana — междометие вписано, меняется существо",
+   "p": "^Wow! You dug out (?:an? )?((?:[A-Z][\\w'’-]*)(?: (?:of |the )?[A-Z][\\w'’-]*)*)!((?: \\([\\d,]+\\))?)$",
+   "r": "Ого! Ты выкопал $1!$2"
+  },
+  {
+   "_": "22.12, семьи строк: находки Diana — междометие вписано, меняется существо",
+   "p": "^Oh! You dug out (?:an? )?((?:[A-Z][\\w'’-]*)(?: (?:of |the )?[A-Z][\\w'’-]*)*)!((?: \\([\\d,]+\\))?)$",
+   "r": "О! Ты выкопал $1!$2"
+  },
+  {
+   "_": "22.12, семьи строк: находки Diana — междометие вписано, меняется существо",
+   "p": "^Yikes! You dug out (?:an? )?((?:[A-Z][\\w'’-]*)(?: (?:of |the )?[A-Z][\\w'’-]*)*)!((?: \\([\\d,]+\\))?)$",
+   "r": "Ой! Ты выкопал $1!$2"
+  },
+  {
+   "_": "22.12, семьи строк: находки Diana — междометие вписано, меняется существо",
+   "p": "^Danger! You dug out (?:an? )?((?:[A-Z][\\w'’-]*)(?: (?:of |the )?[A-Z][\\w'’-]*)*)!((?: \\([\\d,]+\\))?)$",
+   "r": "Опасность! Ты выкопал $1!$2"
+  },
+  {
+   "_": "22.12, семьи строк: находки Diana — междометие вписано, меняется существо",
+   "p": "^Good Grief! You dug out (?:an? )?((?:[A-Z][\\w'’-]*)(?: (?:of |the )?[A-Z][\\w'’-]*)*)!((?: \\([\\d,]+\\))?)$",
+   "r": "Боже правый! Ты выкопал $1!$2"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Did you come to free us from the everlasting threat of the wizards\\?$",
+   "r": "[NPC] $1: Ты пришёл избавить нас от вечной угрозы волшебников?"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): The mighty Volcano is protecting us, but for how long\\?$",
+   "r": "[NPC] $1: Могучий Volcano защищает нас, но долго ли ещё?"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Ah, the Piglins yes, quite troublesome they are\\.$",
+   "r": "[NPC] $1: А, Piglins, да, хлопот с ними немало."
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): I wouldn't go there if I were you\\.$",
+   "r": "[NPC] $1: Не ходи туда — мой тебе совет."
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Me Sulphur\\.$",
+   "r": "[NPC] $1: Моя Sulphur."
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Hello stranger\\. Are you looking to join our faction\\?$",
+   "r": "[NPC] $1: Привет, незнакомец. Хочешь вступить в нашу фракцию?"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Hello!!$",
+   "r": "[NPC] $1: Привет!!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): In that case, I have nothing against you\\. I wish you a sulphuric day sir\\.$",
+   "r": "[NPC] $1: Тогда я против тебя ничего не имею. Желаю тебе сернистого дня, сэр."
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Joining our faction is quite hard but I'm sure an incredible individual like you will manage!$",
+   "r": "[NPC] $1: Попасть в нашу фракцию непросто, но такой невероятный человек, как ты, точно справится!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Perhaps you should talk to him too, he's at the entrance of the Village!$",
+   "r": "[NPC] $1: Поговори и с ним тоже — он у входа в Village!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): We have a range of motives far deeper and more interesting than those terrible fire mages\\.$",
+   "r": "[NPC] $1: У нас куча мотивов, куда глубже и интереснее, чем у этих жутких магов огня."
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Well you don't look like one, and you don't smell like one either\\.$",
+   "r": "[NPC] $1: Ну, ты на такого не похож, да и пахнешь не так."
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): What a fantastic choice!$",
+   "r": "[NPC] $1: Какой замечательный выбор!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): I talked to Swoop the other day, he explained a lot of interesting Foraging Mechanics to me\\.$",
+   "r": "[NPC] $1: На днях Swoop рассказал мне кучу интересного про Foraging Mechanics."
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): All work here is rewarded, complete commissions and I will bestow you with riches!$",
+   "r": "[NPC] $1: Здесь всякий труд вознаграждается: выполняй заказы, и я осыплю тебя богатствами!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Come back when you need to collect it again!$",
+   "r": "[NPC] $1: Возвращайся, когда снова понадобится это забрать!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Go to the Crystal Nucleus to place it!$",
+   "r": "[NPC] $1: Иди к локации Crystal Nucleus, чтобы установить его!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Have you tried the new ability phone\\?$",
+   "r": "[NPC] $1: Уже пробовал новый телефон способностей?"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): I see you've found yourself in my cavernous kingdom\\.$",
+   "r": "[NPC] $1: Вижу, судьба занесла тебя в моё пещерное королевство."
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): If you are interested in tourist attractions I suggest you visit our Cathedral, which is also our Academy now\\.$",
+   "r": "[NPC] $1: Если тебе интересны достопримечательности, загляни в наш Cathedral — теперь это ещё и наша Academy."
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Oh, a new face! Welcome to the City of Magic!$",
+   "r": "[NPC] $1: О, новое лицо! Добро пожаловать в Город магии!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Punch the crystal in front of me to collect it!$",
+   "r": "[NPC] $1: Ударь по кристаллу передо мной, чтобы забрать его!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Return the items to their rightful owners to gain a reward!$",
+   "r": "[NPC] $1: Верни вещи законным владельцам — и получишь награду!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Take this Metal Detector to scavenge the ground for lost items!$",
+   "r": "[NPC] $1: Возьми этот Metal Detector и прочеши землю в поисках потерянных вещей!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): The new one is barely better than the one from last year, people still buy them like sheep\\.\\.\\.$",
+   "r": "[NPC] $1: Новый едва ли лучше прошлогоднего, а люди всё равно скупают их, как овцы..."
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Use your Metal Detector to find the remaining items!$",
+   "r": "[NPC] $1: Отыщи оставшиеся вещи с помощью своего Metal Detector!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Use your Metal Detector to find the rest of the items!$",
+   "r": "[NPC] $1: Найди остальные вещи с помощью своего Metal Detector!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Wait, you don't even have an Abiphone\\?$",
+   "r": "[NPC] $1: Погоди, у тебя даже Abiphone нет?"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): We used to be Pig Farmers centuries ago, but thanks to Sulphur we are now superior beings capable of mastering the magical elements!$",
+   "r": "[NPC] $1: Столетия назад мы были свинопасами, но благодаря Sulphur стали высшими существами, способными повелевать магическими стихиями!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): Yikes\\.\\.\\.$",
+   "r": "[NPC] $1: Ой-ой..."
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): You found all of the items! Behold\\.\\.\\. the Jade Crystal!$",
+   "r": "[NPC] $1: Ты нашёл все вещи! Узри... Jade Crystal!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): You have already placed the Jade Crystal!$",
+   "r": "[NPC] $1: Ты уже установил Jade Crystal!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): You haven't collected the Jade Crystal yet!$",
+   "r": "[NPC] $1: Ты ещё не забрал Jade Crystal!"
+  },
+  {
+   "_": "22.12, семьи строк: реплика, общая для нескольких NPC",
+   "p": "^\\[NPC\\] (.+?): You haven't placed the Jade Crystal yet!$",
+   "r": "[NPC] $1: Ты ещё не установил Jade Crystal!"
+  },
+  {
+   "_": "22.12, семьи строк: подсказка скорости сбора",
+   "p": "^Set walk speed cap to ([\\d,.]*\\d)([\\uE000-\\uF8FF]?) when breaking (.+)\\.$",
+   "r": "Предел скорости ходьбы при сборе $3: $1$2."
+  },
+  {
+   "_": "22.12, семьи строк: улучшение предмета до числа",
+   "p": "^((?:[A-Z][\\w'’-]*)(?: (?:of |the )?[A-Z][\\w'’-]*)*) upgraded to \\+([\\d,.]*\\d)([\\uE000-\\uF8FF]?)!$",
+   "r": "Предмет $1 улучшен до +$2$3!"
   }
  ]
 }

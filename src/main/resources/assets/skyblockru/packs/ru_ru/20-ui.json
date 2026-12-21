@@ -139,7 +139,32 @@
     "Boss: Maxor, Storm, Goldor, and Necron ✔": "Босс: Maxor, Storm, Goldor и Necron ✔",
     "Boss: MASTER Maxor, Storm, Goldor, and Necron ✔": "Босс: MASTER Maxor, Storm, Goldor и Necron ✔",
     "Invited {s}": "Приглашён {s}",
-    "Custom Name:": "Своё название:"
+    "Custom Name:": "Своё название:",
+    "Select all the WHITE items!": "Выбери все БЕЛЫЕ предметы!",
+    "Select all the ORANGE items!": "Выбери все ОРАНЖЕВЫЕ предметы!",
+    "Select all the MAGENTA items!": "Выбери все ПУРПУРНЫЕ предметы!",
+    "Select all the LIGHT BLUE items!": "Выбери все ГОЛУБЫЕ предметы!",
+    "Select all the YELLOW items!": "Выбери все ЖЁЛТЫЕ предметы!",
+    "Select all the LIME items!": "Выбери все ЛАЙМОВЫЕ предметы!",
+    "Select all the PINK items!": "Выбери все РОЗОВЫЕ предметы!",
+    "Select all the GRAY items!": "Выбери все СЕРЫЕ предметы!",
+    "Select all the SILVER items!": "Выбери все СВЕТЛО-СЕРЫЕ предметы!",
+    "Select all the CYAN items!": "Выбери все БИРЮЗОВЫЕ предметы!",
+    "Select all the PURPLE items!": "Выбери все ФИОЛЕТОВЫЕ предметы!",
+    "Select all the BLUE items!": "Выбери все СИНИЕ предметы!",
+    "Select all the BROWN items!": "Выбери все КОРИЧНЕВЫЕ предметы!",
+    "Select all the GREEN items!": "Выбери все ЗЕЛЁНЫЕ предметы!",
+    "Select all the RED items!": "Выбери все КРАСНЫЕ предметы!",
+    "Select all the BLACK items!": "Выбери все ЧЁРНЫЕ предметы!",
+    "You've set the color of this terminal to AQUA!": "Цвет этого терминала теперь — ГОЛУБОЙ!",
+    "You've set the color of this terminal to BLUE!": "Цвет этого терминала теперь — СИНИЙ!",
+    "You've set the color of this terminal to GREEN!": "Цвет этого терминала теперь — ЗЕЛЁНЫЙ!",
+    "You've set the color of this terminal to ORANGE!": "Цвет этого терминала теперь — ОРАНЖЕВЫЙ!",
+    "You've set the color of this terminal to PINK!": "Цвет этого терминала теперь — РОЗОВЫЙ!",
+    "You've set the color of this terminal to PURPLE!": "Цвет этого терминала теперь — ФИОЛЕТОВЫЙ!",
+    "You've set the color of this terminal to RED!": "Цвет этого терминала теперь — КРАСНЫЙ!",
+    "You've set the color of this terminal to YELLOW!": "Цвет этого терминала теперь — ЖЁЛТЫЙ!",
+    "Use Baits From Sacks": "Брать наживку из мешков"
   },
   "regex": [
     {
@@ -482,6 +507,11 @@
       "_": "21.12, семьи строк: 20 строк таба — кузница: «1) Drill Motor: Ready!»; «готово!» — по большинству купленных",
       "p": "^(\\d+)\\) (.+): Ready!$",
       "r": "$1) $2: готово!"
+    },
+    {
+      "_": "22.12, семьи строк: загадка: первая буква названия предмета",
+      "p": "^What starts with: '(.)'\\?$",
+      "r": "Что начинается на: '$1'?"
     }
   ]
 }

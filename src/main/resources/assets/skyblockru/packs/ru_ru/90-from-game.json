@@ -10613,7 +10613,6 @@
   "PRECURSOR RUINS RACE Reached the other end! Return to the start to complete the race!": "ГОНКА PRECURSOR RUINS Ты добрался до другого конца! Вернись к старту, чтобы завершить гонку!",
   "PRECURSOR RUINS RACE This is the end of a race, usually you start the race at the beginning!": "PRECURSOR RUINS RACE Это конец трассы, гонку обычно начинают с начала!",
   "PUMPKIN EXPORTATION COMPLETE!": "ЭКСПОРТ ТЫКВ ЗАВЕРШЁН!",
-  "PUZZLE FAIL! nottjsquirtle was fooled by Melrose! Yikes!": "ПРОВАЛ ГОЛОВОЛОМКИ! nottjsquirtle попался на уловку Melrose! Ой!",
   "PUZZLE SOLVED! {s} tied Tic Tac Toe! Good job!": "ГОЛОВОЛОМКА РЕШЕНА! У {s} ничья в Tic Tac Toe! Молодец!",
   "Party Finder > You are already in a party!": "Party Finder > Ты уже состоишь в группе!",
   "Party Members: {s} ●": "Участники группы: {s} ●",
@@ -12481,7 +12480,6 @@
   "Cluck cluck bkaawwk. Puk Puk Pukaaak!": "Ко-ко-ко бкааак. Пук Пук Пукаак!",
   "Co-op Auction House": "Auction House кооператива",
   "Co-op Bazaar Orders": "Заказы co-op на Bazaar",
-  "Co-op with Waldemarin": "Co-op с игроком Waldemarin",
   "Co-ops do NOT pool their collection!": "Кооперативы НЕ объединяют коллекции!",
   "Collect string & spider eye": "Собери нити и паучьи глаза",
   "Collect string and spider eye  ({n}/{n})": "Собери нити и паучьи глаза  ({n}/{n})",
@@ -16551,6 +16549,7 @@
   "You have {n} hours to /coopsalvage {s}!": "У тебя есть {n} ч на /coopsalvage {s}!",
   "{s} activated a terminal! ({n}/{n})": "{s} активировал терминал! ({n}/{n})",
   "Visit {s}": "Посетить {s}",
-  "Visit {s} (More...)": "Посетить {s} (Ещё...)"
+  "Visit {s} (More...)": "Посетить {s} (Ещё...)",
+  "PUZZLE FAIL! {s} was fooled by Melrose! Yikes!": "ПРОВАЛ ГОЛОВОЛОМКИ! {s} попался на уловку Melrose! Ой!"
  }
 }
