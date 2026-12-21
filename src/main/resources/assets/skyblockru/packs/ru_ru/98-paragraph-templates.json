@@ -17,7 +17,7 @@
   "Apply to an item with a {x} to upgrade it to an {x}, which increases the amount of {x} it gives.": "Примени к предмету с {x}, чтобы улучшить его до {x}: он даёт больше {x}.",
   "Are you sure you want to combine x{n} {x} and x{n} {x} shards together?": "Точно хочешь соединить осколки x{n} {x} и x{n} {x}?",
   "Auto ready up when joining {x} if you have the requirements, so you don't have to!": "Автоматически отмечать готовность при заходе в {x}, если ты подходишь по требованиям, — чтобы не нажимать самому!",
-  "Automatically compacts various {x} items that are in your Sacks. Keeps {n}% of Sack capacity uncompacted! Does not grant Carpentry XP!": "Автоматически сжимает разные предметы {x}, лежащие в твоих Sacks. Оставляет {n}% вместимости Sack несжатыми! Не даёт опыт Carpentry!",
+  "Automatically compacts various {x} items that are in your Sacks. Keeps {n}% of Sack capacity uncompacted! Does not grant Carpentry XP!": "§7Автоматически сжимает разные предметы {x}, лежащие в твоих Sacks. §8Оставляет {n}% вместимости Sack несжатыми!§7 §8Не даёт опыт Carpentry!§7",
   "Automatically compacts {n}x {x} from your sacks into {n}x {x}.": "Автоматически спрессовывает {n}x {x} из твоих мешков в {n}x {x}.",
   "Bane of Arthropods {x} Increases damage dealt to  Arthropod mobs by {n}%.": "Бич членистоногих {x} Увеличивает урон по мобам типа  Членистоногий на {n}%.",
   "Bring this back to {x}, she'll know what to do with it!": "Отнеси это {x} — она знает, что с этим делать!",
