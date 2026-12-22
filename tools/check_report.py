@@ -95,20 +95,24 @@ BAR = [
 # Иначе сторож покраснеет в тот день, когда конкретный перевод перепишут, —
 # то есть станет мерить данные вместо кода.
 #
-# Структура строки взята НАСТОЯЩАЯ («RARE REWARD! X found»): обобщение идёт
+# Структура строки взята НАСТОЯЩАЯ («X launched a …»): обобщение идёт
 # по check_nicknames.STRUCTURAL, и выдуманная форма ему неизвестна.
-HOLE_KEY = "RARE REWARD! {s} found a Selftest Widget {n} in their Test Chest!"
+#
+# ⚠️ 22.12 — форма обязана быть БЕЗ ПРАВИЛА. Прежняя («RARE REWARD! X found … in their … Chest!») получила
+# правило чата, и оно стало переводить все четыре случая само: «тишина» покраснела, а три «находки» прошли бы
+# и со сломанной механикой. Поэтому ниже проверка: без подсаженного ключа не переводится ни один случай.
+HOLE_KEY = "{s} launched a Selftest Widget {n}!"
 HOLE_RU = "ПРОВЕРКА! {s} нашёл Selftest Widget {n}"
 HOLES = [
     # живой ник — так строку видит мод в игре
-    ("RARE REWARD! wordynicks found a Selftest Widget 7 in their Test Chest!", True),
+    ("wordynicks launched a Selftest Widget 7!", True),
     # ⚠️ так она лежит В ДАМПЕ: число уже обобщено, ник ещё нет
-    ("RARE REWARD! wordynicks found a Selftest Widget {n} in their Test Chest!", True),
+    ("wordynicks launched a Selftest Widget {n}!", True),
     # ⚠️ число обобщилось ВНУТРИ ника — образец «1,234» сюда не подставить,
     # запятой в нике не бывает; спасает только обобщение самого ника
-    ("RARE REWARD! Fakely{n} found a Selftest Widget {n} in their Test Chest!", True),
+    ("Fakely{n} launched a Selftest Widget {n}!", True),
     # заведомо истинный: ключа нет — обобщение не смеет «закрывать» строку само
-    ("RARE REWARD! wordynicks found a Nonexistent Thing in their Test Chest!", False),
+    ("wordynicks launched a Nonexistent Thing!", False),
 ]
 
 
@@ -159,6 +163,10 @@ def main() -> int:
         bad += 1
         print("  СЛОМАНО status.probes не обобщает чужой ник —"
               " отчёт снова будет звать работой купленное")
+    covered = [line for line, _ in HOLES if status.lookup(line, dic)]
+    if covered:
+        bad += 1
+        print("  СЛОМАНО подсадка: форму уже переводит правило, механику она не проверяет — взять другую:", covered[0])
     dic.templates[HOLE_KEY] = (HOLE_RU, "check_report")
     try:
         for line, expect in HOLES:

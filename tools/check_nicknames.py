@@ -205,6 +205,8 @@ STRUCTURAL = [
     re.compile(r"^((?:[✔✖] )?)(\S+)( is not on Hypixel!)"),
     re.compile(r"^()(\S+)( is currently Hunting this monster with a Huntaxe)"),
     re.compile(r"^(SHINING! |RIBBIT! )(\S+)( caught their first )"),
+    re.compile(r"^()(\S+)( fell to their death\.)$"),
+    re.compile(r"^(\[NPC\] Sirius: )(\S+)( placed a bid of )"),
 ]
 
 # ⚠️ 16.12 — НИК С ЦИФРОЙ ВНУТРИ, КОТОРУЮ ДАМП ЗАМЕНИЛ НА «{n}»: «Abcde{n}fg».
@@ -1032,9 +1034,13 @@ NICK_CASES = [
     ("✖ Somenick is not on Hypixel!", True),
     ("somenick is currently Hunting this monster with a Huntaxe. Don't kill it!", True),
     ("SHINING! Somenick caught their first DIAMOND Gusher!", True),
+    ("Somenick fell to their death.", True),
+    ("[NPC] Sirius: Somenick placed a bid of {n} Coins!", True),
     # --- обратный край ---
     ("PUZZLE FAIL! {s} was fooled by Melrose! Yikes!", False),
     ("Co-op with {s}", False),
+    ("{s} fell to their death.", False),
+    ("[NPC] Sirius: {s} placed a bid of {n} Coins!", False),
     ("Co-op with friends", False),
     ("✖ {s} is not on Hypixel!", False),
     ("Visit Island", False),                               # кнопка, а не ник

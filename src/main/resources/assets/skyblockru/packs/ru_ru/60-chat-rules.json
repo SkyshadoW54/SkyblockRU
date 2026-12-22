@@ -3431,6 +3431,1543 @@
    "_": "22.12, семьи строк: улучшение предмета до числа",
    "p": "^((?:[A-Z][\\w'’-]*)(?: (?:of |the )?[A-Z][\\w'’-]*)*) upgraded to \\+([\\d,.]*\\d)([\\uE000-\\uF8FF]?)!$",
    "r": "Предмет $1 улучшен до +$2$3!"
+  },
+  {
+   "_": "22.12, мелкие семьи: вредители, пока игрока не было: число участков любое",
+   "p": "^GROSS! While you were offline, ([\\uE000-\\uF8FF]? ?)Pests spawned in Plots (.+) and (\\S+)!$",
+   "r": "ФУ! Пока тебя не было, на участках $2 и $3 появились $1Pests!"
+  },
+  {
+   "_": "22.12, мелкие семьи: охота: существо и его осколок",
+   "p": "^CAPTURE! You caught an? (.+) and gained (\\d+)x (.+)!$",
+   "r": "ПОЙМАН! Ты поймал $1 и получил $2x $3!"
+  },
+  {
+   "_": "22.12, мелкие семьи: улучшение зачарования инструмента (Compact, Cultivating, Absorb, Expertise)",
+   "p": "^([A-Z][A-Za-z' -]+) ([IVXLCDM]+) on your (.+) (?:has been|was) upgraded to ([A-Z][A-Za-z' -]+) ([IVXLCDM]+)!$",
+   "r": "$3: $1 $2 улучшено до $4 $5!"
+  },
+  {
+   "_": "22.12, мелкие семьи: испытание рыбака",
+   "p": "^HUB FISHING CHALLENGE! You caught your first (.+)! Talk to Angler Marvin to claim your Rewards!$",
+   "r": "ИСПЫТАНИЕ РЫБАКА! Твой первый улов: $1! Поговори с Angler Marvin, чтобы забрать награды!"
+  },
+  {
+   "_": "22.12, мелкие семьи: колчан; формулировка купленной записи",
+   "p": "^QUIVER! You have run out of (.+) Arrows!$",
+   "r": "КОЛЧАН! У тебя кончились $1 Arrows!"
+  },
+  {
+   "_": "22.12, мелкие семьи: колчан; формулировка купленной записи",
+   "p": "^QUIVER! You only have ([\\d,.]*\\d) (.+) Arrows left!$",
+   "r": "КОЛЧАН! У тебя осталось $1 $2 Arrows!"
+  },
+  {
+   "_": "22.12, мелкие семьи: подарок: монеты; формулировка купленной записи",
+   "p": "^SANTA TIER! \\+([\\d,.]*\\d) Coins gift with ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16})!$",
+   "r": "УРОВЕНЬ САНТЫ! +$1 монет из подарка с $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: подарок; формулировка купленной записи",
+   "p": "^SANTA TIER! (.+) gift with ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16})!$",
+   "r": "УРОВЕНЬ САНТЫ! $1 из подарка с $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: металлоискатель",
+   "p": "^You found (.+) with your Metal Detector!$",
+   "r": "Ты нашёл $1 с помощью Metal Detector!"
+  },
+  {
+   "_": "22.12, мелкие семьи: мешки",
+   "p": "^You have no (.+) in your Sacks!$",
+   "r": "В твоих мешках нет $1!"
+  },
+  {
+   "_": "22.12, мелкие семьи: задание; формулировка купленной записи",
+   "p": "^You must complete the (.+) Quest to use this!$",
+   "r": "Чтобы этим пользоваться, пройди задание $1!"
+  },
+  {
+   "_": "22.12, мелкие семьи: требование навыка; формулировка купленной записи",
+   "p": "^You need (\\w+) Skill (\\d+) to use it!$",
+   "r": "Нужен навык $1 $2, чтобы этим пользоваться!",
+   "tg": true
+  },
+  {
+   "_": "22.12, мелкие семьи: требование истребителя",
+   "p": "^You need (\\w+ Slayer) (\\d+) to use it!$",
+   "r": "Нужен $1 $2, чтобы этим пользоваться!"
+  },
+  {
+   "_": "22.12, мелкие семьи: требование сада",
+   "p": "^You need Garden Level (\\d+) to use it!$",
+   "r": "Нужен уровень Garden $1, чтобы этим пользоваться!"
+  },
+  {
+   "_": "22.12, мелкие семьи: требование прохождения",
+   "p": "^You need (.+) Completion to use it!$",
+   "r": "Чтобы этим пользоваться, пройди $1!"
+  },
+  {
+   "_": "22.12, мелкие семьи: требование репутации",
+   "p": "^You need ([\\d,.]*\\d) (\\w+) Reputation to use it!$",
+   "r": "Нужно $1 репутации $2, чтобы этим пользоваться!"
+  },
+  {
+   "_": "22.12, мелкие семьи: требование покупки",
+   "p": "^You need ([A-Z].+) before purchasing this!$",
+   "r": "Чтобы купить это, нужно: $1!"
+  },
+  {
+   "_": "22.12, мелкие семьи: мебель: навык",
+   "p": "^That Furniture requires Carpentry Skill (.+) to craft!$",
+   "r": "Чтобы создать эту мебель, нужен навык столярного дела $1!"
+  },
+  {
+   "_": "22.12, мелкие семьи: мебель: ранг",
+   "p": "^That Furniture requires ((?:VIP|MVP)\\+*) to craft!$",
+   "r": "Чтобы создать эту мебель, нужен ранг $1!"
+  },
+  {
+   "_": "22.12, мелкие семьи: остров: уровень навыка; формулировка купленной записи",
+   "p": "^You must be at least (\\w+) Level (\\d+) to join this island!$",
+   "r": "Нужен уровень $1 не ниже $2, чтобы попасть на этот остров!",
+   "tg": true
+  },
+  {
+   "_": "22.12, мелкие семьи: Diana; второй вариант фразы",
+   "p": "^You need to equip an? (COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE) Griffin Pet to fight this mob!$",
+   "r": "Для боя с этим мобом нужен $1 питомец Griffin!",
+   "tg": true
+  },
+  {
+   "_": "22.12, мелкие семьи: Rift: галерея",
+   "p": "^You need to secure the (.+) Timecharm in the gallery before entering this area!$",
+   "r": "Чтобы войти сюда, сначала помести $1 Timecharm в галерею!"
+  },
+  {
+   "_": "22.12, мелкие семьи: наживка кончилась",
+   "p": "^You ran out of (.+) Bait in your Bait Sacks! \\[DISMISS\\]$",
+   "r": "В Bait Sacks кончилась $1 Bait! [СКРЫТЬ]"
+  },
+  {
+   "_": "22.12, мелкие семьи: переключатель характеристики; формулировка купленной записи",
+   "p": "^Your (.+) stat is now DISABLED!$",
+   "r": "Твоя характеристика $1 ВЫКЛЮЧЕНА!"
+  },
+  {
+   "_": "22.12, мелкие семьи: то же",
+   "p": "^Your (.+) stat is now ENABLED!$",
+   "r": "Твоя характеристика $1 ВКЛЮЧЕНА!"
+  },
+  {
+   "_": "22.12, мелкие семьи: переключатель предмета; род не выводится",
+   "p": "^Your ((?:[\\uE000-\\uF8FF] ?)?[A-Z].+) is now DISABLED!$",
+   "r": "$1: ВЫКЛЮЧЕНО!"
+  },
+  {
+   "_": "22.12, мелкие семьи: то же",
+   "p": "^Your ((?:[\\uE000-\\uF8FF] ?)?[A-Z].+) is now ENABLED!$",
+   "r": "$1: ВКЛЮЧЕНО!"
+  },
+  {
+   "_": "22.12, мелкие семьи: задание: родня",
+   "p": "^\\[NPC\\] Hendrik: Thank goodness I don't have to see (.+) anymore\\.\\.\\.$",
+   "r": "[NPC] Hendrik: Слава богу, мне больше не придётся видеть $1..."
+  },
+  {
+   "_": "22.12, мелкие семьи: обмен осколка",
+   "p": "^\\[NPC\\] Hunter Dennis: You can h-h-have it if you give m-m-me an? (.+)\\.\\.\\.$",
+   "r": "[NPC] Hunter Dennis: З-з-забирай, если дашь м-м-мне $1..."
+  },
+  {
+   "_": "22.12, мелкие семьи: обмен осколка",
+   "p": "^\\[NPC\\] Hunter Billy: I'll trade it to you in exchange for an? (.+)\\.$",
+   "r": "[NPC] Hunter Billy: Обменяю его тебе на $1."
+  },
+  {
+   "_": "22.12, мелкие семьи: куры Igrupan; формулировка записи вики",
+   "p": "^\\[NPC\\] Igrupan: Finally! (.+) has been returned to me!$",
+   "r": "[NPC] Igrupan: Наконец-то! $1 вернулась ко мне!"
+  },
+  {
+   "_": "22.12, мелкие семьи: то же",
+   "p": "^\\[NPC\\] Igrupan: Oh there they are! Nice to see you again Regi\\.\\.\\. I mean (.+)\\.$",
+   "r": "[NPC] Igrupan: О, вот и ты! Рад снова тебя видеть, Реджи... то есть $1."
+  },
+  {
+   "_": "22.12, мелкие семьи: то же",
+   "p": "^\\[NPC\\] Igrupan: Oh (.+) was missing too\\? Wondered why it was so peaceful\\.$",
+   "r": "[NPC] Igrupan: А, $1 тоже пропала? То-то было так тихо."
+  },
+  {
+   "_": "22.12, мелкие семьи: конкурс Jacob; формулировка купленной записи",
+   "p": "^\\[NPC\\] Jacob: PERSONAL BEST! You've surpassed your previous record of ([\\d,.]*\\d) items collected in the (.+) Contest!$",
+   "r": "[NPC] Jacob: ЛИЧНЫЙ РЕКОРД! Ты побил свой прежний результат — $1 предметов на $2 Contest!"
+  },
+  {
+   "_": "22.12, мелкие семьи: конкурс Jacob: украшение Anita",
+   "p": "^\\[NPC\\] Jacob: Your (Anita's \\w+) is giving you \\+([\\d,.]*\\d)([\\uE000-\\uF8FF]?) (.+) Fortune during the contest!$",
+   "r": "[NPC] Jacob: Твой $1 даёт +$2$3 $4 Fortune на время конкурса!"
+  },
+  {
+   "_": "22.12, мелкие семьи: конкурс Jacob: перк",
+   "p": "^\\[NPC\\] Jacob: Your Personal Bests perk is now granting you \\+([\\d,.]*\\d)([\\uE000-\\uF8FF]?) (.+) Fortune!$",
+   "r": "[NPC] Jacob: Твой перк Personal Bests теперь даёт +$1$2 $3 Fortune!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Kat: редкость питомца",
+   "p": "^\\[NPC\\] Kat: ✆ I was able to upgrade its rarity to (\\w+)!$",
+   "r": "[NPC] Kat: ✆ Мне удалось повысить его редкость. Теперь: $1!",
+   "tg": true
+  },
+  {
+   "_": "22.12, мелкие семьи: Automaton; формулировка купленной записи",
+   "p": "^\\[NPC\\] Professor Robot: Thanks for bringing me the (.+)! Bring me one more component to fix the giant!$",
+   "r": "[NPC] Professor Robot: Спасибо, что принёс $1! Принеси ещё один компонент, чтобы починить гиганта!"
+  },
+  {
+   "_": "22.12, мелкие семьи: то же",
+   "p": "^\\[NPC\\] Professor Robot: Thanks for bringing me the (.+)! Bring me (\\d+) more components to fix the giant!$",
+   "r": "[NPC] Professor Robot: Спасибо, что принёс $1! Принеси ещё компонентов: $2, чтобы починить гиганта!"
+  },
+  {
+   "_": "22.12, мелкие семьи: то же",
+   "p": "^\\[NPC\\] Professor Robot: That's not the final component! Bring me an? (.+) to gain access to Automaton Prime's storage container!$",
+   "r": "[NPC] Professor Robot: Это не последний компонент! Принеси $1, чтобы получить доступ к хранилищу Automaton Prime!"
+  },
+  {
+   "_": "22.12, мелкие семьи: статуя с вопросами",
+   "p": "^(.+ the Omniscient): ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) thinks the answer is\\s+([ⓐⓑⓒ]) (.+)! Lock in your party's answer in my Chamber!$",
+   "r": "$1: $2 считает, что ответ — $3 $4! Подтверди ответ группы в моих покоях!"
+  },
+  {
+   "_": "22.12, мелкие семьи: задание: куда идти",
+   "p": "^■ Travel to the ((?:[\\uE000-\\uF8FF] )?[A-Z].+)\\.$",
+   "r": "■ Отправляйся в $1."
+  },
+  {
+   "_": "22.12, мелкие семьи: босс Bacte: имя растёт вместе с ним",
+   "p": "^(B|Ba|Bac|Bact|Bacte) is vulnerable!! Strike it while it's smol!$",
+   "r": "$1 уязвим!! Бей, пока он маленький!"
+  },
+  {
+   "_": "22.12, мелкие семьи: то же",
+   "p": "^(B|Ba|Bac|Bact|Bacte) is rooting (\\d+) tentacles? into the ground!$",
+   "r": "$1 пускает щупальца в землю: $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: то же",
+   "p": "^(B|Ba|Bac|Bact|Bacte) is growing into (B|Ba|Bac|Bact|Bacte)!$",
+   "r": "$1 вырастает в $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: кристаллы Crystal Hollows",
+   "p": "^✦ You already placed the (.+ Crystal)!$",
+   "r": "✦ Ты уже установил $1!"
+  },
+  {
+   "_": "22.12, мелкие семьи: то же",
+   "p": "^✦ You placed the (.+ Crystal)!$",
+   "r": "✦ Ты установил $1!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Book of Progression",
+   "p": "^Congratulations! Your Book of Progression has been upgraded to (\\w+)!$",
+   "r": "Поздравляем! Новая редкость Book of Progression: $1!",
+   "tg": true
+  },
+  {
+   "_": "22.12, мелкие семьи: эссенция; формулировка купленной записи",
+   "p": "^ESSENCE! You found some (.+) Essence!$",
+   "r": "ЭССЕНЦИЯ! Ты нашёл немного $1 Essence!"
+  },
+  {
+   "_": "22.12, мелкие семьи: возврат денег; формулировка купленной записи",
+   "p": "^Escrow refunded ([\\d,.]*\\d) coins for (.+)!$",
+   "r": "Резерв вернул $1 монет за $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Safari",
+   "p": "^HOTSPOT! Your Hunting Hotspot is the (.+) Biome!$",
+   "r": "HOTSPOT! Твой Hunting Hotspot — биом $1!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Safari: вехи",
+   "p": "^MILESTONES! You have reached Milestone ([IVXLCDM]+) for the (.+) Biome! CLICK HERE to claim the rewards!$",
+   "r": "ВЕХИ! Ты достиг вехи $1 биома $2! НАЖМИ СЮДА, чтобы забрать награды!"
+  },
+  {
+   "_": "22.12, мелкие семьи: делёж добычи; формулировка купленной записи",
+   "p": "^LOOT SHARE You received an? (.+ Shard) for assisting ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16})!$",
+   "r": "ДЕЛЁЖ ДОБЫЧИ Ты получил $1 за помощь игроку $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: из мешков",
+   "p": "^Moved ([\\d,.]*\\d) (.+) from your Sacks to your inventory\\.$",
+   "r": "Перемещено из мешков в инвентарь: $1 $2."
+  },
+  {
+   "_": "22.12, мелкие семьи: сундук подземелья; формулировка купленной записи",
+   "p": "^RARE REWARD! ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) found an? (.+) in their (.+ Chest)!$",
+   "r": "РЕДКАЯ НАГРАДА! $1 нашёл $2 в своём $3!"
+  },
+  {
+   "_": "22.12, мелкие семьи: охота с лассо; настоящее время — род не выводится",
+   "p": "^The (.+) broke free from your lasso!$",
+   "r": "$1 вырывается из твоего лассо!"
+  },
+  {
+   "_": "22.12, мелкие семьи: карта награды",
+   "p": "^You have claimed a \\[(.+)\\] reward card!$",
+   "r": "Ты получил карту награды [$1]!"
+  },
+  {
+   "_": "22.12, мелкие семьи: паркур; формулировка купленной записи",
+   "p": "^You haven't started parkour (.+)!$",
+   "r": "Ты ещё не начал паркур $1!"
+  },
+  {
+   "_": "22.12, мелкие семьи: площадка телепорта",
+   "p": "^You placed down an? (.+ Teleport Pad)! RIGHT CLICK the Teleport Pad to change its settings!$",
+   "r": "Ты поставил $1! Нажми по нему ПКМ, чтобы изменить настройки!"
+  },
+  {
+   "_": "22.12, мелкие семьи: ранг события",
+   "p": "^Your Rank: ([SABCDF]) \\((.+)\\)$",
+   "r": "Твой ранг: $1 ($2)"
+  },
+  {
+   "_": "22.12, мелкие семьи: фонарь",
+   "p": "^Your previous (.+ Lantern) was removed!$",
+   "r": "Твой прежний $1 убран!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Rift: Living Metal",
+   "p": "^Your (.+) (?:is|are) fully juiced with Living Metal!$",
+   "r": "$1: Living Metal заряжен полностью!"
+  },
+  {
+   "_": "22.12, мелкие семьи: вредители для Phillip; формулировка купленной записи",
+   "p": "^\\[NPC\\] Pesthunter Phillip: Howdy! I'm looking to hunt some (\\w+) and (\\w+) today, I could use some bait for my Sprayonator\\.$",
+   "r": "[NPC] Pesthunter Phillip: Здорово! Сегодня я собираюсь поохотиться на $1 и $2, и мне бы пригодилась приманка для моего Sprayonator."
+  },
+  {
+   "_": "22.12, мелкие семьи: король гномов; формулировка записи вики",
+   "p": "^\\[NPC\\] Resident Neighbor: Maybe I have to talk to the King about him\\. He is going too far\\. I think the current King is (.+)\\.$",
+   "r": "[NPC] Resident Neighbor: Пожалуй, надо поговорить о нём с королём. Он совсем зарвался. Кажется, сейчас король — $1."
+  },
+  {
+   "_": "22.12, мелкие семьи: питомец: перековка перед именем",
+   "p": "^Your (.*)Siamese Lynx strayed too far from it's burrow and has returned\\.\\.\\.$",
+   "r": "Твоя $1Siamese Lynx ушла слишком далеко от норы и вернулась..."
+  },
+  {
+   "_": "22.12, мелкие семьи: ник игрока; формулировка купленной записи с «☠»",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) fell to their death\\.$",
+   "r": "$1 разбился насмерть."
+  },
+  {
+   "_": "22.12, мелкие семьи: Jerry Season",
+   "p": "^☺ A wild (\\w+) Jerry spawned!$",
+   "r": "☺ Появился дикий $1 Jerry!"
+  },
+  {
+   "_": "22.12, мелкие семьи: то же",
+   "p": "^☺ Some (\\w+) Jerry was hiding, but you found it!$",
+   "r": "☺ $1 Jerry прятался, но ты его нашёл!"
+  },
+  {
+   "_": "22.12, мелкие семьи: то же",
+   "p": "^☺ You located a hidden (\\w+) Jerry!$",
+   "r": "☺ Ты обнаружил спрятанного $1 Jerry!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Jerry Box: опыт навыка",
+   "p": "^☺ You claimed ([\\d,.]*\\d) (\\w+) XP from the Jerry Box!$",
+   "r": "☺ Ты получил $1 опыта ($2) из Jerry Box!",
+   "tg": true
+  },
+  {
+   "_": "22.12, мелкие семьи: Jerry Box; формулировка купленной записи",
+   "p": "^☺ You claimed (?:an? )?([A-Z].+) from the Jerry Box!$",
+   "r": "☺ Ты получил $1 из Jerry Box!"
+  },
+  {
+   "_": "22.12, мелкие семьи: погода сада: название остаётся, как в виджете",
+   "p": "^([\\uE000-\\uF8FF]? ?)ACID RAIN BONUS! You caught a bonus (.+)!$",
+   "r": "$1БОНУС ACID RAIN! Дополнительный улов: $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: бонус подземелья; формулировка купленной записи",
+   "p": "^DUNGEON BUFF! A (Blessing of \\w+ [IVXLCDM]+) was found! \\((\\d+)m (\\d+)s\\)$",
+   "r": "БОНУС ПОДЗЕМЕЛЬЯ! Найдено $1! ($2 м $3 с)"
+  },
+  {
+   "_": "22.12, мелкие семьи: краска",
+   "p": "^WOW! ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) found an? (.+ Dye)!$",
+   "r": "ОГО! $1 находит $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: удочка: крючок и леска",
+   "p": "^You removed the (.+ (?:Hook|Line)) from your (.+)!$",
+   "r": "Ты снял $1 с $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: способность кирки; формулировка купленной записи про топор",
+   "p": "^You selected (.+) as your Pickaxe Ability\\. This ability will apply to all of your Pickaxes!$",
+   "r": "Ты выбрал $1 способностью кирки. Она будет действовать для всех твоих кирок!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Professor; формулировка купленной записи",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16} Professor): Revive, (.+)!$",
+   "r": "$1: Оживай, $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: магазин сообщества",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) claimed the (.+) upgrade in the community shop!$",
+   "r": "$1 забрал улучшение $2 в магазине сообщества!"
+  },
+  {
+   "_": "22.12, мелкие семьи: магазин сообщества",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) started the (.+) upgrade in the community shop!$",
+   "r": "$1 запустил улучшение $2 в магазине сообщества!"
+  },
+  {
+   "_": "22.12, мелкие семьи: гильдия",
+   "p": "^The Guild has unlocked (.+)!$",
+   "r": "Гильдия открыла $1!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Mines of Divan",
+   "p": "^\\[NPC\\] (Keeper of \\w+): Excellent! You have returned the (.+) to its rightful place!$",
+   "r": "[NPC] $1: Превосходно! Ты вернул $2 на законное место!"
+  },
+  {
+   "_": "22.12, мелкие семьи: то же",
+   "p": "^\\[NPC\\] (Keeper of \\w+): Talk to me when you have found an? (.+)!$",
+   "r": "[NPC] $1: Поговори со мной, когда найдёшь $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: то же",
+   "p": "^\\[NPC\\] (Keeper of \\w+): You have already restored this Dwarf's (.+)!$",
+   "r": "[NPC] $1: Ты уже вернул этому гному $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Dark Auction: ставка игрока",
+   "p": "^\\[NPC\\] Sirius: ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) placed a bid of ([\\d,.]*\\d) Coins!$",
+   "r": "[NPC] Sirius: Ставка игрока $1 — $2 монет!"
+  },
+  {
+   "_": "22.12, мелкие семьи: сфера подземелья",
+   "p": "^◕ You picked up an? (.+ Orb) from ((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) healing you for ([\\d,.]*\\d)❤ and granting you \\+([\\d,.]*\\d)% (.+) for ([\\d,.]*\\d) seconds\\.$",
+   "r": "◕ Ты подобрал $1 от $2: лечение $3❤, $5 +$4% на $6 с.",
+   "tg": true
+  },
+  {
+   "_": "22.12, мелкие семьи: NPC на другом острове: имя из двух слов",
+   "p": "^([A-Z]\\w+ [A-Z]\\w+) is on (.+), but you are currently on (.+)\\. Travel there and try again\\.$",
+   "r": "$1 сейчас на $2, а ты — на $3. Отправься туда и попробуй снова."
+  },
+  {
+   "_": "22.12, мелкие семьи: нет покупателей; в очереди «{s}'t find…» — обобщение съело «Couldn»",
+   "p": "^(?:Couldn|Can|Didn|Don)'t find any buyers for (.+)!$",
+   "r": "Не нашлось покупателей на $1!"
+  },
+  {
+   "_": "22.12, мелкие семьи: миньон: новый слот, сообщение из двух строк",
+   "p": "^((?:\\[[A-Za-z+]{2,10}\\]\\s*)?[A-Za-z0-9_]{3,16}) crafted a Tier ([IVXLCDM]+) (.+) Minion!\\nThis has unlocked a (\\d+)(?:st|nd|rd|th) Minion slot!$",
+   "r": "$1 создал $3 Minion ступени $2!\nОткрыт $4-й слот миньона!"
+  },
+  {
+   "_": "22.12, мелкие семьи: миньон: сколько до слота, сообщение из двух строк",
+   "p": "^You crafted a Tier ([IVXLCDM]+) (.+) Minion! That's a new one!\\n Craft (\\d+) more unique Minions? to unlock your (\\d+)(?:st|nd|rd|th) Minion slot!$",
+   "r": "Ты создал $2 Minion ступени $1! Такого ещё не было!\n Создай ещё $3 разных миньонов, чтобы открыть $4-й слот миньона!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Check back soon to join the January (\\d+) Bingo Event!$",
+   "r": "[NPC] Bingo: Загляни чуть позже, чтобы вступить в событие Bingo (январь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Check back soon to join the February (\\d+) Bingo Event!$",
+   "r": "[NPC] Bingo: Загляни чуть позже, чтобы вступить в событие Bingo (февраль $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Check back soon to join the March (\\d+) Bingo Event!$",
+   "r": "[NPC] Bingo: Загляни чуть позже, чтобы вступить в событие Bingo (март $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Check back soon to join the April (\\d+) Bingo Event!$",
+   "r": "[NPC] Bingo: Загляни чуть позже, чтобы вступить в событие Bingo (апрель $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Check back soon to join the May (\\d+) Bingo Event!$",
+   "r": "[NPC] Bingo: Загляни чуть позже, чтобы вступить в событие Bingo (май $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Check back soon to join the June (\\d+) Bingo Event!$",
+   "r": "[NPC] Bingo: Загляни чуть позже, чтобы вступить в событие Bingo (июнь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Check back soon to join the July (\\d+) Bingo Event!$",
+   "r": "[NPC] Bingo: Загляни чуть позже, чтобы вступить в событие Bingo (июль $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Check back soon to join the August (\\d+) Bingo Event!$",
+   "r": "[NPC] Bingo: Загляни чуть позже, чтобы вступить в событие Bingo (август $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Check back soon to join the September (\\d+) Bingo Event!$",
+   "r": "[NPC] Bingo: Загляни чуть позже, чтобы вступить в событие Bingo (сентябрь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Check back soon to join the October (\\d+) Bingo Event!$",
+   "r": "[NPC] Bingo: Загляни чуть позже, чтобы вступить в событие Bingo (октябрь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Check back soon to join the November (\\d+) Bingo Event!$",
+   "r": "[NPC] Bingo: Загляни чуть позже, чтобы вступить в событие Bingo (ноябрь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Check back soon to join the December (\\d+) Bingo Event!$",
+   "r": "[NPC] Bingo: Загляни чуть позже, чтобы вступить в событие Bingo (декабрь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Click me again to join the January (\\d+) Bingo Event now!$",
+   "r": "[NPC] Bingo: Нажми на меня ещё раз, чтобы вступить в событие Bingo (январь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Click me again to join the February (\\d+) Bingo Event now!$",
+   "r": "[NPC] Bingo: Нажми на меня ещё раз, чтобы вступить в событие Bingo (февраль $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Click me again to join the March (\\d+) Bingo Event now!$",
+   "r": "[NPC] Bingo: Нажми на меня ещё раз, чтобы вступить в событие Bingo (март $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Click me again to join the April (\\d+) Bingo Event now!$",
+   "r": "[NPC] Bingo: Нажми на меня ещё раз, чтобы вступить в событие Bingo (апрель $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Click me again to join the May (\\d+) Bingo Event now!$",
+   "r": "[NPC] Bingo: Нажми на меня ещё раз, чтобы вступить в событие Bingo (май $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Click me again to join the June (\\d+) Bingo Event now!$",
+   "r": "[NPC] Bingo: Нажми на меня ещё раз, чтобы вступить в событие Bingo (июнь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Click me again to join the July (\\d+) Bingo Event now!$",
+   "r": "[NPC] Bingo: Нажми на меня ещё раз, чтобы вступить в событие Bingo (июль $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Click me again to join the August (\\d+) Bingo Event now!$",
+   "r": "[NPC] Bingo: Нажми на меня ещё раз, чтобы вступить в событие Bingo (август $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Click me again to join the September (\\d+) Bingo Event now!$",
+   "r": "[NPC] Bingo: Нажми на меня ещё раз, чтобы вступить в событие Bingo (сентябрь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Click me again to join the October (\\d+) Bingo Event now!$",
+   "r": "[NPC] Bingo: Нажми на меня ещё раз, чтобы вступить в событие Bingo (октябрь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Click me again to join the November (\\d+) Bingo Event now!$",
+   "r": "[NPC] Bingo: Нажми на меня ещё раз, чтобы вступить в событие Bingo (ноябрь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Click me again to join the December (\\d+) Bingo Event now!$",
+   "r": "[NPC] Bingo: Нажми на меня ещё раз, чтобы вступить в событие Bingo (декабрь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: The January (\\d+) Bingo Event has concluded!$",
+   "r": "[NPC] Bingo: Событие Bingo (январь $1) завершилось!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: The February (\\d+) Bingo Event has concluded!$",
+   "r": "[NPC] Bingo: Событие Bingo (февраль $1) завершилось!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: The March (\\d+) Bingo Event has concluded!$",
+   "r": "[NPC] Bingo: Событие Bingo (март $1) завершилось!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: The April (\\d+) Bingo Event has concluded!$",
+   "r": "[NPC] Bingo: Событие Bingo (апрель $1) завершилось!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: The May (\\d+) Bingo Event has concluded!$",
+   "r": "[NPC] Bingo: Событие Bingo (май $1) завершилось!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: The June (\\d+) Bingo Event has concluded!$",
+   "r": "[NPC] Bingo: Событие Bingo (июнь $1) завершилось!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: The July (\\d+) Bingo Event has concluded!$",
+   "r": "[NPC] Bingo: Событие Bingo (июль $1) завершилось!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: The August (\\d+) Bingo Event has concluded!$",
+   "r": "[NPC] Bingo: Событие Bingo (август $1) завершилось!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: The September (\\d+) Bingo Event has concluded!$",
+   "r": "[NPC] Bingo: Событие Bingo (сентябрь $1) завершилось!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: The October (\\d+) Bingo Event has concluded!$",
+   "r": "[NPC] Bingo: Событие Bingo (октябрь $1) завершилось!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: The November (\\d+) Bingo Event has concluded!$",
+   "r": "[NPC] Bingo: Событие Bingo (ноябрь $1) завершилось!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: The December (\\d+) Bingo Event has concluded!$",
+   "r": "[NPC] Bingo: Событие Bingo (декабрь $1) завершилось!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Welcome to the January (\\d+) SkyBlock Bingo Event!$",
+   "r": "[NPC] Bingo: Добро пожаловать на событие SkyBlock Bingo (январь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Welcome to the February (\\d+) SkyBlock Bingo Event!$",
+   "r": "[NPC] Bingo: Добро пожаловать на событие SkyBlock Bingo (февраль $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Welcome to the March (\\d+) SkyBlock Bingo Event!$",
+   "r": "[NPC] Bingo: Добро пожаловать на событие SkyBlock Bingo (март $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Welcome to the April (\\d+) SkyBlock Bingo Event!$",
+   "r": "[NPC] Bingo: Добро пожаловать на событие SkyBlock Bingo (апрель $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Welcome to the May (\\d+) SkyBlock Bingo Event!$",
+   "r": "[NPC] Bingo: Добро пожаловать на событие SkyBlock Bingo (май $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Welcome to the June (\\d+) SkyBlock Bingo Event!$",
+   "r": "[NPC] Bingo: Добро пожаловать на событие SkyBlock Bingo (июнь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Welcome to the July (\\d+) SkyBlock Bingo Event!$",
+   "r": "[NPC] Bingo: Добро пожаловать на событие SkyBlock Bingo (июль $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Welcome to the August (\\d+) SkyBlock Bingo Event!$",
+   "r": "[NPC] Bingo: Добро пожаловать на событие SkyBlock Bingo (август $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Welcome to the September (\\d+) SkyBlock Bingo Event!$",
+   "r": "[NPC] Bingo: Добро пожаловать на событие SkyBlock Bingo (сентябрь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Welcome to the October (\\d+) SkyBlock Bingo Event!$",
+   "r": "[NPC] Bingo: Добро пожаловать на событие SkyBlock Bingo (октябрь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Welcome to the November (\\d+) SkyBlock Bingo Event!$",
+   "r": "[NPC] Bingo: Добро пожаловать на событие SkyBlock Bingo (ноябрь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: Bingo: месяц вписан",
+   "p": "^\\[NPC\\] Bingo: Welcome to the December (\\d+) SkyBlock Bingo Event!$",
+   "r": "[NPC] Bingo: Добро пожаловать на событие SkyBlock Bingo (декабрь $1)!"
+  },
+  {
+   "_": "22.12, мелкие семьи: теплица: почва вписана — нужен падеж",
+   "p": "^(.+) can only grow on Mycelium!$",
+   "r": "$1 растёт только на мицелии!"
+  },
+  {
+   "_": "22.12, мелкие семьи: теплица: почва вписана — нужен падеж",
+   "p": "^(.+) can only grow on Sand!$",
+   "r": "$1 растёт только на песке!"
+  },
+  {
+   "_": "22.12, мелкие семьи: теплица: почва вписана — нужен падеж",
+   "p": "^(.+) can only grow on Soul Sand!$",
+   "r": "$1 растёт только на песке душ!"
+  },
+  {
+   "_": "22.12, мелкие семьи: теплица: почва вписана — нужен падеж",
+   "p": "^(.+) can only grow on Farmland!$",
+   "r": "$1 растёт только на грядке!"
+  },
+  {
+   "_": "22.12, мелкие семьи: теплица: почва вписана — нужен падеж",
+   "p": "^(.+) can only grow on Dirt!$",
+   "r": "$1 растёт только на земле!"
+  },
+  {
+   "_": "22.12, мелкие семьи: медали Jacob: слово вписано — нужен падеж",
+   "p": "^You traded ([\\d,.]*\\d) Bronze for ([\\d,.]*\\d) Silver!$",
+   "r": "Ты обменял бронзовых медалей: $1 на серебряных: $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: медали Jacob: слово вписано — нужен падеж",
+   "p": "^You traded ([\\d,.]*\\d) Bronze for ([\\d,.]*\\d) Gold!$",
+   "r": "Ты обменял бронзовых медалей: $1 на золотых: $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: медали Jacob: слово вписано — нужен падеж",
+   "p": "^You traded ([\\d,.]*\\d) Silver for ([\\d,.]*\\d) Bronze!$",
+   "r": "Ты обменял серебряных медалей: $1 на бронзовых: $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: медали Jacob: слово вписано — нужен падеж",
+   "p": "^You traded ([\\d,.]*\\d) Silver for ([\\d,.]*\\d) Gold!$",
+   "r": "Ты обменял серебряных медалей: $1 на золотых: $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: медали Jacob: слово вписано — нужен падеж",
+   "p": "^You traded ([\\d,.]*\\d) Gold for ([\\d,.]*\\d) Bronze!$",
+   "r": "Ты обменял золотых медалей: $1 на бронзовых: $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: медали Jacob: слово вписано — нужен падеж",
+   "p": "^You traded ([\\d,.]*\\d) Gold for ([\\d,.]*\\d) Silver!$",
+   "r": "Ты обменял золотых медалей: $1 на серебряных: $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: пляжный мяч: оценка вписана",
+   "p": "^DECENT! You kept the Bouncy Beach Ball in the air for ([\\d,.]*\\d) bounces and earned ([\\d,.]*\\d) Fishy Treats!$",
+   "r": "НЕПЛОХО! Отскоков Bouncy Beach Ball: $1, получено Fishy Treats: $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: пляжный мяч: оценка вписана",
+   "p": "^GOOD! You kept the Bouncy Beach Ball in the air for ([\\d,.]*\\d) bounces and earned ([\\d,.]*\\d) Fishy Treats!$",
+   "r": "ХОРОШО! Отскоков Bouncy Beach Ball: $1, получено Fishy Treats: $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: пляжный мяч: оценка вписана",
+   "p": "^AMAZING! You kept the Bouncy Beach Ball in the air for ([\\d,.]*\\d) bounces and earned ([\\d,.]*\\d) Fishy Treats!$",
+   "r": "ПОТРЯСАЮЩЕ! Отскоков Bouncy Beach Ball: $1, получено Fishy Treats: $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: пляжный мяч: оценка вписана",
+   "p": "^IMPRESSIVE! You kept the Bouncy Beach Ball in the air for ([\\d,.]*\\d) bounces and earned ([\\d,.]*\\d) Fishy Treats!$",
+   "r": "ВПЕЧАТЛЯЕТ! Отскоков Bouncy Beach Ball: $1, получено Fishy Treats: $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: пляжный мяч: оценка вписана",
+   "p": "^INSANE! You kept the Bouncy Beach Ball in the air for ([\\d,.]*\\d) bounces and earned ([\\d,.]*\\d) Fishy Treats!$",
+   "r": "БЕЗУМИЕ! Отскоков Bouncy Beach Ball: $1, получено Fishy Treats: $2!"
+  },
+  {
+   "_": "22.12, мелкие семьи: броня против семейства мобов; падеж вписан",
+   "p": "^(.+) upgraded to \\+([\\d,.]*\\d)([\\uE000-\\uF8FF]?) against spiders!$",
+   "r": "$1: улучшено до +$2$3 против пауков!"
+  },
+  {
+   "_": "22.12, мелкие семьи: броня против семейства мобов; падеж вписан",
+   "p": "^(.+) upgraded to \\+([\\d,.]*\\d)([\\uE000-\\uF8FF]?) against zombies!$",
+   "r": "$1: улучшено до +$2$3 против зомби!"
+  },
+  {
+   "_": "22.12, мелкие семьи: броня против семейства мобов; падеж вписан",
+   "p": "^(.+) upgraded to \\+([\\d,.]*\\d)([\\uE000-\\uF8FF]?) against endermen!$",
+   "r": "$1: улучшено до +$2$3 против эндерменов!"
+  },
+  {
+   "_": "22.12, мелкие семьи: время суток вписано",
+   "p": "^Your garden time has been set to Day!$",
+   "r": "В Garden установлено время: день!"
+  },
+  {
+   "_": "22.12, мелкие семьи: время суток вписано",
+   "p": "^Your garden time has been set to Night!$",
+   "r": "В Garden установлено время: ночь!"
+  },
+  {
+   "_": "22.12, мелкие семьи: время суток вписано",
+   "p": "^Your garden time has been set to Sunrise!$",
+   "r": "В Garden установлено время: рассвет!"
+  },
+  {
+   "_": "22.12, мелкие семьи: время суток вписано",
+   "p": "^Your garden time has been set to Sunset!$",
+   "r": "В Garden установлено время: закат!"
+  },
+  {
+   "_": "22.12, мелкие семьи: время суток вписано",
+   "p": "^Your garden time has been set to Noon!$",
+   "r": "В Garden установлено время: полдень!"
+  },
+  {
+   "_": "22.12, мелкие семьи: время суток вписано",
+   "p": "^Your garden time has been set to Midnight!$",
+   "r": "В Garden установлено время: полночь!"
+  },
+  {
+   "_": "22.12, мелкие семьи: время суток вписано",
+   "p": "^Your island time has been set to Day!$",
+   "r": "На твоём острове установлено время: день!"
+  },
+  {
+   "_": "22.12, мелкие семьи: время суток вписано",
+   "p": "^Your island time has been set to Night!$",
+   "r": "На твоём острове установлено время: ночь!"
+  },
+  {
+   "_": "22.12, мелкие семьи: время суток вписано",
+   "p": "^Your island time has been set to Sunrise!$",
+   "r": "На твоём острове установлено время: рассвет!"
+  },
+  {
+   "_": "22.12, мелкие семьи: время суток вписано",
+   "p": "^Your island time has been set to Sunset!$",
+   "r": "На твоём острове установлено время: закат!"
+  },
+  {
+   "_": "22.12, мелкие семьи: время суток вписано",
+   "p": "^Your island time has been set to Noon!$",
+   "r": "На твоём острове установлено время: полдень!"
+  },
+  {
+   "_": "22.12, мелкие семьи: время суток вписано",
+   "p": "^Your island time has been set to Midnight!$",
+   "r": "На твоём острове установлено время: полночь!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg above the Iron Forger!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg над торговцем Iron Forger!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg adjacent to a fossil!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с окаменелостью!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg along a spruce bridge!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg вдоль елового моста!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg along the wooden path!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg вдоль деревянной дорожки!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg among the amethyst!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg среди аметистов!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg among the path through carrots!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на тропинке среди моркови!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg at an entrance to the Magma Fields near Amethyst!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg у входа в Magma Fields возле Amethyst!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg at the (?:[\\uE000-\\uF8FF] ?)?Dragon['’]s View!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на Dragon’s View!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg at the (?:[\\uE000-\\uF8FF] ?)?Fisherman['’]s Hut!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg у Fisherman's Hut!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg at the base of the Wizard Tower!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg у подножия Wizard Tower!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg at the bottom of a long vine!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg у основания длинной лианы!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg at the bottom of the stairs!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg у подножия лестницы!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg at the highest point!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в самой высокой точке!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg at the race checkpoint!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на контрольной точке гонки!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg at the start of the parkour!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в начале паркура!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg at the start of the race!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на старте гонки!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg at the top of the Spider['’]s Den!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на вершине Spider’s Den!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg atop The Peak!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на вершине The Peak!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg atop a mushroom in the (?:[\\uE000-\\uF8FF] ?)?Gravel Mines!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на шляпке гриба в Gravel Mines!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg atop a platform!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на платформе!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg atop a totem pole!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на верхушке тотемного столба!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg atop a tree in the (?:[\\uE000-\\uF8FF] ?)?Colosseum!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на верхушке дерева в Colosseum!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg atop the Catacombs gate!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на воротах Catacombs!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg atop the Murkwater Outpost!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на крыше Murkwater Outpost!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg behind Banker Broadjaw!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg за спиной Banker Broadjaw!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg behind Emissary Fraiser!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg за спиной Emissary Fraiser!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg behind Emissary Sisko!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg за спиной Emissary Sisko!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg behind Master Tactician Funk!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg за спиной Master Tactician Funk!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg behind Melody ♫!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg за спиной Melody ♫!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg behind Ophelia['’]s desk!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg за столом Ophelia!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg behind an egg in Arachne['’]s Sanctuary!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg за яйцом в Arachne's Sanctuary!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg behind leaderboards!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg за таблицами лидеров!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg behind the Deep Caverns launch pad!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg за телепадом Deep Caverns!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg behind the Draconic Altar!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg за Draconic Altar!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg behind the Gold Forger!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg за спиной Gold Forger!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg behind the Lift!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg за лифтом!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg behind the Spider['’]s Den!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg позади Spider’s Den!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg behind the Viking Longhouse!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg за Viking Longhouse!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg behind the flower pot!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg за цветочным горшком!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg behind the tallest hill!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg за самым высоким холмом!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg beneath an oasis bridge!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg под мостом у оазиса!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg beside a pile of coal!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с кучей угля!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg beside an animal skull!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с черепом животного!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg beside the Diamond Reserve lift!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с лифтом в Diamond Reserve!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg beside the Gunpowder Mines lift!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с лифтом в Gunpowder Mines!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg beside the Hub Island portal!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с порталом Hub Island!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg beside the highest tree!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с самым высоким деревом!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg beside the well!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с колодцем!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg between islands tethered by leaves!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg между островами, связанными листвой!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg by a waterfall!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg у водопада!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg by the beacon!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg у маяка!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg by the race start!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg у старта гонки!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg by the warp to Void Sepulture!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg у телепорта в Void Sepulture!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg hidden under stone brick steps!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg под ступенями из каменного кирпича!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg higher up in Arachne['’]s Sanctuary!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg повыше в Arachne's Sanctuary!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in Honey['’]s honey stash!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в медовом тайнике Honey!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in Junker Joel['’]s basement!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в подвале Junker Joel!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in Mason['’]s house!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в доме Mason!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in Moby['’]s attic!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на чердаке Moby!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in Roddy['’]s house!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в доме Roddy!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in Unincorporated Territory!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в Unincorporated Territory!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in a big nest!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в большом гнезде!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in a dripstone cave!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в пещере со сталактитами!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in a pipe!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в трубе!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in a tunnel under the Hanging Court!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в туннеле под Hanging Court!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in front of the Pigmen sign!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg перед табличкой Pigmen!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in some honey!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в мёде!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in some vines!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в лианах!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in the (?:[\\uE000-\\uF8FF] ?)?Bayou Cave!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в Bayou Cave!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in the (?:[\\uE000-\\uF8FF] ?)?Bazaar Alley!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в Bazaar Alley!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in the (?:[\\uE000-\\uF8FF] ?)?Blacksmith['’]s forge!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в кузнице Blacksmith!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in the (?:[\\uE000-\\uF8FF] ?)?Bruiser Hideout chokepoint!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в узком проходе Bruiser Hideout!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in the (?:[\\uE000-\\uF8FF] ?)?Goblin Burrows gold room!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в золотой комнате Goblin Burrows!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in the (?:[\\uE000-\\uF8FF] ?)?Pearl Dealer['’]s shop!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в лавке Pearl Dealer!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in the middle of the Crystal Nucleus!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в центре Crystal Nucleus!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg in the pasture!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на пастбище!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg looking off the Hanging Court!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg с видом с Hanging Court!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg looking towards the windmill!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg с видом на мельницу!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg near a Fairy Soul and Relic!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с Fairy Soul и Relic!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg near a waterfall!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg у водопада!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg near cracked stone bricks in the (?:[\\uE000-\\uF8FF] ?)?Jungle!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с потрескавшимся каменным кирпичом в Jungle!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg near lava in The Forge!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с лавой в The Forge!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg near slain spiders!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с убитыми пауками!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg near something that will never arrive!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg возле того, что никогда не прибудет!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg near the Galatea launch pad!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg у стартовой площадки Galatea!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg near the Mithril Deposits entrance!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg у входа в Mithril Deposits!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg near the island entrance!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg у входа на остров!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg near the lumber piles!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом со штабелями брёвен!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg near the smokestacks!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg возле дымовых труб!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg next to a hot fire underground!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с жарким костром под землёй!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg next to a lava waterfall!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с лавовым водопадом!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg next to a lily pad pond in Slimehill!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg у пруда с кувшинками в Slimehill!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg next to the Blacksmith building!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с домом Blacksmith!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg next to the Lazy Miner['’]s pickaxe!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с киркой Lazy Miner!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg next to the cultist['’]s soul campfire!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg у костра душ культиста!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg next to the waterfall!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg рядом с водопадом!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on David Hunterborough['’]s porch!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на крыльце David Hunterborough!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on a big wheel!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на большом колесе!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on a gear!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на шестерне!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on a ledge next to the stairwell!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на выступе рядом с лестницей!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on a lily pad!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на кувшинке!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on a lower platform!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на нижней платформе!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on the (?:[\\uE000-\\uF8FF] ?)?End Spire!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на шпиле End Spire!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on the (?:[\\uE000-\\uF8FF] ?)?Hub launch pad!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на стартовой площадке Hub!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on the (?:[\\uE000-\\uF8FF] ?)?Mountain path!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на тропе Mountain!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on the (?:[\\uE000-\\uF8FF] ?)?Royal Palace table!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на столе в Royal Palace!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on the blimp dock!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на причале дирижабля!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on the bridge!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на мосту!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on the crane!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на подъёмном кране!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on the entrance bridge!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на мосту у входа!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on the path through the Mage Outpost!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на тропе через Mage Outpost!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on the second floor of The Barn!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на втором этаже The Barn!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on the second highest Mountain peak!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на второй по высоте вершине Mountain!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on the stairs up to the race!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на лестнице, ведущей к гонке!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on top of a giant crate!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на гигантском ящике!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on top of a scarecrow!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на пугале!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on top of platforms near a Fairy Soul!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на платформах рядом с Fairy Soul!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on top of the Dragon Egg!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на верхушке Dragon Egg!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on top of the dragon skeleton['’]s horn!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на кончике рога скелета дракона!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on top of the entrance!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg над входом!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg on top of the pond boulder!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg на валуне у пруда!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg outside the Trapper['’]s Den!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg у входа в Trapper's Den!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg overlooking The Mist!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg с видом на The Mist!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg under Divan['’]s Gateway!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg под Divan's Gateway!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg under the dock!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg под причалом!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg under the entrance bridge!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg под мостом у входа!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg underneath a massive crystal!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg под огромным кристаллом!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg underneath the gold gate!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg под золотыми воротами!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg underneath the stairwell!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg под лестницей!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg within a Gravel Mines fossil!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в окаменелости в Gravel Mines!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg within a gold mine!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в золотой шахте!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg within a mushroom cave!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в грибной пещере!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg within the Archaeologist['’]s Camp!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в Archaeologist's Camp!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg within the Rainmaker shrine!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в святилище Rainmaker!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg within the Ruins!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в Ruins!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg within the cultist['’]s tent!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в палатке культиста!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg within the red roof treehouse!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в доме на дереве с красной крышей!"
+  },
+  {
+   "_": "22.12, мелкие семьи: место находки яйца — одно правило на все виды яиц",
+   "p": "^HOPPITY'S HUNT You found a Chocolate (.+?) Egg within the wither cage!$",
+   "r": "HOPPITY'S HUNT Ты нашёл Chocolate $1 Egg в клетке иссушителя!"
   }
  ]
 }
