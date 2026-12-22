@@ -50,13 +50,17 @@ SERVICE = {"в", "и", "на", "к", "ко", "с", "со", "по", "за", "у",
            "их", "твой", "твоего", "твоей", "твоему", "свою", "своей", "полную", "каждую",
            "каждый", "каждые", "этого"}
 EN_SERVICE = {"in", "and", "of", "the", "for", "every", "to", "a", "an", "with", "on",
-              "at", "by", "from", "your", "its", "each", "per", "or"}
+              "at", "by", "from", "your", "its", "each", "per", "or", "into", "near"}
 
 # Ложные находки третьего признака: перевод ПОЛНЫЙ, точку убрали нарочно.
 # ключ -> причина
 KNOWN_OK = {
     "Blue Cheese Goblin Omelette Part Adds +{n} Level to all of your unlocked "
     "Heart of the Mountain perks.": "полный перевод, без точки (проверено 12.12)",
+    # Оборван САМ КЛЮЧ (подсказку сняли на полуслове) — перевод обрывается вместе с ним (22.12)
+    "Ability: Ether Transmission  SNEAK RIGHT CLICK Teleport to your targeted block up":
+        "ключ оборван на «up to»",
+    "This item can be reclaimed! Use /reclaim to take back what's": "ключ оборван на «what's»",
     "▶ Special Fragments ▶ Mob Drops ▶ Secret Drops ▶ Catacombs Misc.":
         "пункты меню, точка не нужна",
     "Piece Bonus: Florist Complete Garden Visitor Offers to gain ☘ Farming Fortune.":
@@ -79,7 +83,7 @@ def verdict(key: str, ru: str) -> str | None:
     last_ru = (WORD.findall(r) or [""])[-1]
     last_key = (key_words or [""])[-1].lower()
     if re.fullmatch(r"[A-Za-z]+", last_ru) and last_ru not in key_words \
-            and any(w.startswith(last_ru) for w in key_words):
+            and any(w.startswith(last_ru) for w in key_words) and last_ru + "s" not in key_words:
         return "обрубок английского слова «%s»" % last_ru
     if last_ru.lower() in SERVICE and r.endswith(last_ru) and last_key not in EN_SERVICE:
         return "кончается служебным словом «%s»" % last_ru
@@ -98,7 +102,12 @@ SEED = [
      "Горячие точки дают дополнительные характеристики. Их можно найти у многих остров", True),
     ("Grants +{n} Strength and +{n} Defense every minute spent in the Dungeon.",
      "Даёт +{n} к силе и +{n} к защите за каждую минуту в", True),
-    # законное: секунды, оборванный ключ, точка на месте
+    ("Converts your Intelligence into Mining Speed.", "Превращает твой интеллект в", True),
+    # законное: ключ оборван сам, единственное число имени, секунды, оборванный ключ, точка на месте
+    ("Converts your Intelligence into", "Превращает твой интеллект в", False),
+    ("Tunnels are contested by many creatures, Groundhogs included",
+     "За туннели борются многие существа, в том числе и Groundhog", False),
+    ("Take {n}% less damage from \u2299 Ender mobs", "Получай на {n}% меньше урона от \u2299 мобов End", True),
     ("Active Events: Jacob's Farming Contest {n}m {n}s",
      "Идут события: Jacob's Farming Contest {n}м {n}с", False),
     ("Ability: Stored Potential Grants +{n} Mining Speed for every",

@@ -135,7 +135,7 @@ BODIES = {
     "During the day, +{n} Overbloom. During the night, -{n}% Visitor Cooldown.":
         "Днём +{n}{i1} Overbloom. Ночью -{n}% к перезарядке посетителей.",
     "Convert {n}% of Vitality used as Strength for {n}s. (Max {n} Strength).":
-        "Преобразует {n}% использованной {i1} живучести в {i2} силу на {n} с. "
+        "Преобразует {n}% использованной {i1} Vitality в {i2} силу на {n} с. "
         "(Максимум {n}{i3} силы).",
     "Increases your underwater mining rate.":
         "Повышает скорость добычи под водой.",
@@ -158,7 +158,7 @@ BODIES = {
     "When falling below {n}% Health: - Gain +{n}% Defense for {n}s. "
     "- Regen {n} Vitality. Cooldown: {n}s":
         "При падении здоровья ниже {n}%{i1}: - даёт +{n}% к {i2} защите на {n} с. "
-        "- восстанавливает {n}{i3} живучести. Перезарядка: {n} с",
+        "- восстанавливает {n}{i3} Vitality. Перезарядка: {n} с",
     "Increases how quickly your tool breaks blocks.":
         "Повышает скорость, с которой инструмент ломает блоки.",
     "Grants +{n} Mining Fortune, which increases your chance for multiple drops.":
@@ -166,7 +166,7 @@ BODIES = {
     "Grants +{n} Cold Resistance.":
         "Даёт +{n}{i1} к сопротивлению холоду.",
     "Grants +{n} Vitality on weekdays and +{n} of a random Wisdom stat on weekends.":
-        "Даёт +{n}{i1} живучести в будни и +{n}{i2} случайной характеристики "
+        "Даёт +{n}{i1} Vitality в будни и +{n}{i2} случайной характеристики "
         "Wisdom в выходные.",
     "Grants a {n}% chance for mobs and ores to drop double experience.":
         "Даёт {n}% шанс, что мобы и руда дадут вдвое больше опыта.",
@@ -228,7 +228,7 @@ COLOURED = {
         "Днём §e+{n}{i1} Overbloom§7. Ночью §b-{n}% к перезарядке посетителей§7.",
     "When falling below {n}% Health: - Gain +{n}% Defense for {n}s. - Regen {n} Vitality. Cooldown: {n}s":
         "При падении ниже §c{n}%{i1} здоровья§7: §8-§7 даёт §a+{n}% к {i2} защите§7 на §a{n} с§7. "
-        "§8-§7 восстанавливает §4{n}{i3} живучести§7. §8Перезарядка: {n} с",
+        "§8-§7 восстанавливает §4{n}{i3} Vitality§7. §8Перезарядка: {n} с",
     "Grants a {n}% chance to rebound {n}% of damage dealt back at the attacker.":
         "Дают §a{n}%§7 шанс отразить §a{n}%§7 полученного урона обратно в атакующего.",
     "Grants +{n} Intelligence. Grants +{n} True Defense. When damaged by an arrow, "
@@ -578,6 +578,8 @@ def main() -> int:
         if not russian_name or not value.startswith(head):
             continue                    # ванильное имя уже русское, либо режим его не знает
         rest = value[len(head):]
+        # в обычном режиме Vitality английская (решение 31.07), режиму — по-русски (22.12)
+        rest = re.sub(r"(восстанавливает (?:§.)?\{n\}\S*) Vitality", r"\1 живучести", rest)
         if re.search("[A-Za-z]{2,}", pkey.strip_codes(rest).replace("{n}", "")):
             continue                    # в теле жаргон — подмена одного имени дала бы полуперевод
         if re.search("[A-Za-z]{2,}", russian_name):

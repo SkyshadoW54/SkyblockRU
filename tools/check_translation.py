@@ -64,6 +64,13 @@ ALLOW_LATIN = {"exp", "xp", "hp", "mvp", "vip", "npc", "gg", "coop", "co-op"}
 DECLINED = re.compile(r"[A-Za-z]{2,}['’ʼ]?[А-яЁё]+")
 
 
+# Защищённое слово внутри ИМЕНИ МОБА: само место («Graveyard») остаётся английским,
+# а мобов мы переводим. (слово, кусок оригинала) — смотреть глазами, по одному (22.12).
+KNOWN_OK = (
+    ("Graveyard", "Graveyard Zombie"),
+    ("Apprentice", "Apprentice Necromancer"),
+)
+
 # Файл по умолчанию: сторожа зовут и без аргумента.
 DEFAULT_FILE = ROOT / "data" / "work" / "paragraphs.json"
 
@@ -207,6 +214,8 @@ def check_pair(src: str, ru: str, guarded: set[str],
             break
 
     gone = check_block([src], [plain_ru], guarded)
+    gone = [name for name in gone if not any(
+        name == word and part in src for word, part in KNOWN_OK)]
     if gone:
         found.append((BROKEN, "защищённое имя переведено", f"{', '.join(gone)} в {pair}"))
 
