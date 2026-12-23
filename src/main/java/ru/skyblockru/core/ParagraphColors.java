@@ -1098,6 +1098,106 @@ public final class ParagraphColors {
 		return out;
 	}
 
+	/** Кончается ли текст предложением: точка, «!», «?», «…», за ними — кавычка или скобка. */
+	public static boolean endsSentence(String text) {
+		int at = text.length() - 1;
+		while (at >= 0 && "\"'»”)] ".indexOf(text.charAt(at)) >= 0) {
+			at--;
+		}
+		return at >= 0 && ".!?…".indexOf(text.charAt(at)) >= 0;
+	}
+
+	/**
+	 * Где в РАЗМЕЧЕННОМ переводе начинается приписка своим цветом — или -1.
+	 *
+	 * <p>Кандидаты — куски последнего участка, который покрашен НЕ цветом тела
+	 * и тянется до конца. Но цветом выделен и конец обычной фразы: «…шанс
+	 * поймать §3морских существ§7», «…на §a7%», «…меньше §c7%§c❤». До 24.12 такой
+	 * кусок отрезался, и на экране последнее слово вставало отдельной строкой.
+	 * Замер по корпусу: 560 резов из 922 стояли посреди предложения.
+	 *
+	 * <p>Поэтому рез обязан стоять на ГРАНИЦЕ: перед ним кончилось предложение
+	 * перевода либо сервер сам прислал последнюю строку отдельной ({@code ownRuns}).
+	 *
+	 * <p>⚠️ Тело — по частоте кусков ({@link #bodyCodeOf}), а не первый код: после
+	 * отрезанного заголовка первым остаётся ЕГО цвет, и «припиской» становилась
+	 * одна точка («§9Защита V§7 Даёт §a+7 к защите§7.»).
+	 *
+	 * <p>⚠️ Код без текста после себя цвет не меняет: «§8(максимум§7 §87% HP)» —
+	 * один кусок, а не два.
+	 *
+	 * @param ownRuns сколько цветных кусков в последней строке оригинала, если Hypixel
+	 *                прислал её отдельной намеренно; иначе 0
+	 * @param mark    знак пункта, с которого она начинается («-»), или пусто
+	 */
+	public static int markedTail(String translated, int ownRuns, String mark) {
+		if (!translated.startsWith("§") || translated.length() < 2) {
+			return -1;
+		}
+		String body = bodyCodeOf(translated);
+		List<Integer> starts = new ArrayList<>();
+		String current = body;
+		java.util.regex.Matcher codes = CODE.matcher(translated);
+		while (codes.find()) {
+			String code = codes.group();
+			if ("klmnor".indexOf(Character.toLowerCase(code.charAt(1))) >= 0) {
+				continue; // модификатор цвет не меняет
+			}
+			if (textUntilNextColor(translated, codes.end()).isBlank()) {
+				continue;
+			}
+			if (code.equals(body)) {
+				starts.clear();
+			} else if (!code.equals(current)) {
+				starts.add(codes.start());
+			}
+			current = code;
+		}
+		for (int start : starts) {
+			String before = CODE.matcher(translated.substring(0, start)).replaceAll("").stripTrailing();
+			if (endsSentence(before) && hasWord(before)
+					&& hasWord(CODE.matcher(translated.substring(start)).replaceAll(""))) {
+				return start;
+			}
+		}
+		if (ownRuns <= 0 || starts.isEmpty()) {
+			return -1;
+		}
+		int start = starts.get(Math.max(0, starts.size() - ownRuns));
+		if (!mark.isEmpty()) {
+			// знак пункта покрашен цветом тела и остался слева: забираем его с его цветом
+			int at = translated.lastIndexOf(mark, start - 1);
+			if (at >= 0 && CODE.matcher(translated.substring(at + mark.length(), start))
+					.replaceAll("").isBlank()) {
+				start = at;
+				while (start >= 2 && translated.charAt(start - 2) == SECTION_SIGN) {
+					start -= 2;
+				}
+			}
+		}
+		return hasWord(CODE.matcher(translated.substring(0, start)).replaceAll("")) ? start : -1;
+	}
+
+	/** Текст от позиции до следующего ЦВЕТНОГО кода — модификаторы не в счёт. */
+	private static String textUntilNextColor(String text, int from) {
+		StringBuilder out = new StringBuilder();
+		for (int i = from; i < text.length(); i++) {
+			if (text.charAt(i) == SECTION_SIGN && i + 1 < text.length()) {
+				if ("klmno".indexOf(Character.toLowerCase(text.charAt(i + 1))) < 0) {
+					break;
+				}
+				i++;
+				continue;
+			}
+			out.append(text.charAt(i));
+		}
+		return out.toString();
+	}
+
+	private static boolean hasWord(String text) {
+		return text.codePoints().anyMatch(Character::isLetterOrDigit);
+	}
+
 	/**
 	 * Сколько знаков перевода занимает ПРИМЕЧАНИЕ в конце — или 0, если резать нельзя.
 	 *

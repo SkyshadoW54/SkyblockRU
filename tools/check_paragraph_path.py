@@ -103,6 +103,23 @@ public class ParagraphPathRun {
         }
     }
 
+    /** Вывод обязан лечь РОВНО этими строками (через «|»). */
+    static void rows(String title, List<Component> lines, String want) {
+        List<Component> copy = new ArrayList<>(lines);
+        Paragraphs.applyWith(copy, "item_lore", null,
+                new Paragraphs.Widths(c -> c.getString().length() * 6, t -> t.length() * 6));
+        List<String> got = new ArrayList<>();
+        for (Component line : copy) {
+            got.add(LegacyText.strip(line.getString()).strip());
+        }
+        boolean good = String.join("|", got).equals(want);
+        bad += good ? 0 : 1;
+        out.append(good ? "  [ok]   " : "  [СЛОМАНО] ").append(title).append("\n");
+        if (!good) {
+            out.append("      ждали: ").append(want).append("\n      вышло: ").append(String.join("|", got)).append("\n");
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         RuConfig.get().language = "ru_ru";
         RuConfig.get().onlyOnHypixel = false;
@@ -148,6 +165,43 @@ public class ParagraphPathRun {
                 null,
                 new String[] { "dark_gray:" });
 
+        // 24.12: ЦВЕТНОЙ КОНЕЦ ФРАЗЫ — НЕ ПРИПИСКА. «…к защите» / «.» и «…монстров на» / «7%»
+        // стояли отдельными строками: рез шёл по последнему цветному куску, где бы он ни был.
+        // Переводы пробные (словарь стенда), чтобы сторож не зависел от правок 96.
+        rows("точка после цветного слова не отрывается",
+                List.of(piece("Zzzpath grants a bonus to the", ChatFormatting.GRAY),
+                        row(null, piece("Sea Creatures", ChatFormatting.DARK_AQUA), piece(".", ChatFormatting.GRAY))),
+                "Zzzpath даёт бонус для|морских существ.");
+        rows("цветное число в конце фразы не отрывается",
+                List.of(row(null, piece("Zzzpath lets monsters drop armor", ChatFormatting.GRAY)),
+                        row(null, piece("more often by ", ChatFormatting.GRAY), piece("7%", ChatFormatting.GREEN))),
+                "Zzzpath: броня с монстров падает|чаще на 7%");
+        // обратный край: последнюю строку сервер прислал отдельной — остаётся отдельной
+        rows("цена последней строкой остаётся своей строкой",
+                List.of(piece("Zzzpath cost", ChatFormatting.GRAY),
+                        row(null, piece("Coal ", ChatFormatting.GREEN), piece("x10", ChatFormatting.DARK_GRAY))),
+                "Цена Zzzpath|Coal x10");
+        rows("единственный пункт со знаком: знак не отрывается от пункта",
+                List.of(piece("Zzzpath applied to:", ChatFormatting.GOLD),
+                        row(null, piece("- ", ChatFormatting.GRAY), piece("Bow", ChatFormatting.WHITE))),
+                "Zzzpath применяется к:|- Лук");
+        rows("тусклая приписка после предложения остаётся своей строкой",
+                List.of(piece("Zzzpath makes your pet stronger.", ChatFormatting.GRAY),
+                        piece("Works once.", ChatFormatting.DARK_GRAY)),
+                "Zzzpath усиливает питомца.|Работает один раз.");
+        // СПИСОК со знаком вне набора: перевод выбрасывался молча
+        rows("список с «- » режется по счёту знаков",
+                List.of(piece("Zzzpath healer bonuses:", ChatFormatting.GREEN),
+                        piece("- Increases healing a lot.", ChatFormatting.GRAY),
+                        piece("- Shortens the long wait.", ChatFormatting.GRAY)),
+                "Бонусы лекаря Zzzpath:|- Усиливает лечение.|- Сокращает ожидание.");
+        // обратный край: знак в переводе стоит ЛИШНИЙ раз — резать наугад нельзя, строки как пришли
+        rows("знаков в переводе больше, чем пунктов, — не режем",
+                List.of(piece("Zzzpath odd bonuses:", ChatFormatting.GREEN),
+                        piece("- Increases healing a lot.", ChatFormatting.GRAY),
+                        piece("- Shortens the long wait.", ChatFormatting.GRAY)),
+                "Zzzpath odd bonuses:|- Increases healing a lot.|- Shortens the long wait.");
+
         System.out.print(out);
         System.out.println(bad == 0
                 ? "\nСЛОМАНО: 0 — цвета уцелевших кусков не теряются"
@@ -156,6 +210,21 @@ public class ParagraphPathRun {
     }
 }
 '''
+
+
+# Пробные переводы для случаев `rows` — словарь пользователя, а не 96: его правка сторожа не заденет.
+PROBE = {
+    "Zzzpath grants a bonus to the Sea Creatures.": "§7Zzzpath даёт бонус для §3морских существ§7.",
+    "Zzzpath lets monsters drop armor more often by {n}%":
+        "§7Zzzpath: броня с монстров падает чаще на §a{n}%§7",
+    "Zzzpath cost Coal x{n}": "§7Цена Zzzpath §aCoal §8x{n}",
+    "Zzzpath applied to: - Bow": "§7§6Zzzpath применяется к:§7 - §fЛук§7",
+    "Zzzpath makes your pet stronger. Works once.": "§7Zzzpath усиливает питомца. §8Работает один раз.§7",
+    "Zzzpath healer bonuses: - Increases healing a lot. - Shortens the long wait.":
+        "§7§aБонусы лекаря Zzzpath:§7 - Усиливает лечение. - Сокращает ожидание.",
+    "Zzzpath odd bonuses: - Increases healing a lot. - Shortens the long wait.":
+        "Бонусы - странные: - Усиливает лечение. - Сокращает ожидание.",
+}
 
 
 def classpath() -> list[str] | None:
@@ -189,9 +258,14 @@ def main() -> int:
             print(rc.stderr[-2000:])
             return 1
         result = tmp / "bad.txt"
+        user = tmp / "user"
+        user.mkdir()
+        (user / "00-path-probe.json").write_text(json.dumps(
+            {"id": "path-probe", "priority": 0, "only": ["item_lore"], "paragraphs": PROBE},
+            ensure_ascii=False), encoding="utf-8")
         rc = subprocess.run(
             ["java", "-Dstdout.encoding=UTF-8", "-cp", sep.join([str(tmp), *full]),
-             "ParagraphPathRun", str(RESOURCES), str(result)],
+             "ParagraphPathRun", str(user), str(result)],
             capture_output=True, text=True, encoding="utf-8")
         print(rc.stdout)
         if rc.returncode != 0:

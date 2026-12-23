@@ -895,10 +895,11 @@ public final class Paragraphs {
 		// Сравнение с вариантами тут не работает: перевод несёт §-коды
 		// («…в любое время! §8Питомец должен быть виден…§7»), а варианты чистые,
 		// и хвост не совпадает никогда. Зато разметка уже сделала главное —
-		// пометила приписку своим цветом. Значит граница известна точно:
-		// последний §-код, отличный от цвета тела.
+		// пометила приписку своим цветом. Но цветом выделен и конец ОБЫЧНОЙ
+		// фразы («…шанс поймать §3морских существ§7.»), и до 24.12 он уезжал
+		// отдельной строкой: 560 резов из 922 стояли посреди предложения.
 		if (LegacyText.hasCodes(translated)) {
-			return notAfterLabel(translated, markedTailStart(translated));
+			return markedTailStart(lines, run, translated);
 		}
 
 		int cut = ParagraphColors.footerCut(leadingColor(last), body, translated, variants);
@@ -938,20 +939,9 @@ public final class Paragraphs {
 	}
 
 	/**
-	 * Где в РАЗМЕЧЕННОМ переводе начинается приписка своим цветом.
-	 *
-	 * <p>Ищем с конца: последний участок, покрашенный НЕ цветом тела и тянущийся
-	 * до самого конца строки. Если такого нет — резать нечего.
-	 *
-	 * @return позиция §-кода приписки или -1
-	 */
-	private static final java.util.regex.Pattern CODE =
-			java.util.regex.Pattern.compile("§.");
-
-	/**
 	 * Где кончается ЗАГОЛОВОК в размеченном переводе — или -1.
 	 *
-	 * <p>Зеркало {@link #markedTailStart}: разметка ставит первым кодом цвет
+	 * <p>Зеркало {@link ParagraphColors#markedTail}: разметка ставит первым кодом цвет
 	 * ТЕЛА, а заголовок помечает своим. Значит заголовок — это первый кусок
 	 * иного цвета, и кончается он там, где цвет возвращается к телу.
 	 *
@@ -968,30 +958,85 @@ public final class Paragraphs {
 		return ParagraphColors.markedHeadEnd(translated);
 	}
 
-	private static int markedTailStart(String translated) {
-		// Цвет ТЕЛА размеченный перевод несёт первым кодом — его ставит разметка
-		// (color_lore.wrap_spans), и им же возвращается текст после каждого куска.
-		if (!translated.startsWith("§") || translated.length() < 2) {
-			return -1;
+	/** Знак препинания, с которого начался остаток после заголовка (перед ним бывают §-коды). */
+	private static final Pattern STRAY_MARK = Pattern.compile("^((?:§.)*)([!?.…])(?=\\s|§|$)");
+
+	/**
+	 * Отрезает заголовок и возвращает остаток; заголовок кладёт в {@code out}.
+	 *
+	 * <p>⚠️ Построчный перевод заголовка бывает без «!», а в абзаце он с ним:
+	 * «ПКМ — открыть банк» отрезалось, а «!» вставал отдельной строкой или
+	 * прилипал к началу следующей. Знак отдаём заголовку.
+	 */
+	private static String takeHeader(List<Component> out, Component headLine, String text) {
+		String rest = restBody(text, headLine.getString());
+		java.util.regex.Matcher stray = STRAY_MARK.matcher(rest);
+		if (stray.find()) {
+			out.add(Component.empty().append(headLine)
+					.append(Component.literal(stray.group(2)).setStyle(styleOf(headLine))));
+			return (stray.group(1) + rest.substring(stray.end())).strip();
 		}
-		String bodyCode = translated.substring(0, 2);
-		java.util.regex.Matcher codes = CODE.matcher(translated);
-		int lastOther = -1;
-		while (codes.find()) {
-			String code = codes.group();
-			// модификаторы (§l жирный, §o курсив) цвет не меняют — приписку не начинают
-			if ("klmnor".indexOf(Character.toLowerCase(code.charAt(1))) >= 0) {
-				continue;
+		out.add(headLine);
+		return rest;
+	}
+
+	/**
+	 * Где в РАЗМЕЧЕННОМ переводе начинается приписка. Логика — в
+	 * {@link ParagraphColors#markedTail}, здесь только данные оригинала: прислал ли
+	 * Hypixel последнюю строку отдельной НАМЕРЕННО и с какого знака она начинается.
+	 *
+	 * <p>⚠️ Намеренно — это не «последняя строка другого цвета»: цветной конец фразы
+	 * («…chance to catch / §cSea Creatures») переносится по ширине и тоже оказывается
+	 * последней строкой. Поэтому спрашиваем ещё, почему кончилась предыдущая: концом
+	 * предложения, двоеточием, либо раньше ширины — следующее слово в неё помещалось.
+	 */
+	private static int markedTailStart(List<Component> lines, Run run, String translated) {
+		Component last = lines.get(run.to() - 1);
+		Component before = lines.get(run.to() - 2);
+		String tail = LegacyText.strip(last.getString()).trim();
+		String above = LegacyText.strip(before.getString()).trim();
+		String mark = markersOf(lines, new Run(run.to() - 1, run.to())).get(0);
+
+		String color = leadingColor(before);
+		// Строка над ней начата НЕ цветом прозы — это значение («150 Bingo Points» /
+		// «Bingo Ring»), а не фраза, которую перенесли по ширине.
+		boolean own = !mark.isEmpty() || above.endsWith(":") || ParagraphColors.endsSentence(above)
+				|| !(color.isEmpty() || color.equals("gray") || color.equals("dark_gray")
+						|| color.equals("white"));
+		if (!own) {
+			ParagraphColors.ToWidth text = textWidth();
+			int widest = 0;
+			for (int i = run.from(); i < run.to(); i++) {
+				widest = Math.max(widest, text.of(LegacyText.strip(lines.get(i).getString()).trim()));
 			}
-			// ⚠️ Код БЕЗ текста после себя пропускаем: разметка закрывает каждый
-			// кусок цветом тела, и такой хвостовой «§7» в самом конце строки
-			// обнулял находку — приписка переставала находиться вовсе.
-			if (CODE.matcher(translated.substring(codes.end())).replaceAll("").isBlank()) {
-				continue;
-			}
-			lastOther = code.equals(bodyCode) ? -1 : codes.start();
+			own = text.of(above + " " + tail.split("\\s+", 2)[0]) <= widest;
 		}
-		return lastOther;
+		// Сколько цветных кусков в последней строке: «Coal» + «x10» — два, и рез
+		// обязан встать перед обоими, а не перед счётчиком.
+		int runs = 0;
+		if (own) {
+			String previous = null;
+			for (ParagraphColors.Piece piece : piecesOf(List.of(last), last.getStyle(), new LinkedHashMap<>())) {
+				// сам знак пункта («- ») красят цветом тела — он не в счёт
+				if (piece.text().trim().equals(mark)) {
+					continue;
+				}
+				// серое в последней строке — это проза («Gain §b+30% Ferocity»), а не приписка
+				if (piece.color().equals(color) || piece.color().equals("gray")) {
+					runs = 0;
+					break;
+				}
+				if (!piece.color().equals(previous)) {
+					runs++;
+				}
+				previous = piece.color();
+			}
+		}
+		int at = ParagraphColors.markedTail(translated, runs, mark);
+		// знак пункта — уже своя строка: подпись перед ним («Применено к:») рез не отменяет
+		return at > 0 && !mark.isEmpty()
+				&& LegacyText.strip(translated.substring(at)).stripLeading().startsWith(mark + " ")
+				? at : notAfterLabel(translated, at);
 	}
 
 	/**
@@ -1259,8 +1304,50 @@ public final class Paragraphs {
 		// «-» у дефиса), и это правильно: ошибка там дёшева — строки переведутся
 		// построчно. А разрез по «{» уехал бы в середину фразы, потому что дырка
 		// «{n}» встречается и там. Разницу объясняет ColorLayout.listMark.
-		if (mark == null || !ColorLayout.cutMark(mark)) {
-			return null;
+		//
+		// ⚠️ Но знаков у Hypixel больше, чем в наборе («- », «❤», «■», «❣», «➜»…), и
+		// перевод такого списка выбрасывался молча. Режем и по ним — если знак
+		// с пробелом стоит в переводе РОВНО столько раз, сколько пунктов с ним
+		// в оригинале, и больше нигде в оригинале его нет (ColorLayout.countedMark).
+		// Тогда лишнему вхождению посреди фразы взяться неоткуда.
+		List<String> plain = new ArrayList<>(run.size());
+		for (int i = run.from(); i < run.to(); i++) {
+			plain.add(LegacyText.strip(lines.get(i).getString()).strip());
+		}
+		String shown = LegacyText.strip(text);
+		boolean known = mark != null && ColorLayout.cutMark(mark);
+		if (!known) {
+			for (String marker : markers) {
+				// без повтора годится только перечень, где знак у КАЖДОЙ строки
+				if (mark == null && !ColorLayout.countedMark(marker, plain, shown)) {
+					return null;
+				}
+			}
+			if (mark != null && !ColorLayout.countedMark(mark, plain, shown)) {
+				return null;
+			}
+			// Имена («- Bazaar (I-V)») в переводе стоят дословно: показывать нечего,
+			// а свои цвета построчный путь сохранит точнее.
+			boolean gain = false;
+			for (String line : plain) {
+				gain |= !line.isEmpty() && !shown.contains(line)
+						&& Translator.lookup(line, origin, item) == null;
+			}
+			if (!gain) {
+				return null;
+			}
+			// Над списком стоит ещё один блок («Source: / I-V: Mythological Event /
+			// Applied To: / - Sword»): где он кончается в переводе, счёт знаков не
+			// скажет, и вступление слиплось бы в одну кашу.
+			int intro = 0;
+			while (intro < markers.size() && markers.get(intro).isEmpty()) {
+				intro++;
+			}
+			for (int i = 0; i + 1 < intro; i++) {
+				if (plain.get(i).endsWith(":")) {
+					return null;
+				}
+			}
 		}
 		// ⚠️ Режем по ВСЕМ списочным знакам куска, а не по одному повторяющемуся.
 		//
@@ -1288,7 +1375,8 @@ public final class Paragraphs {
 		List<String> only = new ArrayList<>(markers.size());
 		for (int i = 0; i < markers.size(); i++) {
 			String marker = markers.get(i);
-			if (!ColorLayout.cutMark(marker)) {
+			if (!ColorLayout.cutMark(marker)
+					&& (known || !ColorLayout.countedMark(marker, plain, shown))) {
 				only.add("");
 				continue;
 			}
@@ -1341,6 +1429,18 @@ public final class Paragraphs {
 				continue;
 			}
 			Component owner = i < owners.size() ? owners.get(i) : lines.get(run.from());
+			// Первый пункт бывает заголовком с описанием под ним («ථ Lotus Sinker /
+			// Materializes Lotus…»): заголовок — своей строкой, как у вступления.
+			if (!known && i == 0 && firstAt == 0) {
+				Component headLine = header(lines, run, piece, origin, item);
+				if (headLine != null) {
+					out.add(headLine);
+					piece = restBody(piece, headLine.getString());
+				}
+				if (piece.isBlank()) {
+					continue;
+				}
+			}
 			out.addAll(wrap(piece, widthPx, owner, original));
 		}
 		return out.isEmpty() ? null : out;
@@ -1861,7 +1961,7 @@ public final class Paragraphs {
 				// экране она оставалась английской при оплаченном переводе.
 				// Режем перевод обратно по маркерам (ParagraphColors.listCuts),
 				// а где построчно закрыто всё — не вмешиваемся вовсе.
-				if (verdict.reason().contains("список")) {
+				if (verdict.reason().contains("список") || verdict.reason().contains("перечисление")) {
 					List<Component> items = listed(lines, run, match.text(), markers,
 							origin, item, width(lines, run),
 							new ArrayList<>(lines.subList(run.from(), run.to())));
@@ -1888,8 +1988,7 @@ public final class Paragraphs {
 			String text = match.text();
 			Component headLine = header(lines, run, text, origin, item);
 			if (headLine != null) {
-				wrapped.add(headLine);
-				text = restBody(text, headLine.getString());
+				text = takeHeader(wrapped, headLine, text);
 			}
 			// Приписку в конце тоже отделяем — до переноса, иначе она размажется
 			// по строкам вместе с прозой и паузы не останется.

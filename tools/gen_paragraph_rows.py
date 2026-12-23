@@ -696,9 +696,21 @@ def main() -> int:
     for key in sorted({k for k, _ in reasons}, key=lambda k: -(reasons[k, "переведён"] + reasons[k, "придержан"])):
         print(f"  {reasons[key, 'переведён'] + reasons[key, 'придержан']:6}  {reasons[key, 'придержан']:4}   {key}   (показов {shows[key]})")
 
+    cut = dict(entries)
     entries, dropped = only_useful(entries, {p["text"]: p for p in todo})
     if entries is None:
         return 1
+    # ⚠️ Запись, которая УЖЕ у людей, не снимаем только потому, что НОВЫЙ код в ней не нуждается:
+    # словарь едет облаком и к старым jar. 24.12 починили резку в `Paragraphs` — отсев (он меряет
+    # своими классами) выбросил 139 записей, и у игроков с 0.2.42 ряды слиплись бы обратно.
+    # Условие одно — разрез по-прежнему сходится с переводом (`cut`), вреда новому коду от неё нет.
+    held = 0
+    if PACK.exists():
+        for key in json.loads(PACK.read_text(encoding="utf-8")).get("paragraphs") or {}:
+            if key in cut and key not in entries:
+                entries[key] = cut[key]
+                held += 1
+    print(f"\nоставлено ради старых jar (новому коду не нужны): {held}")
     print("\nотсев записей, которые ничего не чинят или делают хуже:")
     for reason, (count, views) in sorted(dropped.items(), key=lambda item: -item[1][0]):
         print(f"  {count:6}  {reason}   (показов {views})")

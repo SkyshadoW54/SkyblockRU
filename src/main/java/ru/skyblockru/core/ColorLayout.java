@@ -206,6 +206,43 @@ public final class ColorLayout {
 	}
 
 	/**
+	 * Можно ли резать по знаку, которого в наборах НЕТ, — по счёту.
+	 *
+	 * <p>Знаков у Hypixel больше, чем перечислишь («- », «❤», «■», «❣», «➜», «✗»),
+	 * и перевод списка с таким знаком выбрасывался молча: 24.12 так не доходили до
+	 * экрана 143 купленных абзаца-списка. Набор тут не помощник: «-» и «❤» стоят
+	 * и посреди фраз. Зато счёт даёт ответ: если «знак + пробел» встречается
+	 * в переводе ровно столько раз, сколько строк им НАЧИНАЕТСЯ, а в самих строках
+	 * оригинала больше нигде, — каждое вхождение и есть начало пункта.
+	 *
+	 * @param lines строки оригинала без §-кодов, без пробелов по краям
+	 * @param shown перевод без §-кодов
+	 */
+	public static boolean countedMark(String marker, List<String> lines, String shown) {
+		if (marker == null || marker.isBlank()) {
+			return false;
+		}
+		String sign = marker + " ";
+		int items = 0;
+		int all = 0;
+		for (String line : lines) {
+			if (line.startsWith(sign)) {
+				items++;
+			}
+			all += count(line, sign);
+		}
+		return items > 0 && items == all && items == count(shown, sign);
+	}
+
+	private static int count(String text, String part) {
+		int found = 0;
+		for (int at = text.indexOf(part); at >= 0; at = text.indexOf(part, at + part.length())) {
+			found++;
+		}
+		return found;
+	}
+
+	/**
 	 * Знаки, по которым РЕЗАТЬ можно, а объявлять список по ним — нельзя.
 	 *
 	 * <p>«∙» (U+2219) ставится и у пункта, и у заголовка с описанием под ним,
