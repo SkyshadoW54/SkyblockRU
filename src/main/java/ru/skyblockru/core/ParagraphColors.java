@@ -1098,6 +1098,35 @@ public final class ParagraphColors {
 		return out;
 	}
 
+	/**
+	 * Какой код ДЕЙСТВУЕТ в этом месте разметки: последний цвет и модификаторы за ним.
+	 *
+	 * <p>⚠️ Режешь размеченный перевод посередине — забирай его с собой. Кусок
+	 * «Даёт §a+20» после «§9Защита V§7» сам о своём сером не помнит и красился
+	 * цветом строки-заголовка (снимок игрока 24.12); пункты списка — цветом знака.
+	 *
+	 * @return код(ы) вида «§7», «§a§l» — или пусто, если цвет не задан
+	 */
+	public static String activeCode(String translated, int at) {
+		StringBuilder active = new StringBuilder();
+		for (int i = 0; i + 1 < Math.min(at, translated.length()); i++) {
+			if (translated.charAt(i) != SECTION_SIGN) {
+				continue;
+			}
+			char code = Character.toLowerCase(translated.charAt(i + 1));
+			if (code == 'r') {
+				active.setLength(0);
+			} else if ("klmno".indexOf(code) >= 0) {
+				active.append(SECTION_SIGN).append(code);
+			} else {
+				active.setLength(0);
+				active.append(SECTION_SIGN).append(code);
+			}
+			i++;
+		}
+		return active.toString();
+	}
+
 	/** Кончается ли текст предложением: точка, «!», «?», «…», за ними — кавычка или скобка. */
 	public static boolean endsSentence(String text) {
 		int at = text.length() - 1;

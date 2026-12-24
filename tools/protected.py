@@ -61,7 +61,7 @@ WIKI_LOWERCASE = 10
 # Должности перед именем: по-русски они переводятся («мэр Finnegan»), поэтому
 # связку целиком защищать нельзя. Список закрытый — это те слова, которыми
 # Hypixel помечает роль персонажа.
-TITLE_PREFIX = re.compile(r"^(Mayor|Captain|King|Queen|Lord|Sir|Master|Chief"
+TITLE_PREFIX = re.compile(r"^(Mayor|Minister|Captain|King|Queen|Lord|Sir|Master|Chief"
                           r"|Professor|Doctor|Elder)\s", re.I)
 
 # ⚠️ ДВОЙСТВЕННЫЕ СЛОВА: на вики они значатся именами (место или персонаж),

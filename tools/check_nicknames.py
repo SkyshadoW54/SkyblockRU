@@ -73,6 +73,10 @@ STRUCTURAL = [
     # форма знала одно слово «loot».
     re.compile(r"^(LOOT SHARE!? You received .+ for assisting )(\S+?)(!?)$"),
     re.compile(r"^()(\S+)( invited .* to visit )"),
+    # 24.12: музей ДРУГОГО игрока и приглашение в профиль. «Nickname» — слово без
+    # цифр и подчёркиваний, написание его не выдаёт: два таких перевода лежали в облаке.
+    re.compile(r"^(View all of the .+ that )(?!you\b)(\S+)( has donated to the Museum!)$"),
+    re.compile(r"^(You are viewing )(\S+)('s Museum\. .*)$"),
     re.compile(r"^(Player: )(\S+)($)"),
     # ⚠️ Ник в ПРИТЯЖАТЕЛЬНОЙ форме — вторая сторона приглашения:
     # «{s} accepted _Skyshadow_'s invite!». Первую («X invited …») признак

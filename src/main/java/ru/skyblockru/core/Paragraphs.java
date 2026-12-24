@@ -172,6 +172,12 @@ public final class Paragraphs {
 	 */
 	public static List<Component> wrapWith(String translated, int widthPx, Component sample,
 			List<Component> source, ParagraphColors.ToWidth widths) {
+		return wrapWith(translated, widthPx, sample, source, widths, null);
+	}
+
+	/** То же, но цвет тела плоского куска известен точно (null — определить по частоте). */
+	private static List<Component> wrapWith(String translated, int widthPx, Component sample,
+			List<Component> source, ParagraphColors.ToWidth widths, Style knownBody) {
 		Style style = dropHeadModifiers(styleOf(sample), source);
 
 		// ⚠️ ПЕРЕВОД С РАЗМЕТКОЙ — самый точный путь, и он важнее всей механики ниже.
@@ -192,7 +198,11 @@ public final class Paragraphs {
 
 		Map<String, Style> palette = new LinkedHashMap<>();
 		List<ParagraphColors.Piece> pieces = piecesOf(source, style, palette);
-		String body = ParagraphColors.body(pieces);
+		String body = knownBody == null
+				? ParagraphColors.body(pieces) : knownBody.getColor().serialize();
+		if (knownBody != null) {
+			palette.putIfAbsent(body, style.withColor(knownBody.getColor()));
+		}
 
 		// Сперва цвета на весь абзац, и только потом перенос: иначе кусок,
 		// разрезанный границей строки, не найдётся ни в одной половине.
@@ -844,12 +854,16 @@ public final class Paragraphs {
 			if (bodyFrom > text.length()) {
 				break;
 			}
-			out.add(Component.literal(text.substring(part.at(), Math.min(bodyFrom, text.length())).strip())
+			// ⚠️ Коды из имени снимаем: цвет его даёт строка сервера, а «§9…§7» внутри
+			// литерала перебил бы его цветом чужого предмета.
+			out.add(Component.literal(LegacyText.strip(
+					text.substring(part.at(), Math.min(bodyFrom, text.length()))).strip())
 					.setStyle(styleOf(heads.get(i))));
 			if (bodyTo > bodyFrom) {
 				String body = text.substring(bodyFrom, Math.min(bodyTo, text.length())).strip();
 				if (!body.isEmpty()) {
-					out.addAll(wrap(body, widthPx, heads.get(i), original));
+					out.addAll(wrapPart(body, ParagraphColors.activeCode(text, bodyFrom), widthPx,
+							heads.get(i), below(lines, run, heads, i), original));
 				}
 			}
 		}
@@ -1391,8 +1405,10 @@ public final class Paragraphs {
 		}
 
 		List<Component> owners = new ArrayList<>();
+		List<String> marks = new ArrayList<>();
 		for (int i = 0; i < only.size() && run.from() + i < run.to(); i++) {
 			if (!only.get(i).isEmpty()) {
+				marks.add(only.get(i));
 				owners.add(lines.get(run.from() + i));
 			}
 		}
@@ -1441,9 +1457,82 @@ public final class Paragraphs {
 					continue;
 				}
 			}
-			out.addAll(wrap(piece, widthPx, owner, original));
+			// ⚠️ Знак пункта — цветом сервера («‣» тёмно-серый), текст за ним — цветом,
+			// который действует в разметке: без этого весь пункт красился цветом знака.
+			String sign = i < marks.size() ? marks.get(i) : "";
+			if (LegacyText.hasCodes(piece) && !sign.isEmpty() && piece.startsWith(sign)) {
+				// Значок и слово за ним одного цвета (« Mining Fortune» золотом) — не трогаем.
+				String active = ownSign(owner) ? ParagraphColors.activeCode(text, cuts.get(i)) : "";
+				piece = sign + active + piece.substring(sign.length());
+				out.addAll(wrap(piece, widthPx, owner, original));
+			} else {
+				out.addAll(wrapPart(piece, ParagraphColors.activeCode(text, cuts.get(i)), widthPx,
+						owner, below(lines, run, owners, i), original));
+			}
 		}
 		return out.isEmpty() ? null : out;
+	}
+
+	/**
+	 * Кусок, вырезанный из СЕРЕДИНЫ перевода, — цветом, который там действовал.
+	 *
+	 * <p>Кусок с кодами получает действующий код вперёд. Кусок без кодов раскрашиваем
+	 * по его СОБСТВЕННЫМ строкам (число «I» остаётся зелёным), но тело — действующим
+	 * цветом: чаще всего встречающийся цвет трёх слов — это цвет числа.
+	 *
+	 * @param active действующий код; пусто — разметки нет, всё как раньше
+	 * @param own    строки оригинала, из которых сделан этот кусок
+	 */
+	private static List<Component> wrapPart(String part, String active, int widthPx,
+			Component sample, List<Component> own, List<Component> original) {
+		if (active.isEmpty()) {
+			return wrap(part, widthPx, sample, original);
+		}
+		if (LegacyText.hasCodes(part)) {
+			// свой цвет в начале куска сильнее; один модификатор («§l») цветом не считается
+			return wrap(active + part, widthPx, sample, original);
+		}
+		Style body = LegacyText.parse(active + "x", Style.EMPTY).getSiblings().stream()
+				.map(Component::getStyle).filter(style -> style.getColor() != null).findFirst()
+				.orElse(LegacyText.parse(active + "x", Style.EMPTY).getStyle());
+		return wrapWith(part, widthPx, sample, own.isEmpty() ? original : own, textWidth(),
+				body.getColor() == null ? null : body);
+	}
+
+	/** Знак в начале строки покрашен ОТДЕЛЬНО от текста за ним. */
+	private static boolean ownSign(Component line) {
+		List<String> colors = new ArrayList<>(2);
+		line.visit((style, text) -> {
+			String rest = colors.isEmpty() ? text.strip() : text;
+			if (!rest.isBlank() && colors.size() < 2) {
+				String color = String.valueOf(style.getColor());
+				colors.add(color);
+				if (colors.size() == 1 && rest.length() > 1) {
+					colors.add(color); // текст идёт тем же куском, что и знак
+				}
+			}
+			return Optional.empty();
+		}, Style.EMPTY);
+		return colors.size() == 2 && !colors.get(0).equals(colors.get(1));
+	}
+
+	/** Строки оригинала от заголовка (или пункта) {@code index} до следующего. */
+	private static List<Component> below(List<Component> lines, Run run, List<Component> marks,
+			int index) {
+		if (index >= marks.size()) {
+			return List.of();
+		}
+		int from = -1;
+		int to = run.to();
+		for (int i = run.from(); i < run.to(); i++) {
+			if (lines.get(i) == marks.get(index)) {
+				from = i;
+			} else if (from >= 0 && index + 1 < marks.size() && lines.get(i) == marks.get(index + 1)) {
+				to = i;
+				break;
+			}
+		}
+		return from < 0 ? List.of() : new ArrayList<>(lines.subList(from, to));
 	}
 
 	/**
