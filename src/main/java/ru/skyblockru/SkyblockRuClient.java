@@ -121,7 +121,10 @@ public class SkyblockRuClient implements ClientModInitializer {
 		// и хвост сессии оставался лишь в памяти. Просить игрока каждый раз
 		// вводить /skyblockru dump — значит рано или поздно потерять вечер работы.
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-			UnknownStrings.flush();
+			// ⚠️ В фоне (24.12): игра после выхода с сервера живёт дальше, и полсекунды
+			// записи были полусекундой замершего экрана. Закрытие игры ниже пишет сразу
+			// и дожидается этой записи: `flush` синхронизирован.
+			UnknownStrings.flushAsync();
 			// Заодно отправляем накопленное: момент удобный — игра уже не рисует
 			// кадры, а строки за сессию собраны целиком.
 			ru.skyblockru.core.Telemetry.send();

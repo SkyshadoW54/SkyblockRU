@@ -69,6 +69,31 @@ public final class TextHooks {
 		if (client != null && !client.isSameThread()) {
 			return;
 		}
+		// ⚠️ ТА ЖЕ ПОДСКАЗКА, ЧТО КАДР НАЗАД, — берём готовую (24.12, TooltipMemo).
+		//
+		// Выключатель и режим сверяет сама память, а клавиша «показать оригинал»
+		// спрашивается ЗДЕСЬ, до неё: при зажатой клавише нужен английский текст.
+		// Справка по Shift и Alt дописывается как обычно, каждый кадр заново.
+		ru.skyblockru.core.TooltipMemo.World world = ru.skyblockru.core.TooltipMemo.World.now();
+		if (!ru.skyblockru.core.Keys.showingOriginal()) {
+			ru.skyblockru.core.TooltipMemo.Entry ready =
+					ru.skyblockru.core.TooltipMemo.find(world, stack, lines);
+			if (ready != null) {
+				java.util.List<Component> foreign = ready.tail() < lines.size()
+						? new java.util.ArrayList<>(lines.subList(ready.tail(), lines.size()))
+						: java.util.List.of();
+				lines.clear();
+				ready.into(lines);
+				try {
+					ru.skyblockru.core.Wiki.append(stack, lines, ready.raw());
+				} finally {
+					lines.addAll(foreign);
+				}
+				return;
+			}
+		}
+		java.util.List<Component> before = new java.util.ArrayList<>(lines);
+
 		// Имя предмета уходит в дамп вместе со строкой: без него «Storage unlocked
 		// at tier VIII» непонятно к чему относится, а с ним видно, что это миньон.
 		String itemName = null;
@@ -107,15 +132,16 @@ public final class TextHooks {
 			raw = new java.util.ArrayList<>(raw.subList(0, tail));
 		}
 		try {
-			translateBody(stack, lines, itemName, raw);
+			translateBody(world, stack, lines, itemName, raw, before);
 		} finally {
 			lines.addAll(foreignTail);
 		}
 	}
 
 	/** Всё, что мод делает с подсказкой ПОСЛЕ отрезания чужого хвоста. */
-	private static void translateBody(ItemStack stack, List<Component> lines, String itemName,
-			java.util.List<String> raw) {
+	private static void translateBody(ru.skyblockru.core.TooltipMemo.World world,
+			ItemStack stack, List<Component> lines, String itemName,
+			java.util.List<String> raw, java.util.List<Component> asCame) {
 		ru.skyblockru.core.UnknownStrings.recordTooltip(itemName, raw);
 
 		// ⚠️ РАЗВЕДКА: есть ли у предмета идентификатор надёжнее текста.
@@ -133,7 +159,8 @@ public final class TextHooks {
 		// Снимок ДО перевода — вместе с цветами. Нужен, чтобы подсказку
 		// можно было посмотреть вне игры: tools/preview.py рисует её
 		// в терминале, и проверка перестаёт зависеть от скриншотов.
-		String before = ru.skyblockru.core.UnknownStrings.snapshot(lines);
+		boolean preview = ru.skyblockru.core.UnknownStrings.wantsPreview();
+		String before = preview ? ru.skyblockru.core.UnknownStrings.snapshot(lines) : "";
 
 		// ⚠️ ПОКАЗАТЬ ОРИГИНАЛ — выход ЗДЕСЬ, а не в начале метода.
 		//
@@ -184,8 +211,12 @@ public final class TextHooks {
 			}
 		}
 		translateLines(lines, itemName, done);
-		ru.skyblockru.core.UnknownStrings.recordPreview(itemName, before,
-				ru.skyblockru.core.UnknownStrings.snapshot(lines));
+		if (preview) {
+			ru.skyblockru.core.UnknownStrings.recordPreview(itemName, before,
+					ru.skyblockru.core.UnknownStrings.snapshot(lines));
+		}
+		// Следующий кадр возьмёт это готовым. До справки: она зависит от клавиш.
+		ru.skyblockru.core.TooltipMemo.keep(world, stack, asCame, raw.size(), raw, lines);
 		// Справка по терминам — ПОСЛЕ снимка: это наша добавка, а не то,
 		// что прислал Hypixel, и в сравнении подсказок ей делать нечего.
 		// ⚠️ Термины она ищет в `raw` — оригинале ДО перевода: в режиме full

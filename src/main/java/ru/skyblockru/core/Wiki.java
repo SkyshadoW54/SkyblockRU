@@ -340,6 +340,10 @@ public final class Wiki {
 	public static void sweeping(boolean value) {
 		sweeping = value;
 	}
+	/** Идёт обход слотов: подсказки строятся ради сбора, их никто не видит. */
+	static boolean isSweeping() {
+		return sweeping;
+	}
 
 	/**
 	 * Отдаёт справку, если она приготовлена ДЛЯ ЭТОГО предмета.

@@ -1,5 +1,6 @@
 package ru.skyblockru.mixin;
 
+import java.util.List;
 import java.util.Set;
 
 import net.minecraft.client.Minecraft;
@@ -9,6 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -46,9 +48,10 @@ import ru.skyblockru.core.Wiki;
  *   <li><b>память МЕЖДУ экранами.</b> Раньше список прочитанного жил в объекте
  *       экрана, то есть открыл сундук десять раз — десять полных обходов.
  *       Теперь помним глобально, и повторное открытие не стоит ничего;</li>
- *   <li><b>порция за проход.</b> Раньше все 54 слота перемалывались в ОДИН
- *       тик — вместе со всеми чужими обработчиками, то есть заметным всплеском.
- *       Теперь по горстке, а остальное на следующих тиках.</li>
+ *   <li><b>одна вещь за тик.</b> Сперва все 54 слота перемалывались в ОДИН
+ *       тик, потом — по восемь раз в полсекунды. И восемь видны: замер 24.12 в живом
+ *       клиенте — худший кадр 26 мс против 17 без мода, рывок дважды в секунду.
+ *       По одной вещи сундук читается за то же время, а всплеска нет.</li>
  * </ul>
  *
  * <p>⚠️ Ключ памяти — {@link ItemStack#hashItemAndComponents(ItemStack)}
@@ -76,19 +79,18 @@ public abstract class ContainerSweepMixin {
 	 */
 	private static final int MAX_SEEN = 40_000;
 
-	private int skyblockru$ticks;
-
-	/** Раз в полсекунды: содержимое меню подгружается и меняется постепенно. */
-	private static final int SWEEP_EVERY = 10;
-
 	/**
-	 * Сколько НОВЫХ предметов читаем за один проход.
+	 * Что лежало в ячейке, когда мы на неё смотрели.
 	 *
-	 * <p>Уже прочитанные пропускаются мгновенно и в счёт не идут, поэтому
-	 * полный сундук закрывается за пару секунд, а всплеска нет: в каждом тике
-	 * чужие обработчики получают горстку вызовов, а не полсотни разом.
+	 * <p>⚠️ Без этого каждый проход заново считал отпечатки ВСЕХ предметов окна, даже
+	 * давно прочитанных, а отпечаток — это обход всего описания. Сервер меняет предмет
+	 * новым объектом, поэтому хватает сравнить ссылку.
 	 */
-	private static final int PER_SWEEP = 8;
+	@Unique
+	private ItemStack[] skyblockru$looked;
+
+	/** Сколько незнакомых ячеек сверяем за тик — чтобы и сверка не била всплеском. */
+	private static final int LOOKS_PER_TICK = 9;
 
 	@Inject(method = "containerTick", at = @At("TAIL"))
 	private void skyblockru$sweep(CallbackInfo info) {
@@ -96,53 +98,51 @@ public abstract class ContainerSweepMixin {
 				|| !RuConfig.get().sweepContainers) {
 			return;
 		}
-		if (++this.skyblockru$ticks % SWEEP_EVERY != 0) {
-			return;
-		}
 		AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null || client.player == null) {
 			return;
 		}
-		// ⚠️ На время обхода справка не готовится: подсказки этих предметов
-		// никто не видит, а последний обойдённый затирал бы пояснение для того,
-		// на который игрок реально навёл, — и панель сбоку показывала бы чужое.
+		List<Slot> slots = screen.getMenu().slots;
+		ItemStack[] looked = this.skyblockru$looked;
+		if (looked == null || looked.length != slots.size()) {
+			looked = new ItemStack[slots.size()];
+			this.skyblockru$looked = looked;
+		}
+		ItemStack fresh = null;
+		int looks = 0;
+		for (int i = 0; i < looked.length && looks < LOOKS_PER_TICK && fresh == null; i++) {
+			ItemStack stack = slots.get(i).getItem();
+			if (looked[i] == stack || stack.isEmpty()) {
+				continue;
+			}
+			looked[i] = stack;
+			looks++;
+			try {
+				if (SKYBLOCKRU$SEEN.add(ItemStack.hashItemAndComponents(stack))) {
+					fresh = stack;
+				}
+			} catch (RuntimeException ignored) {
+				// отпечаток не дался — предмет пропускаем
+			}
+		}
+		if (fresh == null) {
+			return;
+		}
+		if (SKYBLOCKRU$SEEN.size() > MAX_SEEN) {
+			SKYBLOCKRU$SEEN.clear();
+		}
+		// ⚠️ На время обхода справка не готовится: подсказку этой вещи никто
+		// не видит, а она затёрла бы пояснение для той, на которую игрок
+		// реально навёл, — и панель сбоку показывала бы чужое.
 		Wiki.sweeping(true);
 		try {
-			int read = 0;
-			for (Slot slot : screen.getMenu().slots) {
-				if (read >= PER_SWEEP) {
-					// Остальное на следующем проходе: всплеск вызовов бьёт
-					// не только по нам, но и по чужим обработчикам подсказок.
-					break;
-				}
-				ItemStack stack = slot.getItem();
-				if (stack.isEmpty()) {
-					continue;
-				}
-				int mark;
-				try {
-					mark = ItemStack.hashItemAndComponents(stack);
-				} catch (RuntimeException ignored) {
-					continue;
-				}
-				if (!SKYBLOCKRU$SEEN.add(mark)) {
-					continue;
-				}
-				if (SKYBLOCKRU$SEEN.size() > MAX_SEEN) {
-					SKYBLOCKRU$SEEN.clear();
-					SKYBLOCKRU$SEEN.add(mark);
-				}
-				read++;
-				try {
-					// Строки нам не нужны — важен САМ вызов: на нём висит
-					// ItemTooltipCallback, а значит сбор, цвета и снимок подсказки.
-					stack.getTooltipLines(Item.TooltipContext.of(client.level),
-							client.player, TooltipFlag.NORMAL);
-				} catch (RuntimeException ignored) {
-					// битый предмет — не повод ронять экран
-				}
-			}
+			// Строки нам не нужны — важен САМ вызов: на нём висит
+			// ItemTooltipCallback, а значит сбор, цвета и снимок подсказки.
+			fresh.getTooltipLines(Item.TooltipContext.of(client.level),
+					client.player, TooltipFlag.NORMAL);
+		} catch (RuntimeException ignored) {
+			// битый предмет — не повод ронять экран
 		} finally {
 			Wiki.sweeping(false);
 		}

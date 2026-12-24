@@ -504,20 +504,83 @@ public final class Translator {
 
 
 	/**
-
-	 * Что дал перебор правил для строки ТАКОГО ВИДА (числа обобщены).
-
+	 * Правила {@link #REGEX}, разложенные для быстрого перебора, и память о его ответах.
 	 *
-
-	 * <p>Пустая строка значит «правил для этого вида нет» — тоже полезный
-
-	 * ответ: он избавляет от перебора ровно так же, как найденный перевод.
-
+	 * <p><b>Зачем (24.12).</b> Подсказку под курсором игра строит заново каждый кадр.
+	 * Профиль живого клиента: 74 % её цены — перебор правил. Их 6 500, а подходит строке
+	 * одно; 28 % уходило на вопрос «разрешено ли правило источнику», 17 % — на сравнение
+	 * начала и обязательного куска. Память ответов при этом не работала там, где нужнее
+	 * всего: у строки БЕЗ ЧИСЕЛ ключа не было, и её перебирали каждый кадр.
+	 *
+	 * <p>Что сделано: номера правил, разрешённых источнику, считаются один раз; у каждого
+	 * правила есть ОТПЕЧАТОК обязательных кусков, и чужая строка отсеивается сравнением
+	 * двух чисел. Без отпечатка остаются 45 правил.
+	 *
+	 * <p>⚠️ ПОРЯДОК ПЕРЕБОРА ПРЕЖНИЙ: побеждает первое совпадение, и переставить правила
+	 * значило бы молча сменить перевод. Отпечаток умеет только ОТКАЗАТЬ, и отказ верен
+	 * по построению: есть в строке кусок — есть и все его пары букв. Сторож —
+	 * {@code check_prefilter.py}.
+	 *
+	 * <p>⚠️ Память живёт ВНУТРИ набора: поток телеметрии, начавший перебор по старым
+	 * правилам, положит ответ в старую память, а не в новую.
 	 */
+	private static final class Rules {
+		final ScopedRule[] all;
+		/** По два числа на правило: пары букв его начала и обязательного куска. */
+		final long[] prints;
+		/** Источник → номера разрешённых ему правил, по порядку. */
+		final Map<String, int[]> bySource = new ConcurrentHashMap<>();
+		/**
+		 * Что дал перебор для строки такого вида. Пустая строка значит «правил нет» —
+		 * тоже полезный ответ: он избавляет от перебора так же, как найденный перевод.
+		 */
+		final Map<String, String> answers = new ConcurrentHashMap<>();
 
-	private static volatile Map<String, String> RULE_CACHE = new ConcurrentHashMap<>();
+		Rules(List<ScopedRule> rules) {
+			all = rules.toArray(new ScopedRule[0]);
+			prints = new long[all.length * 2];
+			for (int i = 0; i < all.length; i++) {
+				for (String piece : new String[] {all[i].anchor(), all[i].required()}) {
+					if (piece != null) {
+						prints[i * 2] |= pairs(piece, 26);
+						prints[i * 2 + 1] |= pairs(piece, 20);
+					}
+				}
+			}
+		}
 
+		int[] allowed(String origin) {
+			return bySource.computeIfAbsent(origin == null ? "" : origin, key ->
+					java.util.stream.IntStream.range(0, all.length)
+							.filter(i -> all[i].allows(origin)).toArray());
+		}
 
+		/** По биту на каждую пару соседних букв; {@code shift} выбирает, каких шесть бит взять. */
+		static long pairs(String text, int shift) {
+			long bits = 0;
+			for (int i = 1; i < text.length(); i++) {
+				bits |= 1L << ((text.charAt(i - 1) * 31 + text.charAt(i)) * 0x9E3779B9 >>> shift & 63);
+			}
+			return bits;
+		}
+
+		/** Отказ по отпечатку: в строке нет пары букв, без которой правило не подойдёт. */
+		boolean refuses(int rule, long low, long high) {
+			return (prints[rule * 2] & ~low) != 0 || (prints[rule * 2 + 1] & ~high) != 0;
+		}
+
+		void remember(String key, String answer) {
+			// ⚠️ Переполнилась — начинаем заново. Раньше просто переставали запоминать,
+			// и за долгую игру (ники в табе, проход телеметрии по всему дампу) память
+			// забивалась чужим: каждая новая строка перебиралась заново каждый кадр.
+			if (answers.size() >= RULE_CACHE_LIMIT) {
+				answers.clear();
+			}
+			answers.put(key, answer);
+		}
+	}
+
+	private static volatile Rules RULES = new Rules(List.of());
 
 	private static final int RULE_CACHE_LIMIT = 20_000;
 
@@ -539,8 +602,32 @@ public final class Translator {
 
 
 	/** Глоссарий, отсортированный от длинных терминов к коротким. */
+	private static volatile Terms glossarySorted = new Terms(List.of());
 
-	private static volatile List<Map.Entry<String, Entry>> glossarySorted = List.of();
+	/**
+	 * Термины глоссария для быстрого обхода — тот же приём, что у {@link Rules}, и по той
+	 * же причине: терминов 2 800, а в строке их ноль или один. Порядок обхода прежний.
+	 */
+	private static final class Terms {
+		final List<Map.Entry<String, Entry>> all;
+		final long[] prints;
+		final Map<String, int[]> bySource = new ConcurrentHashMap<>();
+
+		Terms(List<Map.Entry<String, Entry>> sorted) {
+			all = sorted;
+			prints = new long[all.size() * 2];
+			for (int i = 0; i < all.size(); i++) {
+				prints[i * 2] = Rules.pairs(all.get(i).getKey(), 26);
+				prints[i * 2 + 1] = Rules.pairs(all.get(i).getKey(), 20);
+			}
+		}
+
+		int[] allowed(String origin) {
+			return bySource.computeIfAbsent(origin == null ? "" : origin, key ->
+					java.util.stream.IntStream.range(0, all.size())
+							.filter(i -> all.get(i).getValue().allows(origin)).toArray());
+		}
+	}
 
 	/**
 	 * Свежий набор словарей, который собирает {@link #reload}, пока старый
@@ -1318,9 +1405,8 @@ public final class Translator {
 		// ConcurrentModificationException на один reload; в игре отправка
 		// пропускалась на 30 минут, а переведённые блоки уезжали как
 		// «непереведённые». Старые карты после подмены никто не меняет, значит
-		// читатель, взявший ссылку до неё, дочитает спокойно. Кэш правил —
-		// новый экземпляр, а не clear(): иначе ответ по старым правилам мог бы
-		// лечь в него уже после чистки.
+		// читатель, взявший ссылку до неё, дочитает спокойно. Память ответов
+		// живёт внутри набора правил ({@link Rules}) и сменяется вместе с ним.
 		PACKS = fresh.packs;
 
 		EXACT = fresh.exact;
@@ -1334,7 +1420,7 @@ public final class Translator {
 		PARAGRAPH_TEMPLATES = fresh.paragraphTemplates.seal();
 
 		REGEX = fresh.regex;
-
+		RULES = new Rules(fresh.regex);
 		BY_ITEM = fresh.byItem;
 
 		REFORGES = fresh.reforges;
@@ -1347,9 +1433,7 @@ public final class Translator {
 
 		GROUPS = fresh.groups;
 
-		glossarySorted = sorted;
-
-		RULE_CACHE = new ConcurrentHashMap<>();
+		glossarySorted = new Terms(sorted);
 
 
 
@@ -2196,53 +2280,34 @@ public final class Translator {
 		//
 
 		// Кэш стоит ПОСЛЕ точной записи и шаблона: если для конкретного числа
-
 		// есть свой перевод, он найдётся раньше и кэш до дела не дойдёт.
-
-		String shape = cacheKey(source, origin);
-
-		if (shape != null) {
-
-			String remembered = RULE_CACHE.get(shape);
-
+		Rules rules = RULES;
+		String shape = shapeOf(source);
+		String key = cacheKey(source, shape, origin);
+		if (key != null) {
+			String remembered = rules.answers.get(key);
 			if (remembered != null) {
-
 				if (remembered.isEmpty()) {
-
 					return null;          // помним, что правил тут нет
-
 				}
-
-				String filled = fillNumbers(remembered, source);
-
+				// строка без чисел запомнена готовой, с числами — видом с дырками
+				String filled = shape == null ? remembered : fillNumbers(remembered, source);
 				if (filled != null) {
-
 					return match(filled, Diagnostics.KIND_REGEX);
-
 				}
-
 			}
-
 		}
-
-
-
-		for (ScopedRule rule : REGEX) {
-
-			if (!rule.allows(origin)) {
-
+		long low = Rules.pairs(source, 26);
+		long high = Rules.pairs(source, 20);
+		for (int at : rules.allowed(origin)) {
+			// ⚠️ Два дешёвых отказа до дорогой регулярки: отпечаток (сравнение двух
+			// чисел) и честная проверка начала и куска. Поведение то же по построению.
+			if (rules.refuses(at, low, high)) {
 				continue;
-
 			}
-
-			// ⚠️ Дешёвый отказ до дорогой регулярки — см. anchorOf: вдвое
-
-			// быстрее на живых данных, поведение то же по построению.
-
+			ScopedRule rule = rules.all[at];
 			if (!rule.maybe(source)) {
-
 				continue;
-
 			}
 
 			Matcher matcher = rule.pattern().matcher(source);
@@ -2257,36 +2322,22 @@ public final class Translator {
 
 						: matcher.replaceFirst(rule.replacement());
 
-				if (shape != null && RULE_CACHE.size() < RULE_CACHE_LIMIT) {
-
+				if (key != null) {
 					// запоминаем ВИД перевода: числа станут дырками, а на
-
 					// следующей строке того же вида подставятся новые
-
-					String asTemplate = toTemplateValue(result);
-
-					if (asTemplate != null && holesMatch(asTemplate, result)) {
-
-						RULE_CACHE.put(shape, asTemplate);
-
+					String asTemplate = shape == null ? result : toTemplateValue(result);
+					// ⚠️ пустой ответ не запоминаем: он значил бы «правил нет»
+					if (asTemplate != null && !asTemplate.isEmpty()
+							&& (shape == null || holesMatch(asTemplate, result))) {
+						rules.remember(key, asTemplate);
 					}
-
 				}
-
 				return match(result, Diagnostics.KIND_REGEX);
-
 			}
-
 		}
-
-
-
-		if (shape != null && RULE_CACHE.size() < RULE_CACHE_LIMIT) {
-
-			RULE_CACHE.put(shape, "");
-
+		if (key != null) {
+			rules.remember(key, "");
 		}
-
 		return null;
 
 	}
@@ -2365,24 +2416,18 @@ public final class Translator {
 	public static List<String> prefilterProblems(List<String> lines) {
 
 		List<String> bad = new ArrayList<>();
-
-		for (ScopedRule rule : REGEX) {
-
+		Rules rules = RULES;
+		for (int at = 0; at < rules.all.length; at++) {
+			ScopedRule rule = rules.all[at];
 			if (rule.anchor() == null && rule.required() == null) {
-
 				continue;
-
 			}
-
 			for (String line : lines) {
-
 				if (!rule.pattern().matcher(line).find()) {
-
 					continue;
-
 				}
-
-				if (!rule.maybe(line)) {
+				if (rules.refuses(at, Rules.pairs(line, 26), Rules.pairs(line, 20))
+						|| !rule.maybe(line)) {
 
 					bad.add(rule.pattern().pattern() + "  ОТБРОСИЛ  " + line);
 
@@ -2401,15 +2446,18 @@ public final class Translator {
 
 
 	public static void clearRuleCache() {
-		RULE_CACHE.clear();
+		RULES.answers.clear();
 	}
 
 	/** Сколько видов строк запомнено. */
 	public static int ruleCacheSize() {
-		return RULE_CACHE.size();
+		return RULES.answers.size();
 	}
 
-	private static String cacheKey(String source, String origin) {
+	/**
+	 * @param shape форма строки ({@link #shapeOf}); {@code null} — чисел в ней нет
+	 */
+	private static String cacheKey(String source, String shape, String origin) {
 
 		// ⚠️ ЧАТ ИСКЛЮЧЁН НАРОЧНО. Из 4578 правил конкретное число в шаблоне
 
@@ -2441,9 +2489,18 @@ public final class Translator {
 		// Поэтому цифры заменяются НУЛЯМИ, а запятые и точки остаются:
 		// «45» и «44» дают один ключ (это и есть счётчик в табе, ради него
 		// всё затевалось), а «5» и «1,234» — разные.
-		String shape = shapeOf(source);
-		return shape == null ? null : origin + SEP + shape;
-
+		//
+		// ⚠️ Строка БЕЗ ЧИСЕЛ — ключ сама себе (24.12). Только у источников, которые
+		// рисуются каждый кадр: у прочих перебор попутно считает показы кусков, не
+		// нашедших перевода (translateGroup → record), и память сбила бы этот счёт.
+		if (shape == null && !UnknownStrings.renderedEveryFrame(origin)) {
+			return null;
+		}
+		// ⚠️ Внутри захваченного куска (GROUP_DEPTH) ответ бывает другим: глубже
+		// одного уровня куски не переводятся. Общий ключ отдавал бы наружу
+		// недопереведённую строку — какая из двух встретилась первой, та и победила.
+		String place = GROUP_DEPTH.get()[0] > 0 ? "" + SEP : "";
+		return place + origin + SEP + (shape == null ? source : shape);
 	}
 
 
@@ -2850,25 +2907,20 @@ public final class Translator {
 
 	public static String applyGlossary(String source, String origin) {
 
-		if (glossarySorted.isEmpty() || source.isBlank()) {
-
+		Terms terms = glossarySorted;
+		if (terms.all.isEmpty() || source.isBlank()) {
 			return null;
-
 		}
-
 		String result = source;
-
 		boolean changed = false;
-
-		for (Map.Entry<String, Entry> entry : glossarySorted) {
-
-			Entry value = entry.getValue();
-
-			if (!value.allows(origin)) {
-
-				continue;
-
+		long low = Rules.pairs(result, 26);
+		long high = Rules.pairs(result, 20);
+		for (int at : terms.allowed(origin)) {
+			if ((terms.prints[at * 2] & ~low) != 0 || (terms.prints[at * 2 + 1] & ~high) != 0) {
+				continue; // нет пары букв этого термина — нет и самого термина
 			}
+			Map.Entry<String, Entry> entry = terms.all.get(at);
+			Entry value = entry.getValue();
 
 			// Термины без области действия — это грубая замена «всё подряд», она
 
@@ -2959,10 +3011,10 @@ public final class Translator {
 			if (built != null) {
 
 				built.append(result, copied, result.length());
-
 				result = built.toString();
-
 				changed = true;
+				low = Rules.pairs(result, 26);
+				high = Rules.pairs(result, 20);
 
 			}
 

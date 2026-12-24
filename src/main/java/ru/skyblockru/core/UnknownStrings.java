@@ -483,12 +483,14 @@ public final class UnknownStrings {
 			pieces.append(colors.get(i)).append(FIELD_SEP).append(texts.get(i));
 		}
 		String row = pieces + "\t" + translated + "\t" + (item == null ? "" : item);
+		// ⚠️ «Есть что писать» — только если запись НОВАЯ. Раньше флаг взводила каждая
+		// подсказка на каждом кадре, и при выходе дамп переписывался целиком впустую.
 		if (RESTORED_PARAGRAPHS.remove(key)) {
 			PARAGRAPH_COLORS.put(key, row); // увиденное сейчас вытесняет вчерашнее
-		} else {
-			PARAGRAPH_COLORS.putIfAbsent(key, row);
+			dirty = true;
+		} else if (PARAGRAPH_COLORS.putIfAbsent(key, row) == null) {
+			dirty = true;
 		}
-		dirty = true;
 	}
 
 	/**
@@ -763,6 +765,16 @@ public final class UnknownStrings {
 	 * пару меню, и весь его экран лежит на диске вместе с цветами:
 	 * {@code python tools/preview.py} рисует подсказку прямо в терминале.
 	 */
+	/**
+	 * Нужны ли ещё образцы подсказок целиком.
+	 *
+	 * <p>⚠️ Спрашивать ДО {@link #snapshot}: набор полон после первых двухсот подсказок
+	 * сессии, а снимок «до» и «после» строился и выбрасывался на каждой.
+	 */
+	public static boolean wantsPreview() {
+		return RuConfig.get().dumpUntranslated && PREVIEW.size() < MAX_PREVIEW;
+	}
+
 	public static void recordPreview(String item, String before, String after) {
 		if (!RuConfig.get().dumpUntranslated || PREVIEW.size() >= MAX_PREVIEW) {
 			return;
@@ -1299,6 +1311,12 @@ public final class UnknownStrings {
 	 */
 	private static final java.util.Queue<String[]> PENDING =
 			new java.util.concurrent.ConcurrentLinkedQueue<>();
+	/**
+	 * Сколько в очереди. ⚠️ Счётчиком, а не {@code PENDING.size()}: у этой очереди
+	 * {@code size()} обходит её всю, то есть каждая новая строка стоила тем дороже,
+	 * чем больше их уже ждёт.
+	 */
+	private static final AtomicInteger PENDING_SIZE = new AtomicInteger();
 
 	private static final int PENDING_LIMIT = 4_000;
 
@@ -1317,6 +1335,7 @@ public final class UnknownStrings {
 			if (row == null) {
 				return;
 			}
+			PENDING_SIZE.decrementAndGet();
 			recordNow(row[0], row[1], row[2]);
 		}
 	}
@@ -1330,7 +1349,8 @@ public final class UnknownStrings {
 		// Прочие (чат, заголовок, подсказка) приходят разово — им очередь
 		// не нужна, а немедленная запись честнее: она переживёт выход.
 		if (RENDERED_EVERY_FRAME.contains(source)) {
-			if (PENDING.size() < PENDING_LIMIT) {
+			if (PENDING_SIZE.get() < PENDING_LIMIT) {
+				PENDING_SIZE.incrementAndGet();
 				PENDING.add(new String[] { source, text, context });
 			}
 			return;
@@ -1699,7 +1719,8 @@ public final class UnknownStrings {
 		});
 	}
 
-	private static void flushAsync() {
+	/** Записать собранное, не задерживая игру. */
+	public static void flushAsync() {
 		Thread.ofVirtual().name("skyblockru-dump").start(UnknownStrings::flush);
 	}
 

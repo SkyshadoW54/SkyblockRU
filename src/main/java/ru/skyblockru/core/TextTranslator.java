@@ -906,16 +906,9 @@ public final class TextTranslator {
 
 
 
-		if (MISSES.size() < MISS_CACHE_LIMIT) {
-
-			MISSES.add(core);
-
-		}
-
-		if (generic != null && MISSES_TEMPLATE.size() < MISS_CACHE_LIMIT) {
-
-			MISSES_TEMPLATE.add(generic);
-
+		rememberMiss(MISSES, core);
+		if (generic != null) {
+			rememberMiss(MISSES_TEMPLATE, generic);
 		}
 
 		UnknownStrings.record(origin, plain, context);
@@ -925,6 +918,20 @@ public final class TextTranslator {
 	}
 
 
+
+	/**
+	 * Запомнить, что перевода нет.
+	 *
+	 * <p>⚠️ Память кончилась — начинаем заново, а не перестаём запоминать (24.12).
+	 * Раньше после 50 000 промахов (ники, чат — это один долгий вечер) новые строки
+	 * не запоминались вовсе, и каждая перебиралась заново на каждом кадре.
+	 */
+	private static void rememberMiss(Set<String> misses, String line) {
+		if (misses.size() >= MISS_CACHE_LIMIT) {
+			misses.clear();
+		}
+		misses.add(line);
+	}
 
 	/** Собирает новый Component из перевода целой строки. */
 
