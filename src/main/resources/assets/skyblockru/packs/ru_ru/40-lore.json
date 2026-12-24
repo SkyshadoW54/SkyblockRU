@@ -291,7 +291,8 @@
   "flames towards enemies, dealing up to {n}": "пламени во врагов: до {n} урона",
   "over {n} seconds.": "за {n} с.",
   "Punch the ground, damaging enemies in a": "Бьёт по земле и ранит врагов в",
-  "hexagon around you for {n} base Magic": "шестиугольнике вокруг: {n} базового Magic"
+  "hexagon around you for {n} base Magic": "шестиугольнике вокруг: {n} базового Magic",
+  "Except if:": "Кроме случая:"
  },
  "regex": [
   {
