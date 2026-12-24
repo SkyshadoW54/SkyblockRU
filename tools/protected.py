@@ -528,6 +528,11 @@ def collect_groups() -> dict[str, set[str]]:
             # применяется: настоящий Frosty остаётся защищённым.
             if name in AMBIGUOUS:
                 continue
+            # ⚠️ «Coal Collection» — не имя, а «коллекция Coal» (24.12): материал
+            # остаётся английским, слово «Collection» переводится. Одна такая
+            # подсветка в чате объявила порчей два верных перевода абзацев.
+            if name.endswith(" Collection"):
+                continue
             add("highlight", name)
 
     # ⚠️ Имя, встреченное двумя путями, принадлежит БОЛЕЕ ТОЧНОМУ источнику.
