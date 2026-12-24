@@ -1,0 +1,9 @@
+{
+	"schemaVersion": 1,
+	"id": "skyrubench",
+	"version": "1.0.0",
+	"name": "SkyblockRU bench",
+	"environment": "client",
+	"entrypoints": { "client": ["skyrubench.Bench"] },
+	"mixins": ["skyrubench.mixins.json"]
+}

@@ -1,0 +1,8 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "skyrubench.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": ["FrameMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

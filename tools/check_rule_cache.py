@@ -15,9 +15,17 @@
 и ответ с кэшем сверяется с ответом БЕЗ кэша (`Translator.clearRuleCache`
 перед каждым вызовом). Расхождение хоть на знак — поломка.
 
+⚠️ С 24.12 запоминаются и строки БЕЗ ЧИСЕЛ, и сторож спрашивает три вещи, на которых
+такая память может соврать:
+  1. та же строка из ДРУГОГО источника (словари с `only` отвечают по-разному);
+  2. КУСОК строки сразу после неё самой: правило переводит захваченный кусок
+     отдельным вопросом, на уровень глубже, и ответ там бывает короче;
+  3. сами строки без чисел — раньше в выборку шли только строки с «{n}».
+
 ⚠️ ПРОВЕРЕН НА УМЕНИЕ НАХОДИТЬ: без подсадки «молчит» и «ослеп» неотличимы.
-Ключ `--probe` ломает кэш нарочно (кладёт в него чужой перевод) — сторож
-обязан покраснеть.
+    python tools/check_rule_cache.py --probe
+ломает ключ кэша нарочно (`PLANTS`: забыт источник, забыта глубина) в копии
+исходника и ждёт расхождений на каждой подсадке. Прежний сторож обе пропускал.
 """
 import json
 import re
@@ -37,6 +45,37 @@ ROOT = Path(__file__).resolve().parent.parent
 CLASSES = ROOT / "versions" / "26.2" / "build" / "classes" / "java" / "main"
 RESOURCES = ROOT / "src" / "main" / "resources"
 DUMP = Path("C:/MultiMC/instances/26.2/.minecraft/config/skyblockru/dump/collected.json")
+
+SOURCE = ROOT / "src" / "main" / "java" / "ru" / "skyblockru" / "core" / "Translator.java"
+
+# Что сломать в копии исходника, чтобы проверить самого сторожа: (название, было, стало)
+PLANTS = [
+    ("ключ без источника",
+     "return place + origin + SEP + (shape == null ? source : shape);",
+     "return place + SEP + (shape == null ? source : shape);"),
+    ("ключ без глубины",
+     'String place = GROUP_DEPTH.get()[0] > 0 ? "" + SEP : "";',
+     'String place = "";'),
+]
+
+# ⚠️ ГЛУБИНУ на живых строках не проверить: пары «правило переводит кусок, кусок сам
+# попадает под правило, а внутри него слово из словаря» в дампе нет. Поэтому у сторожа
+# свой словарик. На верхнем уровне кусок переводится до конца («ВНУТРИ лист»), внутри
+# чужой строки — на уровень меньше («ВНУТРИ PROBELEAF one»), и оба ответа верны.
+PROBE_PACK = {
+    "id": "rule_cache_probe", "priority": 1,
+    "exact": {"PROBELEAF one": "лист", "PROBELEAF two": "лист"},
+    "regex": [{"p": "^PROBEOUTER (.+)$", "r": "СНАРУЖИ $1", "tg": True},
+              {"p": "^PROBEINNER (.+)$", "r": "ВНУТРИ $1", "tg": True}],
+}
+PROBE_LINES = [("item_lore", "PROBEOUTER PROBEINNER PROBELEAF one"),
+               ("item_lore", "PROBEINNER PROBELEAF one"),
+               ("item_lore", "PROBEINNER PROBELEAF two"),
+               ("item_lore", "PROBEOUTER PROBEINNER PROBELEAF two")]
+
+# Другой источник для той же строки — по кругу
+ORIGINS = ["item_lore", "tab", "scoreboard", "name_tag", "screen", "item_name"]
+PIECES = 5          # сколько кусков спрашиваем после строки
 
 # ⚠️ Числа берём РАЗНОЙ длины и с разделителем тысяч: подстановка обязана
 # пережить и «1», и «1,234,567» — именно на длине ломается резка по позициям.
@@ -128,25 +167,58 @@ def sample() -> list[tuple[str, str]]:
             if not isinstance(line, str) or "\t" in line or "\n" in line:
                 continue
             # ⚠️ В ДАМПЕ ЧИСЛА УЖЕ ОБОБЩЕНЫ в «{n}» — цифр там почти нет.
-            # Ищем строки с дыркой и подставляем в неё живые значения:
-            # именно такие строки и приходят от сервера каждый кадр.
-            if "{n}" not in line:
-                continue
+            # В дырку подставляем живые значения (`variants`): именно такие
+            # строки и приходят от сервера каждый кадр.
             rows.append((origin, line))
     return rows
 
 
+def pieces(line: str) -> list[str]:
+    """Хвосты и начала строки по пробелам — то, что правило могло захватить куском."""
+    at = [i for i, c in enumerate(line) if c == " "][:PIECES]
+    return [p for i in at for p in (line[i + 1:].strip(), line[:i].strip(" :")) if len(p) > 2]
+
+
 def variants(rows: list[tuple[str, str]]) -> list[tuple[str, str]]:
-    """К каждой строке — несколько значений числа."""
+    """Строка с несколькими числами, она же из другого источника и её куски — подряд."""
     out: list[tuple[str, str]] = []
-    for origin, line in rows:
-        for value in VALUES:
+    for at, (origin, line) in enumerate(rows):
+        for value in (VALUES if "{n}" in line else VALUES[:1]):
             out.append((origin, line.replace("{n}", value)))
+        shown = line.replace("{n}", VALUES[1])
+        other = ORIGINS[at % len(ORIGINS)]
+        out.append((other if other != origin else ORIGINS[(at + 1) % len(ORIGINS)], shown))
+        out.extend((origin, piece) for piece in pieces(shown))
     return out
 
 
+def plant(old: str, new: str, into: Path, cp: list[str]) -> None:
+    """Скомпилировать копию Translator с нарочной поломкой."""
+    text = SOURCE.read_bytes().decode("utf-8")
+    if text.count(old) != 1:
+        raise SystemExit(f"подсадка не легла: в исходнике {text.count(old)} мест «{old}»")
+    into.mkdir()
+    (into / SOURCE.name).write_bytes(text.replace(old, new).encode("utf-8"))
+    rc = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-cp",
+                         (";" if sys.platform == "win32" else ":").join([str(CLASSES), *cp]),
+                         "-d", str(into), str(into / SOURCE.name)],
+                        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if rc.returncode:
+        raise SystemExit("подсадка не собралась: " + rc.stderr[-800:])
+
+
 def main() -> int:
-    probe = "--probe" in sys.argv
+    if "--probe" in sys.argv:
+        missed = 0
+        for name, old, new in PLANTS:
+            print(f"=== подсадка: {name}")
+            missed += check((old, new)) == 0
+        print(f"\nподсадок {len(PLANTS)}, пропущено {missed}")
+        return 1 if missed else 0
+    return check(None)
+
+
+def check(planted: tuple[str, str] | None) -> int:
     cp = classpath()
     if cp is None:
         print("нет классов игры — сперва сборка")
@@ -155,6 +227,7 @@ def main() -> int:
     if not rows:
         print("дампа нет — проверять нечего")
         return 0
+    rows += PROBE_LINES
     print(f"строк для сверки: {len(rows)}")
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -165,6 +238,9 @@ def main() -> int:
         result = tmp / "out.txt"
         full = [str(CLASSES), str(RESOURCES), *cp]
         sep = ";" if sys.platform == "win32" else ":"
+        if planted:
+            plant(*planted, tmp / "planted", cp)
+            full.insert(0, str(tmp / "planted"))
         rc = subprocess.run(
             ["javac", "-encoding", "UTF-8", "-cp", sep.join(full),
              "-d", str(tmp), str(tmp / "RuleCacheRun.java")],
@@ -172,8 +248,11 @@ def main() -> int:
         if rc.returncode != 0:
             print(rc.stderr[-2000:])
             return 1
+        packs = tmp / "packs"
+        packs.mkdir()
+        (packs / "probe.json").write_text(json.dumps(PROBE_PACK, ensure_ascii=False), encoding="utf-8")
         args = ["java", "-Dstdout.encoding=UTF-8", "-cp", sep.join([str(tmp), *full]),
-                "RuleCacheRun", str(data), str(RESOURCES)]
+                "RuleCacheRun", str(data), str(packs)]
         args.append(str(result))
         rc = subprocess.run(args, capture_output=True, text=True, encoding="utf-8")
         if rc.returncode != 0:
