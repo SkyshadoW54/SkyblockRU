@@ -412,7 +412,7 @@ public final class TextTranslator {
 	private static Component byLines(Component source, String origin, String context) {
 		List<MutableComponent> lines = new ArrayList<>();
 		MutableComponent[] current = { Component.empty() };
-		source.visit((style, text) -> {
+		TextWalk.visit(source, (style, text) -> {
 			int start = 0;
 			while (true) {
 				int at = text.indexOf('\n', start);
@@ -1432,7 +1432,7 @@ public final class TextTranslator {
 	private static int scaleStart(Component source) {
 		List<String> texts = new ArrayList<>();
 		List<Style> styles = new ArrayList<>();
-		source.visit((style, text) -> {
+		TextWalk.visit(source, (style, text) -> {
 			if (!text.isEmpty()) {
 				texts.add(text);
 				styles.add(style);
@@ -1482,7 +1482,7 @@ public final class TextTranslator {
 	private static String firstPieceText(Component source) {
 		StringBuilder first = new StringBuilder();
 		boolean[] done = {false};
-		source.visit((style, text) -> {
+		TextWalk.visit(source, (style, text) -> {
 			if (!done[0] && !text.isEmpty()) {
 				first.append(text);
 				done[0] = true;
@@ -1497,7 +1497,7 @@ public final class TextTranslator {
 	private static MutableComponent copyFrom(Component source, int from) {
 		MutableComponent out = Component.empty();
 		int[] at = {0};
-		source.visit((style, text) -> {
+		TextWalk.visit(source, (style, text) -> {
 			if (!text.isEmpty()) {
 				int start = at[0];
 				int end = start + text.length();
@@ -1728,7 +1728,17 @@ public final class TextTranslator {
 
 		}
 
-		Style label = styleAt(source, firstLetter(plain));
+		// ⚠️ Цвет подписи — у её первого СЛОВА, а не у галочки перед ним (24.12):
+
+		// «§a✓ §7Wardrobe Slots: §c6» выходило зелёным целиком.
+
+		int lead = firstLetter(plain);
+
+		java.util.regex.Matcher word = WORD.matcher(plain).region(lead, Math.max(lead, colon));
+
+		int wordAt = LegacyText.hasCodes(plain) || !word.find() ? lead : word.start();
+
+		Style label = styleAt(source, wordAt);
 
 		Style value = styleAt(source, valueAt);
 
@@ -1766,7 +1776,17 @@ public final class TextTranslator {
 
 		MutableComponent out = Component.empty().setStyle(base);
 
-		out.append(Component.literal(translated.substring(0, split)).setStyle(label));
+		int from = 0;
+
+		if (wordAt > lead && split > wordAt && translated.startsWith(plain.substring(0, wordAt))) {
+
+			from = wordAt;    // значок перед подписью перешёл дословно — цвет у него свой
+
+			out.append(Component.literal(translated.substring(0, from)).setStyle(styleAt(source, lead)));
+
+		}
+
+		out.append(Component.literal(translated.substring(from, split)).setStyle(label));
 
 		out.append(restyleFromSource(translated.substring(split), source, value));
 
@@ -1802,7 +1822,7 @@ public final class TextTranslator {
 
 		int[] seen = {0};
 
-		source.visit((style, text) -> {
+		TextWalk.visit(source, (style, text) -> {
 
 			if (found[0] == null && seen[0] + text.length() > index && !text.isBlank()) {
 
@@ -1842,7 +1862,7 @@ public final class TextTranslator {
 
 		Set<String> seen = new HashSet<>();
 
-		source.visit((style, text) -> {
+		TextWalk.visit(source, (style, text) -> {
 
 			String core = text.strip();
 
@@ -1898,7 +1918,7 @@ public final class TextTranslator {
 
 		Set<TextColor> colors = new HashSet<>();
 
-		source.visit((style, text) -> {
+		TextWalk.visit(source, (style, text) -> {
 
 			if (!text.isBlank() && style.getColor() != null) {
 
@@ -2064,11 +2084,17 @@ public final class TextTranslator {
 
 	private static Style firstStyle(Component source) {
 
-		Style[] found = {Style.EMPTY};
+		Style[] found = {null, null};
 
-		source.visit((style, text) -> {
+		TextWalk.visit(source, (style, text) -> {
 
-			if (!text.isBlank()) {
+			if (found[1] == null && !text.isBlank()) {
+
+				found[1] = style;
+
+			}
+
+			if (hasLetter(text)) {
 
 				found[0] = style;
 
@@ -2080,7 +2106,41 @@ public final class TextTranslator {
 
 		}, Style.EMPTY);
 
-		return found[0];
+		return found[0] != null ? found[0] : found[1] != null ? found[1] : Style.EMPTY;
+
+	}
+
+	/** Слово, а не хвост числа: «7k», «1.2M» — числа. */
+
+	private static final java.util.regex.Pattern WORD =
+
+			java.util.regex.Pattern.compile("\\p{L}{2}|(?<![0-9.,])\\p{L}");
+
+
+
+	/** Знаки предложения идут цветом описания: «Requires » красным, имя зелёным, «.» снова красным. */
+
+	private static final java.util.regex.Pattern SENTENCE_MARK = java.util.regex.Pattern.compile("[.,!?:;]+");
+
+
+
+	/**
+
+	 * Есть ли в куске слово. Цвет перевода задают СЛОВА и знаки предложения: значок, скобка и число
+
+	 * переходят в перевод дословно и несут свой цвет сами ({@link #coloredRuns}).
+
+	 *
+
+	 * <p>⚠️ Живой случай (24.12): «§7⏣ §aYour Island» на боковой панели — серый значок и
+
+	 * зелёное место, кусков поровну, ничья решалась в пользу серого, и «Твой остров» выходил серым.
+
+	 */
+
+	private static boolean hasLetter(String text) {
+
+		return WORD.matcher(LegacyText.strip(text)).find();
 
 	}
 
@@ -2136,7 +2196,7 @@ public final class TextTranslator {
 
 		int[] hidden = {0};
 
-		source.visit((style, text) -> {
+		TextWalk.visit(source, (style, text) -> {
 
 			String core = text.strip();
 
@@ -2260,7 +2320,7 @@ public final class TextTranslator {
 
 		int[] head = {0};
 
-		source.visit((style, text) -> {
+		TextWalk.visit(source, (style, text) -> {
 
 			String core = text.strip();
 
@@ -2277,6 +2337,12 @@ public final class TextTranslator {
 			}
 
 			total[0] += core.length();
+
+			if (!hasLetter(core) && !SENTENCE_MARK.matcher(core).matches()) {
+
+				return Optional.empty();
+
+			}
 
 			chars.merge(style.getColor(), core.length(), Integer::sum);
 
@@ -2308,7 +2374,7 @@ public final class TextTranslator {
 
 		Style[] found = {first};
 
-		source.visit((style, text) -> {
+		TextWalk.visit(source, (style, text) -> {
 
 			if (!text.isBlank() && dominant.equals(style.getColor())) {
 
@@ -2448,7 +2514,7 @@ public final class TextTranslator {
 
 		Set<ClickEvent> seen = new HashSet<>();
 
-		source.visit((style, text) -> {
+		TextWalk.visit(source, (style, text) -> {
 
 			if (style.getClickEvent() != null) {
 
@@ -2472,7 +2538,7 @@ public final class TextTranslator {
 
 		Style[] found = {null};
 
-		source.visit((style, text) -> {
+		TextWalk.visit(source, (style, text) -> {
 
 			if (style.getClickEvent() != null || style.getHoverEvent() != null) {
 

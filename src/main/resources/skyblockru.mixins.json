@@ -10,11 +10,11 @@
 		"ContainerTitleMixin",
 		"DeferredTooltipMixin",
 		"EntityRendererMixin",
-		"GuiMixin",
 		"HudMixin",
 		"PlayerTabOverlayMixin",
 		"ScreenMixin",
 		"TooltipBackgroundMixin",
+		"TooltipLinesMixin",
 		"TooltipSideMixin"
 	],
 	"injectors": {

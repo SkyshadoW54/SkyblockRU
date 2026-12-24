@@ -1,11 +1,8 @@
 package ru.skyblockru.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.scores.Objective;
-import net.minecraft.world.scores.Scoreboard;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -94,12 +91,16 @@ public abstract class PlayerTabOverlayMixin {
 	 * именно её (проверено по байткоду — {@code method_1918} в TabListData),
 	 * и мы снова подменили бы ему данные.
 	 *
+	 * <p>⚠️ МЕТОДОВ ДВА: в 26.4 рисование списка вынесено из {@code extractRenderState} в
+	 * {@code extractContents}, которого раньше не было. Mixin берёт тот, что есть. Шапка с
+	 * подвалом висят на {@code extractRenderState} и там: он зовёт {@code extractContents}.
+	 *
 	 * <p>⚠️ ПИНГ ЧИСЛОМ ЗДЕСЬ ПОКАЗЫВАТЬ НЕЛЬЗЯ — пробовали 05.08, убрано.
 	 * Hypixel рисует свои панели через записи игроков-пустышек: у них
 	 * задержка 1 мс, и число повисло на КАЖДОЙ строке экрана, включая
 	 * заголовки колонок. Отличить настоящего игрока в этой точке нечем.
 	 */
-	@ModifyExpressionValue(method = "extractRenderState",
+	@ModifyExpressionValue(method = {"extractRenderState", "extractContents"},
 			at = @At(value = "INVOKE",
 					target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;"
 							+ "getNameForDisplay(Lnet/minecraft/client/multiplayer/PlayerInfo;)"
@@ -126,9 +127,7 @@ public abstract class PlayerTabOverlayMixin {
 	}
 
 	@Inject(method = "extractRenderState", at = @At("HEAD"))
-	private void skyblockru$applyTranslation(GuiGraphicsExtractor extractor, int width,
-	                                         Scoreboard scoreboard, Objective objective,
-	                                         CallbackInfo info) {
+	private void skyblockru$applyTranslation(CallbackInfo info) {
 		boolean active = RuConfig.get().enabled
 				&& RuConfig.get().targets.tabList
 				&& Hypixel.isActive();
@@ -169,9 +168,7 @@ public abstract class PlayerTabOverlayMixin {
 
 	/** Возвращает полям оригинал: подмена нужна была только экрану. */
 	@Inject(method = "extractRenderState", at = @At("RETURN"))
-	private void skyblockru$restore(GuiGraphicsExtractor extractor, int width,
-	                                Scoreboard scoreboard, Objective objective,
-	                                CallbackInfo info) {
+	private void skyblockru$restore(CallbackInfo info) {
 		if (this.skyblockru$rawHeader != null) {
 			this.header = this.skyblockru$rawHeader;
 		}

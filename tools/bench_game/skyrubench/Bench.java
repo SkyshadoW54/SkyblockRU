@@ -48,7 +48,7 @@ import java.util.Set;
  *
  * <p>Запускает {@code tools/bench_game.py}; сам мод ни к чему не подключается. Режим — в
  * свойстве {@code bench.mode}: {@code fps}, {@code tips} (вывод всех подсказок),
- * {@code profile} (профиль JFR).
+ * {@code profile} (профиль JFR), {@code look} (снимки экрана).
  *
  * <p>⚠️ Мод включаем и выключаем ВПЕРЕМЕШКУ, раундами по несколько секунд: ноутбук греется,
  * чанки догружаются, и два отдельных запуска сравнивали бы не мод, а погоду.
@@ -69,7 +69,7 @@ public class Bench implements ClientModInitializer {
 	record Row(String src, String[][] pieces) {
 	}
 
-	private enum Step { MENU, LOADING, SETTLING, MEASURING, TOOLTIPS, DONE }
+	private enum Step { MENU, LOADING, SETTLING, MEASURING, TOOLTIPS, LOOK, DONE }
 
 	private static final List<Row> TAG_ROWS = new ArrayList<>();
 	private static final List<Row> PANEL_ROWS = new ArrayList<>();
@@ -201,6 +201,10 @@ public class Bench implements ClientModInitializer {
 					placed = true;
 					placeScene(client);
 				}
+				if (MODE.equals("look") && passed > 9_000_000_000L) {
+					go(Step.LOOK, now);
+					return;
+				}
 				// ⚠️ Фигуры прошлых запусков догружаются вместе с чанками. Без уборки сцена
 				// с каждым запуском тяжелела, и 132 FPS за вечер превратились в 61.
 				if (swept < 3 && passed > (10 + 5L * swept) * 1_000_000_000L) {
@@ -245,6 +249,11 @@ public class Bench implements ClientModInitializer {
 			}
 			case TOOLTIPS -> {
 				if (Tips.frames(client, now, took)) {
+					finish(client);
+				}
+			}
+			case LOOK -> {
+				if (Look.frames(client, now)) {
 					finish(client);
 				}
 			}
@@ -328,7 +337,6 @@ public class Bench implements ClientModInitializer {
 						y - 5 + random.nextDouble() * 9, 9 + random.nextDouble() * 26);
 				stand.setNoGravity(true);
 				stand.setInvisible(true);
-				stand.setInvulnerable(true);
 				stand.setCustomName(build(TAG_ROWS.get(i % TAG_ROWS.size()), -1));
 				stand.setCustomNameVisible(true);
 				OURS.add(stand);
@@ -339,7 +347,6 @@ public class Bench implements ClientModInitializer {
 				Mannequin person = Mannequin.create(EntityTypes.MANNEQUIN, level);
 				person.snapTo(-13 + random.nextDouble() * 26, y - 6, 8 + random.nextDouble() * 24, 180f, 0f);
 				person.setNoGravity(true);
-				person.setInvulnerable(true);
 				OURS.add(person);
 				level.addFreshEntity(person);
 			}

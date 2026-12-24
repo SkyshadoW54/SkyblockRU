@@ -72,10 +72,10 @@ def our_jar(game: str) -> Path | None:
     """Наш мод под нужную версию игры — из папки раздачи."""
     if not RELEASE.exists():
         return None
-    # «1.21.11» -> суффикс «+1.21.11»; ветка 26.x собирается как «+26.2».
-    branch = "26.2" if game.startswith("26.") else game
-    found = sorted(RELEASE.glob(f"skyblockru-*+{branch}.jar"))
-    return found[-1] if found else None
+    # ⚠️ По диапазону ИЗ jar, а не по имени: 26.4.1 играет на jar «+26.4»
+    # (до 24.12 тут вся ветка 26.x получала jar 26.2, и в 26.3 он не грузился).
+    import pack
+    return pack.jar_for(game, sorted(RELEASE.glob("skyblockru-*.jar"), key=lambda p: p.stat().st_mtime))
 
 
 def write_instance(folder: Path, game: str, loader: str, title: str) -> None:

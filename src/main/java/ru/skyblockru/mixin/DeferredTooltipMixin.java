@@ -13,7 +13,7 @@ import ru.skyblockru.core.WikiPanel;
  * <p>Подсказку предмета игра не рисует сразу, а откладывает
  * ({@code setTooltipForNextFrame}) и выводит в {@code extractDeferredElements}:
  * {@code nextStratum()}, затем отложенная подсказка (проверено javap: 26.2,
- * 26.1.2; в 1.21.11 тот же метод зовётся {@code renderDeferredElements}).
+ * 26.3, 26.4).
  * Новый слой ложится поверх ВСЕГО нарисованного раньше — поэтому справка,
  * нарисованная при построении подсказки, при наложении пряталась под неё
  * (11.10, сборка SkyBlock Enhanced).

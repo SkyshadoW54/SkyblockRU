@@ -85,7 +85,7 @@ FORBIDDEN = {
     # getFormattedName). У skyblock-api CurrencyAPI ищет `^(Purse|Piggy): `,
     # получал «Кошелёк: …» — и счётчик монет Custom Scoreboard замирал.
     # Переводить панель надо в ОТРИСОВКЕ: лямбда displayScoreboardSidebar
-    # (HudMixin/GuiMixin -> OverlayHooks.sidebarLine).
+    # (HudMixin -> OverlayHooks.sidebarLine).
     "ownerName":
         "строку панели читают skyblock-api (McClient.getScoreboard) и MarketGuard "
         "(ProfileResolver); переводить надо в лямбде displayScoreboardSidebar",

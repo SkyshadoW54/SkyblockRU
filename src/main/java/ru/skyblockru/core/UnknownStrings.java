@@ -718,11 +718,11 @@ public final class UnknownStrings {
 				out.append(LINE_SEP);
 			}
 			StringBuilder row = new StringBuilder();
-			line.visit((style, text) -> {
+			TextWalk.visit(line, (style, text) -> {
 				if (text.isEmpty()) {
 					return java.util.Optional.empty();
 				}
-				LegacyText.parse(text, style).visit((inner, part) -> {
+				TextWalk.visit(LegacyText.parse(text, style), (inner, part) -> {
 					if (part.isEmpty()) {
 						return java.util.Optional.empty();
 					}

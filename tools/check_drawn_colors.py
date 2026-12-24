@@ -11,18 +11,23 @@
 
 Как: каждая подсказка живого дампа (`dump/paragraph-colors.json`, настоящие цвета)
 проходит весь абзацный путь мода (`Paragraphs.applyWith`) С ЯЗЫКОМ КЛИЕНТА, в
-обычном режиме и в full. Два правила, оба точные, без порогов:
+обычном режиме и в full; строки по одной, панель, таб, полоса и надписи над мобами —
+через `TextTranslator.translate`. Три правила, все точные, без порогов:
 
   РАЗМЕТКА   перевод с §-кодами нарисован ровно теми цветами, что в нём записаны.
              Исключение — строка-заголовок целиком: её цвет мод берёт у сервера.
   ОПИСАНИЕ   первое слово под заголовком («Protection V» / «Grants…») того же
              цвета, что первое слово под этим заголовком у Hypixel.
 
+  СТРОКА     все слова строки у Hypixel одного цвета — такими и нарисованы. Значок
+             и число не слово: «§7⏣ §aYour Island» выходило серым «Твой остров»
+             (24.12), «§a✓ §7Wardrobe Slots: §c6» — зелёным.
+
 Второе правило ловит и плоские переводы, и собранные из секций; первое — любую
 потерю цвета при резке, на любом слове и любом цвете.
 
 ⚠️ Чего НЕ видит: неверную РАЗМЕТКУ (это `check_color_markup`, `screen_audit`) и
-строки вне абзацев (переводятся построчно).
+строки, где слова разных цветов.
 
   python tools/check_drawn_colors.py            сторож (≈40 с)
   python tools/check_drawn_colors.py --show 30  больше примеров
@@ -48,6 +53,10 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ROOT = Path(__file__).resolve().parent.parent
 CLASSES = ROOT / "versions" / "26.2" / "build" / "classes" / "java" / "main"
 LIVE = Path("C:/MultiMC/instances/26.2/.minecraft/config/skyblockru/dump/paragraph-colors.json")
+CODES = dict(zip("0123456789abcdef", ("black dark_blue dark_green dark_aqua dark_red dark_purple gold gray "
+                                      "dark_gray blue green aqua red light_purple yellow white").split()))
+# слово, а не хвост числа: «7k», «4д 12ч» — числа (то же правило, что WORD в TextTranslator)
+WORD = re.compile(r"[^\W\d_]{2}|(?<![0-9.,])(?<![0-9.,] )[^\W\d_]")
 L, P, Q = "\x01", "\x02", "\x03"
 
 JAVA = r'''
@@ -136,6 +145,77 @@ public class DrawnColors {
 '''
 
 
+LINE_JAVA = JAVA[:JAVA.index("        Method key = ")].replace("class DrawnColors", "class DrawnLines") + r'''
+        RuConfig.get().dumpUntranslated = false;
+        StringBuilder out = new StringBuilder();
+        for (String row : Files.readAllLines(Path.of(a[1]), StandardCharsets.UTF_8)) {
+            String[] c = row.split("\t", 2);
+            MutableComponent m = Component.empty();
+            for (String p : c[1].split(P, -1)) {
+                int at = p.indexOf(Q);
+                Style s = at == 0 ? Style.EMPTY
+                        : Style.EMPTY.withColor(TextColor.parseColor(p.substring(0, at)).result().orElse(null));
+                m.append(Component.literal(p.substring(at + 1)).setStyle(s));
+            }
+            Component got = TextTranslator.translate(m, c[0]);
+            out.append(got == m ? "=" : "T").append(dump(got)).append("\n");
+        }
+        Files.writeString(Path.of(a[2]), out.toString(), StandardCharsets.UTF_8);
+    }
+}
+'''
+
+
+def lines_of(cases: list[dict]) -> list[dict]:
+    """Разные строки дампа: подсказки (с настоящими цветами и из preview) и панель с табом и мобами."""
+    rows: dict[str, dict] = {}
+    add = lambda source, pieces: rows.setdefault(source + json.dumps(pieces, ensure_ascii=False),  # noqa: E731
+                                                 {"source": source, "pieces": pieces})
+    for case in cases:
+        for line in case["lines"]:
+            add("item_lore", line)
+    fill = lambda t: t.replace("{n}", "7").replace("{s}", "Steve")  # noqa: E731
+    for name, key in (("preview.json", "before"), ("panel-colors.json", "pieces")):
+        if not (LIVE.parent / name).exists():
+            continue
+        for case in json.loads((LIVE.parent / name).read_text(encoding="utf-8"))["cases"]:
+            for line in case[key] if key == "before" else [case[key]]:
+                if line:
+                    add(case.get("source") if key == "pieces" else "item_lore",
+                        [((c or "").split("+")[0], fill(t)) for c, t in line])
+    return list(rows.values())
+
+
+def words(pieces) -> dict[str, str]:
+    """цвет -> первое слово этого цвета; §-коды внутри куска учтены, как их рисует игра"""
+    out: dict[str, str] = {}
+    for color, text in pieces:
+        color = "white" if color in (None, "", "-") else color
+        now = color
+        for part in re.split("(§.)", text):
+            if re.fullmatch("§.", part):
+                now = CODES.get(part[1], color if part[1] == "r" else now)
+            elif WORD.search(part):
+                out.setdefault(now, re.search(r"\w*" + WORD.pattern + r"\w*", part).group())
+    return out
+
+
+def judge_line(source: list, got: list) -> tuple[str, str, str] | None:
+    """(слово, должно быть, нарисовано), если слова одноцветной строки сменили цвет."""
+    need, have = words(source), words(got)
+    odd = [c for c in have if c not in need]
+    return (have[odd[0]], next(iter(need)), odd[0]) if len(need) == 1 and odd else None
+
+
+def draw_lines(lines: list[dict], mode: str, classes: Path, cp: list[str]) -> list[tuple]:
+    """[(перевёл ли мод, [(цвет, текст)])] — построчный путь, `TextTranslator.translate`."""
+    clean = lambda s: s.replace("\t", " ").replace("\n", " ")  # noqa: E731
+    rows = run_java("DrawnLines", LINE_JAVA, "\n".join(
+        c["source"] + "\t" + P.join((k or "") + Q + clean(x) for k, x in c["pieces"]) for c in lines), mode, classes, cp)
+    assert len(rows) == len(lines), "стенд вернул не все строки"
+    return [(r[:1] == "T", [tuple(x.split(Q, 1)) for x in r.split(P)[1:]]) for r in rows]
+
+
 def live() -> tuple[list[dict], int]:
     """Подсказки дампа: строки из кусков (цвет, текст). Границы строк — по пробелам ключа."""
     data = json.loads(LIVE.read_text(encoding="utf-8"))
@@ -163,33 +243,48 @@ def live() -> tuple[list[dict], int]:
     return out, lost
 
 
-def draw(cases: list[dict], mode: str, classes: Path, cp: list[str]) -> list[tuple]:
-    """[(разметка [(цвет, текст)], размечен ли, [(наша ли строка, [(цвет, текст)])])]"""
+def run_java(name: str, source: str, rows: str, mode: str, classes: Path, cp: list[str],
+             probe: dict | None = None) -> list[str]:
+    """Гоняет стенд `name` на классах мода и языке клиента; строка на входе — строка на выходе."""
     with tempfile.TemporaryDirectory(prefix="drawn_colors_") as tmp:
         t = Path(tmp)
         (t / "user").mkdir()
-        (t / "DrawnColors.java").write_text(JAVA, encoding="utf-8")
-        clean = lambda s: s.replace("\t", " ").replace("\n", " ")  # noqa: E731
-        (t / "in.tsv").write_text("\n".join(
-            clean(c["item"]) + "\t" + L.join(P.join(k + Q + clean(x) for k, x in line) for line in c["lines"])
-            for c in cases), encoding="utf-8")
+        if probe:
+            (t / "user" / "00-draw-probe.json").write_text(json.dumps(
+                {"id": "draw-probe", "priority": 0, "only": ["item_lore"], "paragraphs": probe},
+                ensure_ascii=False), encoding="utf-8")
+        (t / f"{name}.java").write_text(source, encoding="utf-8")
+        (t / "in.tsv").write_text(rows, encoding="utf-8")
         (t / "lang.tsv").write_text("\n".join(
-            f"{k}\t{clean(v)}" for k, v in status.vanilla_lang().items()), encoding="utf-8")
+            f"{k}\t" + v.replace("\t", " ").replace("\n", " ") for k, v in status.vanilla_lang().items()),
+            encoding="utf-8")
         full = ";".join([str(t), str(classes), str(pl.RESOURCES), *cp])
-        for cmd in (["javac", "-encoding", "UTF-8", "-cp", full, "-d", str(t), str(t / "DrawnColors.java")],
-                    ["java", "-Xmx2g", "-cp", full, "DrawnColors", str(t / "user"), str(t / "in.tsv"),
+        for cmd in (["javac", "-encoding", "UTF-8", "-cp", full, "-d", str(t), str(t / f"{name}.java")],
+                    ["java", "-Xmx2g", "-cp", full, name, str(t / "user"), str(t / "in.tsv"),
                      str(t / "out.tsv"), str(t / "lang.tsv"), mode]):
             done = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
             if done.returncode:
                 raise SystemExit("стенд упал:\n" + done.stderr[-3000:])
-        pieces = lambda s: [tuple(x.split(Q, 1)) for x in s.split(P)[1:]]  # noqa: E731
-        out = []
-        for row in (t / "out.tsv").read_text(encoding="utf-8").split("\n"):
-            if row:
-                want, marked, got = row.split("\t")
-                out.append((pieces(want), marked == "1", [(x[:1] == "M", pieces(x)) for x in got.split(L)]))
-        assert len(out) == len(cases), "стенд вернул не все случаи"
-        return out
+        return [row for row in (t / "out.tsv").read_text(encoding="utf-8").split("\n") if row]
+
+
+def draw(cases: list[dict], mode: str, classes: Path, cp: list[str],
+         probe: dict | None = None) -> list[tuple]:
+    """[(разметка [(цвет, текст)], размечен ли, [(наша ли строка, [(цвет, текст)])])]
+
+    `probe` — свои абзацы стенда («ключ» → перевод): ими сторожа подсаживают беду.
+    """
+    clean = lambda s: s.replace("\t", " ").replace("\n", " ")  # noqa: E731
+    rows = run_java("DrawnColors", JAVA, "\n".join(
+        clean(c["item"]) + "\t" + L.join(P.join(k + Q + clean(x) for k, x in line) for line in c["lines"])
+        for c in cases), mode, classes, cp, probe)
+    pieces = lambda s: [tuple(x.split(Q, 1)) for x in s.split(P)[1:]]  # noqa: E731
+    out = []
+    for row in rows:
+        want, marked, got = row.split("\t")
+        out.append((pieces(want), marked == "1", [(x[:1] == "M", pieces(x)) for x in got.split(L)]))
+    assert len(out) == len(cases), "стенд вернул не все случаи"
+    return out
 
 
 def glyphs(pieces) -> list[tuple[str, str]]:
@@ -280,7 +375,22 @@ def selftest() -> int:
         if found != expect:
             bad += 1
             print(f"  ПОДСАДКА не сошлась: {name}: {found}, ждали {expect}")
-    print(f"подсадка: {len(cases)} случаев, не сошлось {bad}")
+    place = [("gray", "\ue067 "), ("green", "Your Isla"), ("green", "§p"), ("green", "nd")]
+    rows = [("серый «Твой остров» у зелёного места", place, [("gray", "\ue067 Твой остров")], "green"),
+            ("верный цвет места", place, [("gray", "\ue067 "), ("green", "Твой остров")], None),
+            ("подпись цветом галочки", [("green", "✓ "), ("gray", "Slots: "), ("red", "6")],
+             [("green", "✓ Ячейки: "), ("red", "6")], "gray"),
+            ("цвет §-кодом внутри перевода", [("red", "Dungeon Hub")], [("white", "§cХаб подземелий")], None),
+            ("«ч» — часть числа", [("gray", "Starts in: "), ("yellow", "4d 12h")],
+             [("gray", "Начало через: "), ("yellow", "4 д 12 ч")], None),
+            ("слова двух цветов — не наше дело", [("gold", "GOLD "), ("gray", "medals")],
+             [("gold", "ЗОЛОТЫЕ медали")], None)]
+    for name, was, now, expect in rows:
+        found = judge_line(was, now)
+        if (found and found[1]) != expect:
+            bad += 1
+            print(f"  ПОДСАДКА не сошлась: {name}: {found}, ждали {expect}")
+    print(f"подсадка: {len(cases) + len(rows)} случаев, не сошлось {bad}")
     return bad
 
 
@@ -321,6 +431,23 @@ def main() -> int:
             _, case, got = items[0]
             print(f"         {case['item']}: " + " / ".join(
                 "".join(f"[{c}]{t}" for c, t in ps) for _, ps in got)[:330])
+    lines = lines_of(cases)
+    with cf.ThreadPoolExecutor(2) as pool:
+        single = dict(zip(("обычный", "full"), pool.map(
+            lambda m: draw_lines(lines, m, args.classes.resolve(), cp), ("plain", "full"))))
+    for mode, rows in single.items():
+        found = collections.defaultdict(list)
+        for line, (ours, got) in zip(lines, rows):
+            odd = judge_line(line["pieces"], got) if ours else None
+            if odd:
+                found[(line["source"], odd[1], odd[2])].append((odd[0], got))
+        count = sum(map(len, found.values()))
+        total += count
+        print(f"\n=== режим {mode}: разных строк {len(lines)}, переведено {sum(o for o, _ in rows)}, "
+              f"цвет слов сменился у {count}")
+        for (source, need, have), items in sorted(found.items(), key=lambda x: -len(x[1]))[:args.show]:
+            print(f"  {len(items):5}  строка ({source}): {need} -> {have}   «{items[0][0]}»: "
+                  + "".join(f"[{c}]{t}" for c, t in items[0][1])[:200])
     print(f"\nСЛОМАНО: {total}" + (" — цвет слов на экране не тот" if total else " — слова нарисованы своим цветом"))
     return 1 if total else 0
 

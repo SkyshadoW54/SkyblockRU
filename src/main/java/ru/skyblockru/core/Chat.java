@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
  * сигнатура, а не имя.
  *
  * <pre>
- *   26.1+      player.sendSystemMessage(Component)
+ *   26.x       player.sendSystemMessage(Component)
  *   1.21.x     player.displayClientMessage(Component, boolean)
  * </pre>
  *

@@ -44,6 +44,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GATE = ROOT / "src" / "main" / "java" / "ru" / "skyblockru" / "mixin" / "MixinGate.java"
 LOOM = Path.home() / ".gradle" / "caches" / "fabric-loom" / "minecraftMaven"
+CLIENTS = Path("C:/MultiMC/libraries/com/mojang/minecraft")
 
 # «ru.skyblockru.mixin.HudMixin», new String[] {"net.minecraft.client.gui.Hud", "setOverlayMessage"}
 ENTRY = re.compile(
@@ -106,7 +107,21 @@ def game_jars() -> list[tuple[str, Path]]:
         key = version.group(1)
         if named > best.get(key, (0, jar))[0] or key not in best:
             best[key] = (named, jar)
+    # ⚠️ Один наш jar едет и на версии, под которые НЕ собирали (26.4 -> 26.4.1),
+    # и в кэше Loom их нет. С 26.1 игра поставляется необфусцированной, поэтому
+    # годится официальный клиент, скачанный MultiMC.
+    for jar in sorted(CLIENTS.glob("*/minecraft-*-client.jar")):
+        version = jar.parent.name
+        if version not in best and re.fullmatch(r"\d+(\.\d+)+", version) \
+                and tuple(map(int, version.split("."))) >= (26, 1):
+            best[version] = (0, jar)
     return sorted((v, jar) for v, (_, jar) in best.items())
+
+
+def supported(game: str) -> bool:
+    """Едет ли на эту версию игры хоть одна наша сборка (снятые версии в кэше остаются)."""
+    import pack
+    return any(pack.in_range(game, built_range(v) or f"~{v}") for v, _ in declared_versions())
 
 
 def deobfuscated(jar: Path) -> bool:
@@ -158,6 +173,26 @@ IMPORT = re.compile(r"^import\s+([\w.]+);", re.M)
 MIXIN_DIR = ROOT / "src" / "main" / "java" / "ru" / "skyblockru" / "mixin"
 
 
+def live_source(path: Path) -> str:
+    """Исходник без комментариев: в них лежат javadoc и ветки Stonecutter для ДРУГИХ версий."""
+    body = BLOCK_COMMENT.sub("", path.read_text(encoding="utf-8"))
+    return re.sub(r"(?m)^\s*//.*$", "", body)
+
+
+def missing_methods(body: str, text: str, name: str, cls: str) -> list[str]:
+    """Перехваты, которым в классе не нашлось НИ ОДНОГО метода из перечисленных.
+
+    `method = {"a", "b"}` — «какой есть»: на 26.2 рисует `extractRenderState`, с 26.4 —
+    `extractContents`. Mixin пропускает отсутствующий и падает, только если нет ни одного.
+    """
+    out = []
+    for inj in injectors(body):
+        names = [m.partition("(")[0] for m in inj["methods"] if m != "<init>"]
+        if names and not any(re.search(rf"(?<![\w$]){re.escape(n)}\s*\(", text) for n in names):
+            out.append(f"{name}: {cls.split('.')[-1]}#{' | '.join(names)}")
+    return out
+
+
 def check_all_targets(javap: str, jars: list[tuple[str, Path]]) -> int:
     """
     ВСЕ строковые цели миксинов против байткода игры.
@@ -176,7 +211,7 @@ def check_all_targets(javap: str, jars: list[tuple[str, Path]]) -> int:
         return 0
     targets = []
     for src in sorted(MIXIN_DIR.glob("*Mixin.java")):
-        body = src.read_text(encoding="utf-8")
+        body = live_source(src)
         imports = {i.rsplit(".", 1)[-1]: i for i in IMPORT.findall(body)}
         match = TARGET_STR.search(body)
         cls = match.group(1) if match else None
@@ -184,8 +219,7 @@ def check_all_targets(javap: str, jars: list[tuple[str, Path]]) -> int:
             match = TARGET_CLASS.search(body)
             cls = imports.get(match.group(1), match.group(1)) if match else None
         if cls:
-            methods = sorted(set(method_names(body)))
-            targets.append((src.stem, cls, methods))
+            targets.append((src.stem, cls, body))
 
     # ⚠️ Цели берём ИЗ ИСХОДНИКОВ АКТИВНОЙ версии, а для остальных — из того,
     # что Stonecutter развернул при сборке (`versions/<v>/build/generated`).
@@ -205,18 +239,14 @@ def check_all_targets(javap: str, jars: list[tuple[str, Path]]) -> int:
         return 0
 
     missing = []
-    for name, cls, methods in targets:
-        text = dump(javap, jar, cls)
+    for name, cls, body in targets:
+        text = dump_private(javap, jar, cls)
         if text is None:
             continue          # класса нет — это забота привратника выше
-        for method in methods:
-            if method == "<init>":
-                continue
-            if not re.search(rf"\b{re.escape(method)}\s*\(", text):
-                missing.append(f"{name}: {cls.split('.')[-1]}#{method}")
+        missing += missing_methods(body, text, name, cls)
 
     # ⚠️ Цели миксина, отключённого привратником, искать незачем: на 26.2
-    # это `GuiMixin`, и его методов там нет ПО ЗАМЫСЛУ.
+    # это был `GuiMixin` (снят с 26.1), и его методов там не было ПО ЗАМЫСЛУ.
     gated = {mixin.split(".")[-1] for mixin, _cls, _method in gate_map()}
     missing = [row for row in missing if row.split(":")[0] not in gated]
 
@@ -282,11 +312,11 @@ def gate_asks_runtime(version: str, active: str | None) -> bool | None:
     return "hasMethod(" in BLOCK_COMMENT.sub("", body.group(0))
 
 
-def targets_from(directory: Path) -> list[tuple[str, str, list[str]]]:
-    """Цели миксинов из папки с исходниками: (миксин, класс, методы)."""
+def targets_from(directory: Path) -> list[tuple[str, str, str]]:
+    """Цели миксинов из папки с исходниками: (миксин, класс, живой исходник)."""
     out = []
     for src in sorted(directory.glob("*Mixin.java")):
-        body = src.read_text(encoding="utf-8")
+        body = live_source(src)
         imports = {i.rsplit(".", 1)[-1]: i for i in IMPORT.findall(body)}
         match = TARGET_STR.search(body)
         cls = match.group(1) if match else None
@@ -294,8 +324,7 @@ def targets_from(directory: Path) -> list[tuple[str, str, list[str]]]:
             match = TARGET_CLASS.search(body)
             cls = imports.get(match.group(1), match.group(1)) if match else None
         if cls:
-            methods = sorted(set(method_names(body)))
-            out.append((src.stem, cls, methods))
+            out.append((src.stem, cls, body))
     return out
 
 
@@ -306,7 +335,7 @@ def shadow_fields(directory: Path) -> list[tuple[str, str, list[str]]]:
     """Теневые ПОЛЯ миксинов: (миксин, целевой класс, поля)."""
     out = []
     for src in sorted(directory.glob("*Mixin.java")):
-        body = src.read_text(encoding="utf-8")
+        body = live_source(src)
         imports = {i.rsplit(".", 1)[-1]: i for i in IMPORT.findall(body)}
         match = TARGET_STR.search(body)
         cls = match.group(1) if match else None
@@ -340,15 +369,24 @@ def check_shadow(javap: str, jars: list[tuple[str, Path]], active: str | None) -
     ⚠️ `javap -p` печатает ТОЛЬКО собственные члены класса, унаследованные
     не показывает, — это ровно тот вопрос, который задаёт Mixin.
     """
-    if not active:
-        return 0
-    jar = dict(jars).get(active)
-    if not jar or not deobfuscated(jar):
-        return 0
-    watched = shadow_fields(MIXIN_DIR)
-    print(f"\n=== ТЕНЕВЫЕ ПОЛЯ (@Shadow): {len(watched)} миксинов, версия {active} ===")
+    print("\n=== ТЕНЕВЫЕ ПОЛЯ (@Shadow): каждая сборка на каждой своей версии игры ===")
     print("    поле обязано быть В САМОМ целевом классе — суперкласс Mixin не смотрит")
+    import pack
     bad = 0
+    for version, _ in declared_versions():
+        directory, spec = sources_dir(version, active), built_range(version)
+        if not directory.exists():
+            print(f"   {version:9} под неё не собирали — пропускаю")
+            continue
+        for game, jar in jars:
+            if deobfuscated(jar) and (pack.in_range(game, spec) if spec else game == version):
+                bad += shadow_problems(javap, jar, directory, f"сборка {version} на игре {game}")
+    return bad
+
+
+def shadow_problems(javap: str, jar: Path, directory: Path, label: str) -> int:
+    bad = 0
+    watched = shadow_fields(directory)
     for mixin, cls, fields in watched:
         # ⚠️ НУЖЕН `-p`: без него javap печатает только ПУБЛИЧНЫЕ члены,
         # а теневые поля почти всегда private/protected. Первая версия
@@ -369,7 +407,7 @@ def check_shadow(javap: str, jars: list[tuple[str, Path]], active: str | None) -
                 print("      Лечится интерфейсом: доступ к полю — в миксине на том")
                 print("      классе, где поле объявлено (см. core/TitleSwap).")
     if not bad:
-        print("   все теневые поля на месте")
+        print(f"   {label:34} все теневые поля на месте ({len(watched)} миксинов)")
     return bad
 
 
@@ -409,18 +447,14 @@ def check_every_version(javap: str, jars: list[tuple[str, Path]], active: str | 
 
         gated = {mixin.split(".")[-1] for mixin, _cls, _method in gate_map()}
         missing = []
-        for name, cls, methods in targets_from(directory):
+        for name, cls, body in targets_from(directory):
             if name in gated:
                 continue          # это забота привратника
-            text = dump(javap, jar, cls)
+            text = dump_private(javap, jar, cls)
             if text is None:
                 missing.append(f"{name}: нет класса {cls.split('.')[-1]}")
                 continue
-            for method in methods:
-                if method == "<init>":
-                    continue
-                if not re.search(rf"\b{re.escape(method)}\s*\(", text):
-                    missing.append(f"{name}: {cls.split('.')[-1]}#{method}")
+            missing += missing_methods(body, text, name, cls)
         if missing:
             bad += 1
             print(f"   {version:9} СЛОМАНО: {len(missing)} целей не найдено")
@@ -471,7 +505,7 @@ def check_runtime_names(active: str | None) -> int:
         elif not obfuscated and not asks:
             bad += 1
             print(f"   {version:9} {kind:14} СЛОМАНО: {how}")
-            print("      26.1 и 26.2 идут ОДНИМ jar — выбрать можно только"
+            print("      26.4 и 26.4.1 идут ОДНИМ jar — выбрать можно только"
                   " в рантайме, иначе одна из версий получит чужой перехват")
         else:
             print(f"   {version:9} {kind:14} ок: {how}")
@@ -772,6 +806,9 @@ def main() -> int:
     for version, jar in jars:
         applied = []
         print(f"\n=== Minecraft {version} ===")
+        if not supported(version):
+            print("   мод сюда не едет (версия снята) — пропускаю")
+            continue
         if not deobfuscated(jar):
             print("   пропускаю: jar в кэше СЫРОЙ (обфусцирован) — по нему"
                   " замер не делается")

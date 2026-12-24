@@ -1017,10 +1017,10 @@ public final class ParagraphColors {
 		return leading + head.substring(at);
 	}
 
-	private record Undressed(String plain, int[] where) {
+	record Undressed(String plain, int[] where) {
 	}
 
-	private static Undressed undress(String source) {
+	static Undressed undress(String source) {
 		StringBuilder clean = new StringBuilder(source.length());
 		int[] where = new int[source.length() + 1];
 		for (int i = 0; i < source.length(); i++) {

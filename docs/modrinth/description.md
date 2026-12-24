@@ -71,12 +71,12 @@ This is a design decision, not an omission:
 ## Compatibility
 
 * **Fabric** only. **Fabric API is required.**
-* Minecraft **26.1 / 26.1.1 / 26.1.2 / 26.2 / 26.3**
+* Minecraft **26.2 / 26.3 / 26.4 / 26.4.1**
 * Client-side only — the server never knows the mod is there
 * No `@Overwrite`: the mod only adds Mixin injection hooks, so it coexists with other mods
 * Does not affect gameplay and gives no advantage: it changes text and nothing else
 
-⚠️ Hypixel only allows SkyBlock on recent Minecraft versions; 1.21.11 and older
+⚠️ Hypixel only allows SkyBlock on Minecraft 26.2 and later; 26.1.x and older
 no longer work there, and the mod is no longer updated for them.
 
 ## Installation
@@ -173,11 +173,11 @@ MIT. Source code: https://github.com/SkyshadoW54/SkyblockRU
 ## Совместимость
 
 * только **Fabric**, **нужен Fabric API**
-* Minecraft **26.1 / 26.1.1 / 26.1.2 / 26.2 / 26.3**
+* Minecraft **26.2 / 26.3 / 26.4 / 26.4.1**
 * мод клиентский: сервер о нём не знает
 * в игру не вмешивается и преимуществ не даёт — меняет только текст
 
-⚠️ Hypixel пускает в SkyBlock только с новых версий игры: на 1.21.11 и ниже
+⚠️ Hypixel пускает в SkyBlock только с Minecraft 26.2 и новее: на 26.1.x и ниже
 SkyBlock не работает, и мод для них больше не обновляется.
 
 ## Установка

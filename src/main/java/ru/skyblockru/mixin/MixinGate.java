@@ -11,34 +11,20 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.service.MixinService;
 
 /**
- * Какой миксин применять — решаем по тому, ЧТО ЕСТЬ В ЭТОЙ ВЕРСИИ ИГРЫ.
+ * Применять ли перехват надписей — решаем по тому, ЧТО ЕСТЬ В ЭТОЙ ВЕРСИИ ИГРЫ.
  *
- * <p><b>Зачем.</b> Надписи над хотбаром живут в классе, который в 26.2 зовётся
- * {@code Hud}, а в 26.1 — {@code Gui}. Оба миксина лежат в jar, но применять
- * надо ровно один: у второго целевого класса нет вовсе, и Mixin честно упал бы
- * с ошибкой ещё при запуске.
+ * <p><b>Зачем.</b> Надписи над хотбаром живут в классе {@code Hud}, и цель задана строкой:
+ * переименует его Mojang — Mixin при {@code defaultRequire: 1} уронил бы игру на старте.
+ * Привратник вместо этого выключает один перехват и ГРОМКО говорит об этом в лог.
  *
- * <p>⚠️ Проверяем НАЛИЧИЕ МЕТОДА, а не класса и не номер версии игры. Номер —
- * это догадка («в 26.1 наверняка Gui»); наличие класса — тоже факт, но НЕ ТОТ,
- * и он уже стоил краша на старте.
+ * <p>⚠️ Проверяем НАЛИЧИЕ МЕТОДА, а не класса и не номер версии игры. Номер — догадка;
+ * наличие класса — тоже факт, но НЕ ТОТ, и он уже стоил краша на старте: в 26.2 были и
+ * {@code Hud} с нашими методами, и {@code Gui} без них, а обёртка для 26.1 спрашивала
+ * только «есть ли {@code Gui}».
  *
- * <p><b>Как ломалось.</b> В 26.2 существуют ОБА класса: {@code Hud} с нашими
- * методами и {@code Gui} — совсем другой, надписей над хотбаром в нём нет.
- * Привратник спрашивал «есть ли класс {@code Gui}», получал честное «да»
- * и пропускал {@code GuiMixin}. Тот при {@code defaultRequire: 1} падал
- * с {@code InvalidInjectionException}, и игра не запускалась ВООБЩЕ:
- *
- * <pre>
- *   javap 26.2:    Gui — класс есть, setOverlayMessage НЕТ
- *                  Hud — setOverlayMessage, setTitle, setSubtitle
- *   javap 26.1.2:  Gui — setOverlayMessage ЕСТЬ
- *                  Hud — класса нет вовсе
- * </pre>
- *
- * <p>Метод и есть то, от чего зависит перехват, — значит спрашивать надо
- * про него. Тогда на 26.1 включается {@code GuiMixin}, на 26.2 —
- * {@code HudMixin}, и переименуй Mojang класс снова, привратник разберётся
- * сам: он смотрит на то, что перехватывает, а не на вывеску.
+ * <p>Обёрток было две: в 26.1 те же методы лежали в {@code Gui}. 26.1.x снята 24.12.2026
+ * (SkyBlock туда не пускает), {@code GuiMixin} ушёл вместе с ней. Разъедутся версии снова —
+ * добавить вторую обёртку и строку в {@link #NEEDS}: механика на это рассчитана.
  *
  * <p>⚠️ Смотрим через сервис Mixin, а не {@code Class.forName}: на этом этапе
  * классы игры ещё не загружены, и обычный поиск дал бы ложное «нет».
@@ -70,9 +56,7 @@ public class MixinGate implements IMixinConfigPlugin {
 	 */
 	private static final Map<String, String[]> NEEDS = Map.of(
 			"ru.skyblockru.mixin.HudMixin",
-			new String[] {"net.minecraft.client.gui.Hud", "setOverlayMessage"},
-			"ru.skyblockru.mixin.GuiMixin",
-			new String[] {"net.minecraft.client.gui.Gui", "setOverlayMessage"});
+			new String[] {"net.minecraft.client.gui.Hud", "setOverlayMessage"});
 
 	/** Сработал ли хоть один из перехватов надписей — чтобы пожаловаться, если нет. */
 	private static boolean overlayHooked;
@@ -105,9 +89,8 @@ public class MixinGate implements IMixinConfigPlugin {
 	/**
 	 * Применять ли этот перехват надписей.
 	 *
-	 * <p>26.1 и 26.2 идут ОДНИМ jar, значит решить можно только в рантайме.
-	 * Спрашиваем МЕТОД, от которого зависит перехват: в 26.2 класс {@code Gui}
-	 * существует, но {@code setOverlayMessage} в нём нет.
+	 * <p>Один jar идёт на несколько версий игры (26.4 и 26.4.1), значит решить можно
+	 * только в рантайме. Спрашиваем МЕТОД, от которого зависит перехват.
 	 *
 	 * <p>⚠️ Метод отдельный НАРОЧНО: его тело читает сторож
 	 * {@code check_mixin_gate.py} («имена в рантайме») — убрать метод значит
@@ -119,11 +102,11 @@ public class MixinGate implements IMixinConfigPlugin {
 
 	@Override
 	public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
-		// ⚠️ Зовётся ПОСЛЕ опроса всех миксинов конфига. Если ни один из двух
+		// ⚠️ Зовётся ПОСЛЕ опроса всех миксинов конфига. Если перехват
 		// не подошёл, надписи над хотбаром молча останутся английскими —
 		// говорим об этом громко, пока причина ещё видна.
 		if (!overlayHooked && !NEEDS.isEmpty()) {
-			LOG.error("NO OVERLAY HOOK: neither Hud nor Gui exposes"
+			LOG.error("NO OVERLAY HOOK: Hud does not expose"
 					+ " setOverlayMessage. Action bar and titles stay English."
 					+ " Check the class names for this Minecraft version.");
 		}

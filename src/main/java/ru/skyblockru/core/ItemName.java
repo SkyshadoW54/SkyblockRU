@@ -117,7 +117,7 @@ public final class ItemName {
 	 */
 	static net.minecraft.network.chat.Style textStyle(Component original) {
 		net.minecraft.network.chat.Style[] found = {null};
-		original.visit((style, text) -> {
+		TextWalk.visit(original, (style, text) -> {
 			if (!text.isBlank()) {
 				found[0] = style;
 				return java.util.Optional.of(Boolean.TRUE);

@@ -1,6 +1,5 @@
 package ru.skyblockru.mixin;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -55,15 +54,13 @@ import ru.skyblockru.core.TitleSwap;
 public abstract class ContainerTitleMixin {
 
 	@Inject(method = "extractLabels", at = @At("HEAD"))
-	private void skyblockru$titleOn(GuiGraphicsExtractor extractor, int mouseX, int mouseY,
-	                                CallbackInfo info) {
+	private void skyblockru$titleOn(CallbackInfo info) {
 		((TitleSwap) this).skyblockru$showTranslatedTitle();
 	}
 
 	/** Возвращает полю оригинал: подмена нужна была только экрану. */
 	@Inject(method = "extractLabels", at = @At("RETURN"))
-	private void skyblockru$titleOff(GuiGraphicsExtractor extractor, int mouseX, int mouseY,
-	                                 CallbackInfo info) {
+	private void skyblockru$titleOff(CallbackInfo info) {
 		((TitleSwap) this).skyblockru$restoreOriginalTitle();
 	}
 }

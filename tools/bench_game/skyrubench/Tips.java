@@ -29,7 +29,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 /** Подсказки и меню: цена показа, открытие сундука, наведение, сверка двух сборок. */
 final class Tips {
@@ -43,7 +42,7 @@ final class Tips {
 	}
 
 	/** Вещи из файла: имя, лор с цветами и NBT настоящих предметов по кругу. */
-	private static List<ItemStack> load(String file) throws Exception {
+	static List<ItemStack> load(String file) throws Exception {
 		Path data = Path.of(System.getProperty("bench.data"));
 		if (nbt == null) {
 			nbt = new ArrayList<>();
@@ -79,15 +78,24 @@ final class Tips {
 	private static String flat(List<Component> lines) {
 		StringBuilder out = new StringBuilder();
 		for (Component line : lines) {
-			line.visit((style, text) -> {
-				out.append('<').append(style.getColor() == null ? "" : style.getColor().serialize())
-						.append(style.isBold() ? "+b" : "").append(style.isItalic() ? "+i" : "")
-						.append('>').append(text);
-				return Optional.empty();
-			}, Style.EMPTY);
-			out.append('|');
+			flat(line, Style.EMPTY, out);
+			out.append('\u0004');
 		}
 		return out.toString();
+	}
+
+	/** ⚠️ Свой обход, а не {@code visit}: в 26.4 он другой, а стенд собирается под любую версию. */
+	private static void flat(Component piece, Style above, StringBuilder out) {
+		Style style = piece.getStyle().applyTo(above);
+		String own = piece.plainCopy().getString();
+		if (!own.isEmpty()) {
+			out.append('\u0002').append(style.getColor() == null ? "" : style.getColor().serialize())
+					.append(style.isBold() ? "+b" : "").append(style.isItalic() ? "+i" : "")
+					.append('\u0003').append(own);
+		}
+		for (Component child : piece.getSiblings()) {
+			flat(child, style, out);
+		}
 	}
 
 	/** Весь вывод по всем подсказкам, с цветами: два jar сравнивает {@code bench_game.py}. */
@@ -236,7 +244,7 @@ final class Tips {
 		boolean hover = step >= OPENINGS;
 		if (step >= 0) {
 			if (hover) {
-				mouse(client, true);
+				mouse(client, 0);
 			}
 			long passed = now - at;
 			if (passed > (hover ? 500_000_000L : 150_000_000L) && count < TIMES.length) {
@@ -263,20 +271,20 @@ final class Tips {
 		}
 		client.gui.setScreen(new ContainerScreen(ChestMenu.sixRows(1, client.player.getInventory(), chest),
 				client.player.getInventory(), Component.literal("Bench")));
-		mouse(client, step >= OPENINGS);
+		mouse(client, step >= OPENINGS ? 0 : -1);
 		at = now;
 		count = 0;
 		return false;
 	}
 
-	/** Ставит курсор на первую ячейку сундука либо в угол — без участия настоящей мыши. */
-	private static void mouse(Minecraft client, boolean onSlot) throws Exception {
+	/** Ставит курсор на ячейку сундука либо в угол ({@code slot} −1) — без участия настоящей мыши. */
+	static void mouse(Minecraft client, int slot) throws Exception {
 		double scale = client.getWindow().getGuiScale();
 		// окно сундука 176×222, первая ячейка в нём на (8, 18), её середина — ещё по 8
 		set(client.mouseHandler, "xpos",
-				onSlot ? ((client.getWindow().getGuiScaledWidth() - 176) / 2.0 + 16) * scale : 2);
+				slot >= 0 ? ((client.getWindow().getGuiScaledWidth() - 176) / 2.0 + 16 + slot % 9 * 18) * scale : 2);
 		set(client.mouseHandler, "ypos",
-				onSlot ? ((client.getWindow().getGuiScaledHeight() - 222) / 2.0 + 26) * scale : 2);
+				slot >= 0 ? ((client.getWindow().getGuiScaledHeight() - 222) / 2.0 + 26 + slot / 9 * 18) * scale : 2);
 	}
 
 	private static void set(MouseHandler mouse, String field, double value) throws Exception {

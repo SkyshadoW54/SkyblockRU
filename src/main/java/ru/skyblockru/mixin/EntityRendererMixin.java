@@ -45,23 +45,17 @@ import ru.skyblockru.core.TextTranslator;
  * а там ник с рангом из команды: без оговорки чужие ники потекли бы
  * в дамп и на сервер как строки {@code name_tag}.
  *
- * <p>⚠️ Точка на каждой версии одна, и она ЗАМЕРЕНА по байткоду: {@code getNameTag}
- * зовётся ровно один раз — в 26.2 внутри
- * {@code extractNameTags(Entity, EntityRenderState, float, double, double)},
- * а в 26.1.x и 1.21.11 — прямо в {@code extractRenderState(Entity,
- * EntityRenderState, float)}; метода {@code extractNameTags} там нет вовсе.
- * Переопределяет {@code getNameTag} только {@code ItemFrameRenderer}, и его
- * результат идёт через тот же вызов.
+ * <p>⚠️ Точка ЗАМЕРЕНА по байткоду: {@code getNameTag} зовётся ровно один раз —
+ * внутри {@code extractNameTags(Entity, EntityRenderState, float, double, double)},
+ * одинаково в 26.2, 26.3 и 26.4. Переопределяет {@code getNameTag} только
+ * {@code ItemFrameRenderer}, и его результат идёт через тот же вызов.
  *
- * <p>⚠️⚠️ ПОЭТОМУ ЦЕЛЕЙ ДВЕ, и это не перестраховка. Jar для 26.x один на
- * 26.1–26.2, а 17.09 цель указали только для 26.2 — 11.10 игра на 26.1.2
- * (сборка SkyBlock Enhanced) упала на старте: «could not find any targets
- * matching 'extractNameTags…'». Отсутствующий в версии метод Mixin просто
- * пропускает: минимум совпадений у селектора по умолчанию 0 (проверено по
- * байткоду sponge-mixin 0.17.3, {@code Quantifier.DEFAULT}), а падает он,
- * только если не нашлось НИ ОДНОГО метода. Вызов при этом есть ровно в одном
- * месте на каждой версии, так что перевод не удвоится.
- * Дескриптор полный: у {@code extractNameTags} в 26.2 два перегруженных
+ * <p>⚠️ В 26.1.x вызов стоял в другом методе, и 11.10 игра там упала на старте: цель
+ * указали одну, а jar шёл на обе версии. 26.1.x снята 24.12.2026, вторая цель ушла с ней.
+ * Разъедутся версии снова — перечислить обе в {@code method = {…}}: отсутствующий метод
+ * Mixin пропускает (минимум совпадений у селектора по умолчанию 0, sponge-mixin 0.17.3,
+ * {@code Quantifier.DEFAULT}), а падает, только если не нашлось НИ ОДНОГО.
+ * Дескриптор полный: у {@code extractNameTags} два перегруженных
  * варианта, и вызов есть только в пятиаргументном. Сторожит
  * {@code check_mixin_gate} — по байткоду КАЖДОЙ версии, на которую рассчитан jar.
  */
@@ -69,10 +63,7 @@ import ru.skyblockru.core.TextTranslator;
 public abstract class EntityRendererMixin {
 
 	@ModifyExpressionValue(
-			method = {
-					"extractNameTags(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;FDD)V",
-					"extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V"
-			},
+			method = "extractNameTags(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;FDD)V",
 			at = @At(value = "INVOKE",
 					target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;"
 							+ "getNameTag(Lnet/minecraft/world/entity/Entity;)"

@@ -93,6 +93,9 @@ public final class Paragraphs {
 	/** Запас в пикселях: без него последнее слово иногда не влезает. */
 	private static final int WIDTH_SLACK = 2;
 
+	/** Ширина, при которой строка не переносится: заголовок обязан остаться одной строкой. */
+	private static final int ONE_LINE = 1 << 20;
+
 	private Paragraphs() {
 	}
 
@@ -263,7 +266,7 @@ public final class Paragraphs {
 			ParagraphColors.ToWidth widths) {
 		Map<String, Style> palette = new LinkedHashMap<>();
 		List<ParagraphColors.Piece> pieces = new ArrayList<>();
-		LegacyText.parse(translated, base).visit((style, text) -> {
+		TextWalk.visit(LegacyText.parse(translated, base), (style, text) -> {
 			if (!text.isEmpty()) {
 				TextColor color = style.getColor();
 				String name = color == null ? "" : color.serialize();
@@ -302,6 +305,66 @@ public final class Paragraphs {
 		if (run.size() < 2) {
 			return null;
 		}
+		Component made = headerByWords(lines, run, translated, origin, item);
+		if (made == null) {
+			made = bonusHead(lines.get(run.from()), translated, origin, item);
+		}
+		return made != null ? made : coloredHead(lines, run, translated);
+	}
+
+	/** Заголовок другого цвета, чем описание, — по строке СЕРВЕРА ({@link HeadLine#colored}). */
+	private static Component coloredHead(List<Component> lines, Run run, String translated) {
+		if (!LegacyText.hasCodes(translated)) {
+			return null;
+		}
+		Component first = lines.get(run.from());
+		Component second = lines.get(run.from() + 1);
+		if (!HeadLine.colored(piecesOf(List.of(first), first.getStyle(), new LinkedHashMap<>()),
+				piecesOf(List.of(second), second.getStyle(), new LinkedHashMap<>()),
+				LegacyText.strip(second.getString()))) {
+			return null;
+		}
+		int end = HeadLine.colorEnd(translated);
+		return end <= 0 ? null : Component.literal(ParagraphColors.headWithSourceCodes(
+						translated.substring(0, end), LegacyText.leadingCodes(first.getString())))
+				.setStyle(firstPieceStyle(first));
+	}
+
+	/**
+	 * Заголовок бонуса комплекта — по строке СЕРВЕРА, а не по совпадению переводов
+	 * ({@link HeadLine}). Спрашиваем последним: где прежние признаки сработали,
+	 * ничего не меняется.
+	 */
+	private static Component bonusHead(Component first, String translated, String origin, String item) {
+		String line = LegacyText.strip(first.getString()).strip();
+		if (!HeadLine.isBonus(line)) {
+			return null;
+		}
+		int runs = 0;
+		String previous = "gray";
+		for (ParagraphColors.Piece piece : piecesOf(List.of(first), first.getStyle(), new LinkedHashMap<>())) {
+			if (!piece.text().isBlank() && !piece.color().equals(previous)) {
+				runs += piece.color().equals("gray") ? 0 : 1;
+				previous = piece.color();
+			}
+		}
+		Translator.Match own = Translator.lookup(line, origin, item);
+		int end = HeadLine.end(translated, line, own == null ? null : own.text(), runs);
+		if (end <= 0) {
+			return null;
+		}
+		if (!LegacyText.hasCodes(translated)) {
+			// кодов в переводе нет — цвета берём у самой строки: счётчик у неё бывает серым
+			return wrap(translated.substring(0, end).strip(), ONE_LINE, first, List.of(first)).get(0);
+		}
+		return Component.literal(ParagraphColors.headWithSourceCodes(
+						translated.substring(0, end), LegacyText.leadingCodes(first.getString())))
+				.setStyle(firstPieceStyle(first));
+	}
+
+	/** Прежние признаки заголовка: совпадение со словарём и цвет. */
+	private static Component headerByWords(List<Component> lines, Run run, String translated,
+			String origin, String item) {
 		Component first = lines.get(run.from());
 		String head = LegacyText.strip(first.getString()).trim();
 		if (head.isEmpty()) {
@@ -1106,7 +1169,7 @@ public final class Paragraphs {
 	 */
 	private static Style styleOf(Component line) {
 		Style[] first = {null};
-		line.visit((style, text) -> {
+		TextWalk.visit(line, (style, text) -> {
 			if (first[0] == null && !text.isBlank()) {
 				first[0] = style;
 			}
@@ -1125,13 +1188,13 @@ public final class Paragraphs {
 			// а getStyle() отдаёт стиль КОРНЯ, а не кусков. Каждая строка давала
 			// ровно один кусок, телом абзаца становился цвет корня, и описание
 			// «Automated Shipping» уезжало в фиолетовый, которого в оригинале нет.
-			line.visit((style, text) -> {
+			TextWalk.visit(line, (style, text) -> {
 				if (text.isBlank()) {
 					return Optional.empty();
 				}
 				// §-коды внутри куска разбираем дополнительно: в подсказке цвет
 				// приходит стилем, а в чате и панели — кодом внутри текста.
-				LegacyText.parse(text, style).visit((inner, part) -> {
+				TextWalk.visit(LegacyText.parse(text, style), (inner, part) -> {
 					if (!part.isBlank()) {
 						TextColor color = inner.getColor();
 						String name = color == null ? "" : color.serialize();
@@ -1216,7 +1279,7 @@ public final class Paragraphs {
 	 * Та же грабля уже стоила проекту фиолетового описания «Automated Shipping».
 	 */
 	private static Style firstPieceStyle(Component line) {
-		return line.<Style>visit((style, text) ->
+		return TextWalk.<Style>visit(line, (style, text) ->
 						text.isBlank() ? Optional.empty() : Optional.of(style),
 				Style.EMPTY).orElse(line.getStyle());
 	}
@@ -1238,7 +1301,7 @@ public final class Paragraphs {
 			}
 		}
 		// кода нет — цвет пришёл стилем компонента
-		return line.visit((style, text) -> {
+		return TextWalk.visit(line, (style, text) -> {
 			if (text.isBlank()) {
 				return Optional.empty();
 			}
@@ -1502,7 +1565,7 @@ public final class Paragraphs {
 	/** Знак в начале строки покрашен ОТДЕЛЬНО от текста за ним. */
 	private static boolean ownSign(Component line) {
 		List<String> colors = new ArrayList<>(2);
-		line.visit((style, text) -> {
+		TextWalk.visit(line, (style, text) -> {
 			String rest = colors.isEmpty() ? text.strip() : text;
 			if (!rest.isBlank() && colors.size() < 2) {
 				String color = String.valueOf(style.getColor());
@@ -1664,7 +1727,7 @@ public final class Paragraphs {
 		int[] bold = {0};
 		int[] italic = {0};
 		for (Component line : source) {
-			line.visit((style, text) -> {
+			TextWalk.visit(line, (style, text) -> {
 				String core = text.strip();
 				if (core.isEmpty()) {
 					return Optional.empty();
@@ -1695,7 +1758,7 @@ public final class Paragraphs {
 	/** Строка целиком одного цвета? */
 	private static boolean uniform(Component line) {
 		java.util.List<String> seen = new ArrayList<>();
-		line.visit((style, text) -> {
+		TextWalk.visit(line, (style, text) -> {
 			if (!text.isBlank()) {
 				TextColor color = style.getColor();
 				seen.add(color == null ? "" : color.serialize());
@@ -2066,67 +2129,7 @@ public final class Paragraphs {
 				Diagnostics.colorGuard(source);
 				continue;
 			}
-			int widthPx = width(lines, run);
-			// Отдаём ВСЕ строки абзаца, а не только первую: из них берутся цвета
-			// кусков, иначе перевод зальётся одним цветом (см. ParagraphColors).
-			List<Component> original = new ArrayList<>(lines.subList(run.from(), run.to()));
-			// Заголовок оставляем СВОЕЙ строкой, как его прислал Hypixel:
-			// «§bSharp Attitude» над описанием, а не внутри предложения.
-			// Режем уже НАЙДЕННЫЙ перевод, поэтому ключ не меняется.
-			List<Component> wrapped = new ArrayList<>();
-			String text = match.text();
-			Component headLine = header(lines, run, text, origin, item);
-			if (headLine != null) {
-				text = takeHeader(wrapped, headLine, text);
-			}
-			// Приписку в конце тоже отделяем — до переноса, иначе она размажется
-			// по строкам вместе с прозой и паузы не останется.
-			// ⚠️ Режем по ПОЗИЦИИ, а не по длине текста приписки.
-			//
-			// В размеченном переводе приписка занимает больше знаков, чем её
-			// текст: вместе с §-кодами. Вычитая длину текста, я оставлял хвост
-			// от последнего слова — на экране получалось «время! Пи» отдельной
-			// строкой, а следом полная приписка.
-			int tailAt = footerStart(lines, run, text, origin, item);
-			List<Component> footLines = null;
-			if (tailAt > 0 && tailAt < text.length()) {
-				// ⚠️⚠️ ПРИПИСКУ СОБИРАЕМ ТЕМИ ЖЕ КУСКАМИ, что и остальной абзац.
-				//
-				// Раньше стояло `LegacyText.parse(хвост, lines.get(to-1).getStyle())`,
-				// и это МОЛЧА ТЕРЯЛО ЦВЕТ: `getStyle()` отдаёт стиль КОРНЯ
-				// компонента, а цвета лежат на КУСКАХ. У строки
-				// «[green Green Candy][dark_gray x16]» корень пуст, и два цветных
-				// куска схлопывались в один — цвета корня, то есть цвета РЕДКОСТИ
-				// предмета. На экране «Green Candy x16» выходило фиолетовым;
-				// замер сканером — 14 подсказок.
-				//
-				// ⚠️ Это записанная грабля проекта, всплывшая в ТРЕТИЙ раз: та же
-				// ошибка была в `piecesOf` («getString() склеивает текст без стилей,
-				// getStyle() отдаёт стиль корня»). Тогда починили ОДНО МЕСТО.
-				//
-				// Заодно это снимает цену ошибки признака: даже если строку
-				// приняли за приписку зря, свои цвета она сохранит.
-				footLines = wrap(text.substring(tailAt), widthPx,
-						lines.get(run.to() - 1),
-						new ArrayList<>(lines.subList(run.to() - 1, run.to())));
-				text = text.substring(0, tailAt).strip();
-			}
-			// ⚠️ Абзац из НЕСКОЛЬКИХ зачарований раскладываем ПО СЕКЦИЯМ, а не
-			// сплошняком: у Hypixel каждое стоит своей строкой, а склейка втекала
-			// заголовки в прозу («…при убийстве. Родство с водой I Увеличивает
-			// скорость добычи под водой. Рост V Даёт…»). Режется уже НАЙДЕННЫЙ
-			// перевод, поэтому ключ не меняется и платить заново не нужно.
-			// Не наш случай — sectioned вернёт null, и всё идёт как раньше.
-			List<Component> parts = sectioned(lines, run, text, origin, item,
-					widthPx, original, headLine != null);
-			if (parts != null) {
-				wrapped.addAll(parts);
-			} else {
-				wrapped.addAll(wrap(text, widthPx, lines.get(run.from()), original));
-			}
-			if (footLines != null) {
-				wrapped.addAll(footLines);
-			}
+			List<Component> wrapped = laid(lines, run, match.text(), origin, item, width(lines, run));
 			if (wrapped.isEmpty()) {
 				continue;
 			}
@@ -2137,5 +2140,114 @@ public final class Paragraphs {
 			made.addAll(wrapped);
 		}
 		return made;
+	}
+
+	/** Найденный перевод абзаца — строками: заголовок, описание, приписка. */
+	private static List<Component> laid(List<Component> lines, Run run, String text,
+			String origin, String item, int widthPx) {
+		List<Component> parted = aroundBonus(lines, run, text, origin, item, widthPx);
+		if (parted != null) {
+			return parted;
+		}
+		// Отдаём ВСЕ строки абзаца, а не только первую: из них берутся цвета
+		// кусков, иначе перевод зальётся одним цветом (см. ParagraphColors).
+		List<Component> original = new ArrayList<>(lines.subList(run.from(), run.to()));
+		// Заголовок оставляем СВОЕЙ строкой, как его прислал Hypixel:
+		// «§bSharp Attitude» над описанием, а не внутри предложения.
+		// Режем уже НАЙДЕННЫЙ перевод, поэтому ключ не меняется.
+		List<Component> wrapped = new ArrayList<>();
+		Component headLine = header(lines, run, text, origin, item);
+		if (headLine != null) {
+			text = takeHeader(wrapped, headLine, text);
+		}
+		// Приписку в конце тоже отделяем — до переноса, иначе она размажется
+		// по строкам вместе с прозой и паузы не останется.
+		// ⚠️ Режем по ПОЗИЦИИ, а не по длине текста приписки.
+		//
+		// В размеченном переводе приписка занимает больше знаков, чем её
+		// текст: вместе с §-кодами. Вычитая длину текста, я оставлял хвост
+		// от последнего слова — на экране получалось «время! Пи» отдельной
+		// строкой, а следом полная приписка.
+		int tailAt = footerStart(lines, run, text, origin, item);
+		List<Component> footLines = null;
+		if (tailAt > 0 && tailAt < text.length()) {
+			// ⚠️⚠️ ПРИПИСКУ СОБИРАЕМ ТЕМИ ЖЕ КУСКАМИ, что и остальной абзац.
+			//
+			// Раньше стояло `LegacyText.parse(хвост, lines.get(to-1).getStyle())`,
+			// и это МОЛЧА ТЕРЯЛО ЦВЕТ: `getStyle()` отдаёт стиль КОРНЯ
+			// компонента, а цвета лежат на КУСКАХ. У строки
+			// «[green Green Candy][dark_gray x16]» корень пуст, и два цветных
+			// куска схлопывались в один — цвета корня, то есть цвета РЕДКОСТИ
+			// предмета. На экране «Green Candy x16» выходило фиолетовым;
+			// замер сканером — 14 подсказок.
+			//
+			// ⚠️ Это записанная грабля проекта, всплывшая в ТРЕТИЙ раз: та же
+			// ошибка была в `piecesOf` («getString() склеивает текст без стилей,
+			// getStyle() отдаёт стиль корня»). Тогда починили ОДНО МЕСТО.
+			//
+			// Заодно это снимает цену ошибки признака: даже если строку
+			// приняли за приписку зря, свои цвета она сохранит.
+			footLines = wrap(text.substring(tailAt), widthPx,
+					lines.get(run.to() - 1),
+					new ArrayList<>(lines.subList(run.to() - 1, run.to())));
+			text = text.substring(0, tailAt).strip();
+		}
+		// ⚠️ Абзац из НЕСКОЛЬКИХ зачарований раскладываем ПО СЕКЦИЯМ, а не
+		// сплошняком: у Hypixel каждое стоит своей строкой, а склейка втекала
+		// заголовки в прозу («…при убийстве. Родство с водой I Увеличивает
+		// скорость добычи под водой. Рост V Даёт…»). Режется уже НАЙДЕННЫЙ
+		// перевод, поэтому ключ не меняется и платить заново не нужно.
+		// Не наш случай — sectioned вернёт null, и всё идёт как раньше.
+		List<Component> parts = sectioned(lines, run, text, origin, item,
+				widthPx, original, headLine != null);
+		if (parts != null) {
+			wrapped.addAll(parts);
+		} else {
+			wrapped.addAll(wrap(text, widthPx, lines.get(run.from()), original));
+		}
+		if (footLines != null) {
+			wrapped.addAll(footLines);
+		}
+		return wrapped;
+	}
+
+	/**
+	 * Заголовок бонуса в СЕРЕДИНЕ абзаца: режем перевод перед ним и раскладываем обе части.
+	 *
+	 * <p>У брони Skeleton Master над «Full Set Bonus: Skeleton Master (0/4)» стоит ещё
+	 * описание самой вещи, без пустой строки между ними. Для нас это один абзац, и заголовок
+	 * втекал в прозу: «…не тратят стрелы. Бонус / полного комплекта: Скелет-мастер / (0/4)…».
+	 *
+	 * @return готовые строки или null, если такого заголовка нет или его место не нашлось
+	 */
+	private static List<Component> aroundBonus(List<Component> lines, Run run, String text,
+			String origin, String item, int widthPx) {
+		String top = LegacyText.strip(lines.get(run.from()).getString()).strip();
+		if (run.size() == 1) {
+			// от абзаца остался один заголовок: ниже описания нет, переносить его нельзя
+			return HeadLine.isBonus(top)
+					? wrap(text, ONE_LINE, lines.get(run.from()), List.of(lines.get(run.from()))) : null;
+		}
+		for (int i = run.from() + 1; i < run.to(); i++) {
+			String line = LegacyText.strip(lines.get(i).getString()).strip();
+			if (!HeadLine.isBonus(line)) {
+				continue;
+			}
+			Translator.Match own = Translator.lookup(line, origin, item);
+			int at = HeadLine.inside(text, own == null ? null : own.text(),
+					HeadLine.isBonus(top) ? top.length() / 2 : 0);
+			if (at <= 0) {
+				return null;
+			}
+			String rest = text.substring(at);
+			if (LegacyText.hasCodes(text) && !rest.startsWith(String.valueOf(ChatFormatting.PREFIX_CODE))) {
+				rest = ParagraphColors.activeCode(text, at) + rest;
+			}
+			List<Component> out = new ArrayList<>(
+					laid(lines, new Run(run.from(), i), text.substring(0, at).strip(), origin, item, widthPx));
+			out.addAll(laid(lines, new Run(i, run.to()), rest, origin, item, widthPx));
+			return out;
+		}
+		return null;
 	}
 }

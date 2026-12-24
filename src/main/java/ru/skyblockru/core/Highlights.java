@@ -74,7 +74,7 @@ public final class Highlights {
 		}
 		java.util.List<String> parts = new java.util.ArrayList<>();
 		java.util.List<String> colors = new java.util.ArrayList<>();
-		line.visit((style, text) -> {
+		TextWalk.visit(line, (style, text) -> {
 			if (!text.isBlank()) {
 				TextColor color = style.getColor();
 				parts.add(text);

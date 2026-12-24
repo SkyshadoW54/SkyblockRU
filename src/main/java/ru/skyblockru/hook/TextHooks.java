@@ -29,9 +29,9 @@ public final class TextHooks {
 			// после нас (`GAME`), и тем, кто правит аргумент `setOverlayMessage`
 			// в `ChatListener.handleOverlay`: Odin 0.3.2 («Hide Defense/Mana») ищет
 			// там `( Defense)?`/`( Mana)?` и получал «Защита»/«Мана». Переводит
-			// её `HudMixin`/`GuiMixin` на входе в `setOverlayMessage` — туда ведут
-			// ОБА пути, `handleOverlay` и пакет `setActionBarText` (javap 26.1,
-			// 26.1.1, 26.1.2, 26.2, 26.3). Заодно ушёл двойной перевод полосы.
+			// её `HudMixin` на входе в `setOverlayMessage` — туда ведут
+			// ОБА пути, `handleOverlay` и пакет `setActionBarText` (javap 26.2,
+			// 26.3, 26.4). Заодно ушёл двойной перевод полосы.
 			if (overlay || !RuConfig.get().targets.chat) {
 				return message;
 			}
@@ -45,6 +45,19 @@ public final class TextHooks {
 		ItemTooltipCallback.EVENT.register((stack, context, type, lines) ->
 				ru.skyblockru.core.Guard.run("item_lore", () ->
 						translateTooltip(stack, lines)));
+	}
+
+	/**
+	 * Наши ли сейчас строки в подсказке предмета — те же ворота, что у самого перевода.
+	 *
+	 * <p>Спрашивает {@code TooltipLinesMixin}: пока подсказку раскладываем мы, игра с 26.4
+	 * не должна переносить её ещё раз. Зажата клавиша «показать оригинал» — на экране текст
+	 * Hypixel, и переносит его игра, как без мода.
+	 */
+	public static boolean translatesTooltips() {
+		return RuConfig.get().enabled && RuConfig.get().targets.itemLore
+				&& ru.skyblockru.core.Hypixel.isActive()
+				&& !ru.skyblockru.core.Keys.showingOriginal();
 	}
 
 	/**

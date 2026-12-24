@@ -22,10 +22,10 @@ val mcVersion: String = stonecutter.current.version
 // Версии Fabric API держим здесь, а не в gradle.properties: свойство одно
 // на весь проект, а версий сборки теперь несколько.
 val fabricApiVersion: String = when (mcVersion) {
-    // maven.fabricmc.net, maven-metadata.xml fabric-api, 11.10.2026
+    // maven.fabricmc.net, maven-metadata.xml fabric-api, 11.10.2026 (26.4 — 24.12.2026)
+    "26.4" -> "0.169.4+26.4"
     "26.3" -> "0.162.0+26.3"
     "26.2" -> "0.155.2+26.2"
-    "26.1" -> "0.155.2+26.1.2"
     else -> error("не знаю версию Fabric API для $mcVersion — допиши сюда")
 }
 
@@ -97,9 +97,10 @@ tasks.processResources {
     // ⚠️ У КАЖДОЙ сборки свой диапазон: широкий значит, что мод грузится там,
     // где не собирался. Новая версия игры — новая строка здесь.
     val minecraftRange = when (mcVersion) {
-        // 26.1 и 26.2 проверены одним jar — классы побайтово совпадают
-        "26.2" -> ">=26.1 <26.3"
+        "26.2" -> ">=26.2 <26.3"
         "26.3" -> ">=26.3 <26.4"
+        // 26.4 и 26.4.1 идут одним jar: перехваты проверены по байткоду обеих (check_mixin_gate)
+        "26.4" -> ">=26.4 <26.5"
         else -> error("не знаю диапазон версий игры для $mcVersion — допиши сюда")
     }
     filesMatching("fabric.mod.json") {

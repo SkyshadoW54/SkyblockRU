@@ -40,6 +40,8 @@ import re
 import sys
 from pathlib import Path
 
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # значки Hypixel в cp1251 не печатаются
+
 DUMP = Path("C:/MultiMC/instances/26.2/.minecraft/config/skyblockru/dump/preview.json")
 
 CODES = re.compile(r"§.")

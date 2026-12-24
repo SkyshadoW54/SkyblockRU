@@ -242,13 +242,30 @@ def collect() -> tuple[list[dict], list[str]]:
     return out, refused
 
 
+class CloudSilent(RuntimeError):
+    """
+    Облако не ответило. Это НЕ «облако пустое».
+
+    ⚠️ Обычная ошибка, а не SystemExit: `build_all.cloud_behind` зовёт нас ради подсказки
+    и без сети обязан промолчать, а SystemExit прошёл бы мимо его `except Exception`.
+    """
+
+
 def remote_manifest() -> dict:
-    """Что сейчас выложено. Пустой словарь, если манифеста ещё нет."""
+    """
+    Что сейчас выложено. Пустой словарь, если манифеста ещё нет.
+
+    ⚠️ «Не ответило» — не «пусто»: 24.12 связь сорвалась на этом чтении, и инструмент
+    решил, что изменились все 30 файлов. Не дозвонились — останавливаемся.
+    """
     import requests
-    try:
-        answer = requests.get(s3.public_url(MANIFEST_KEY), timeout=30)
-    except requests.RequestException:
-        return {}
+    for left in range(4, -1, -1):
+        try:
+            answer = requests.get(s3.public_url(MANIFEST_KEY), timeout=(8, 30))
+            break
+        except requests.RequestException as broken:
+            if not left:
+                raise CloudSilent(f"облако не отвечает ({type(broken).__name__})") from broken
     if answer.status_code != 200:
         return {}
     try:
@@ -281,7 +298,11 @@ def main() -> int:
             print("   ", line)
         print()
 
-    was = published_hashes(remote_manifest())
+    try:
+        was = published_hashes(remote_manifest())
+    except CloudSilent as silent:
+        print(f"{silent} — ничего не отправлено, повторите позже")
+        return 1
     fresh = [f for f in files if args.all or was.get(f["file"]) != f["sha256"]]
 
     total = sum(f["size"] for f in files)

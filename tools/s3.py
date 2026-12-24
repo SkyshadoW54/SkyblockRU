@@ -21,6 +21,7 @@ import hashlib
 import hmac
 import os
 import re
+import time
 import urllib.parse
 
 import requests
@@ -115,8 +116,18 @@ def request(method: str, key: str, *, data: bytes | None = None,
         f"SignedHeaders={signed_names}, Signature={signature}")
 
     url = f"https://{ENDPOINT}{path}" + (f"?{query}" if query else "")
-    return requests.request(method, url, data=payload or None, headers=send,
-                            timeout=60)
+    # ⚠️ Соединение срывается само по себе (24.12: каждая шестая попытка), и выкладка 0.2.44
+    # остановилась на четвёртом файле из пяти. Повторяем ТОЛЬКО обрыв соединения: запрос до
+    # сервера не дошёл или повторится тем же содержимым, ответ сервера не перебираем.
+    for left in range(4, -1, -1):
+        try:
+            return requests.request(method, url, data=payload or None, headers=send,
+                                    timeout=(8, 60))
+        except requests.exceptions.ConnectionError as broken:
+            if not left:
+                raise
+            print(f"   соединение сорвалось ({type(broken).__name__}), повторяю: {key}")
+            time.sleep(1)
 
 
 def call(method: str, key: str, *, data: bytes | None = None,

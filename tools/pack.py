@@ -37,21 +37,22 @@ UA = "SkyblockRU/dev (russian translation mod for Hypixel SkyBlock)"
 LOCAL_DIRS = [CACHE, pathlib.Path(r"C:\MultiMC\instances")]
 
 # ⚠️ ВСЕ ВЕРСИИ ИГРЫ, НА КОТОРЫХ МОД РАБОТАЕТ. Это НЕ то же самое, что
-# версии в settings.gradle.kts: там СБОРКИ (их две), а тут версии ИГРЫ (пять).
-# Сюда — только то, куда пускает САМ Hypixel. 1.21.11 снята 11.10.2026:
-# SkyBlock на ней больше не работает, мод там не обновляем (решение игрока).
-GAMES = ["26.1", "26.1.1", "26.1.2", "26.2", "26.3"]
+# версии в settings.gradle.kts: там СБОРКИ (их три), а тут версии ИГРЫ (четыре).
+# Сюда — только то, куда пускает САМ Hypixel. 1.21.11 снята 11.10.2026, 26.1.x —
+# 24.12.2026: SkyBlock на них больше не работает (решения игрока; для 26.1 — ответ
+# сервера «You must be using Minecraft Version 26.2 or later to play SkyBlock!»).
+GAMES = ["26.2", "26.3", "26.4", "26.4.1"]
 
 # ⚠️ ПОД ЧТО СОБИРАЕМ. Архивов МЕНЬШЕ, чем версий игры, потому что Fabric API
 # делится по ВЕТКАМ, а не по каждой версии:
-#     26.1, 26.1.1, 26.1.2  ->  fabric-api ...+26.1.2   (depends `~26.1-`)
 #     26.2                  ->  fabric-api ...+26.2     (depends `~26.2-`)
 #     26.3                  ->  fabric-api ...+26.3     (depends `~26.3-`)
+#     26.4, 26.4.1          ->  fabric-api ...+26.4.1   (depends `~26.4-`)
 # Один архив закрывает всю ветку. Какие именно версии - считает `covers`
 # и пишет в инструкцию, чтобы человек не гадал.
-# ⚠️ У 26.3 и наш jar СВОЙ (skyblockru-…+26.3.jar): игра ушла с GLFW на SDL,
-# коды клавиш другие. `jar_for` выбирает его по объявленному диапазону сам.
-TARGETS = ["26.1.2", "26.2", "26.3"]
+# ⚠️ У 26.3 и 26.4 и наш jar СВОЙ (skyblockru-…+26.3.jar, …+26.4.jar): код там
+# разный. `jar_for` выбирает его по объявленному диапазону сам.
+TARGETS = ["26.2", "26.3", "26.4.1"]
 
 
 # ---------------------------------------------------------------- общее
@@ -100,9 +101,9 @@ def in_range(game: str, spec: str) -> bool:
     """Подходит ли версия игры под диапазон из fabric.mod.json.
 
     ⚠️ Спрашиваем ОБЪЯВЛЕННЫЙ диапазон, а не суффикс имени. Наш jar зовётся
-    `skyblockru-0.2.0+26.2.jar`, но объявляет `>=26.1 <26.3` и законно
-    работает на 26.1, 26.1.1, 26.1.2 и 26.2. Сверка по суффиксу объявила бы
-    его негодным для 26.1.2 - сторож ответил бы на свой вопрос, а не на наш.
+    `skyblockru-0.2.44+26.4.jar`, но объявляет `>=26.4 <26.5` и законно
+    работает на 26.4 и 26.4.1. Сверка по суффиксу объявила бы его негодным
+    для 26.4.1 - сторож ответил бы на свой вопрос, а не на наш.
     """
     want = as_tuple(game)
     ok = True
@@ -117,7 +118,7 @@ def in_range(game: str, spec: str) -> bool:
         elif part.startswith(">"):
             ok = ok and want > as_tuple(part[1:])
         elif part.startswith("~"):
-            # ~26.1 = вся ветка 26.1.x: >=26.1 и <26.2
+            # ~26.4 = вся ветка 26.4.x: >=26.4 и <26.5
             low = as_tuple(part[1:])
             high = low[:-1] + (low[-1] + 1,) if len(low) > 1 else (low[0] + 1,)
             ok = ok and low <= want < high
@@ -274,7 +275,7 @@ Settings -> Java -> Download Java.
 
 ЧТО НУЖНО СДЕЛАТЬ (одно и то же в любом лаунчере)
 --------------------------------------------------
-  1) поставить Fabric Loader под свою версию игры;
+  1) поставить Fabric Loader {loader} под свою версию игры;
   2) положить ОБА файла из папки mods в папку mods своей сборки.
 
 Различается только то, где эта папка лежит. Найдите ниже свой лаунчер.
@@ -292,7 +293,8 @@ Settings -> Java -> Download Java.
 
 --- MULTIMC / PRISM LAUNCHER ---
 
-  1. Add Instance -> выберите версию игры -> вкладка Mod Loader -> Fabric.
+  1. Add Instance -> выберите версию игры -> вкладка Mod Loader -> Fabric
+     ({loader}).
   2. Правой кнопкой по сборке -> Edit -> Mods -> Add,
      либо кнопка "Open Folder" (Folder -> .minecraft) и папка mods.
   3. Положите туда оба файла и запустите сборку.
@@ -345,7 +347,8 @@ Settings -> Java -> Download Java.
 def pack_name(our: pathlib.Path, games: list) -> str:
     """Имя нашего jar ВНУТРИ архива — по ветке, а не по сборке.
 
-    ⚠️ Беда, из-за которой это написано: в архиве `SkyblockRU-26.1.x.zip`
+    ⚠️ Беда, из-за которой это написано (ветка 26.1.x, снята 24.12.2026):
+    в архиве `SkyblockRU-26.1.x.zip`
     лежал `skyblockru-0.2.8+26.2.jar`, и человек справедливо спрашивал —
     «я скачал для 26.1.x, а тут 26.2, оно вообще заработает?».
 
@@ -369,10 +372,24 @@ def pack_name(our: pathlib.Path, games: list) -> str:
     return f"{version}+{branch}.jar"
 
 
+def loader_for(*jars: pathlib.Path) -> str:
+    """Какой Fabric Loader нужен архиву: НАИБОЛЬШЕЕ из требований вложенных jar.
+
+    У Fabric API под 26.4 это 0.20.0 (24.12.2026), со старым игра покажет ошибку
+    вместо запуска. ⚠️ Спрашивать один Fabric API мало: под 26.2 он просит 0.18.4,
+    а наш jar — 0.19.3, и инструкция посоветовала бы загрузчик, с которым мод не встанет.
+    """
+    need = []
+    for jar in jars:
+        spec = str(mod_meta(jar).get("depends", {}).get("fabricloader", ""))
+        need += [tuple(map(int, v.split("."))) for v in re.findall(r">=\s*(\d+(?:\.\d+)+)", spec)]
+    return "%s или новее" % ".".join(map(str, max(need))) if need else "последней версии"
+
+
 def write_zip(dst: pathlib.Path, our: pathlib.Path, api: pathlib.Path,
               java: str, games: list, java_name: str, link: str) -> None:
     inside = pack_name(our, games)
-    text = GUIDE.format(games=", ".join(games), java=java,
+    text = GUIDE.format(games=", ".join(games), java=java, loader=loader_for(our, api),
                         our=inside, api=api.name,
                         java_name=java_name, java_link=link,
                         underline="-" * len(java))
@@ -481,13 +498,21 @@ def junk_in_jar(raw: bytes, label: str) -> list:
 def name_for(games: list) -> str:
     """Имя архива по ПОКРЫТИЮ, а не по одной версии.
 
-    Одна версия - её номер; вся ветка - `26.1.x`, чтобы человек сразу
+    Одна версия - её номер; вся ветка - `26.4.x`, чтобы человек сразу
     видел, что архив годится не только для последней в ветке.
     """
     if len(games) == 1:
         return games[0]
     head = games[0].rsplit(".", 1)[0] if games[0].count(".") > 1 else games[0]
     return head + ".x"
+
+
+def branches() -> list:
+    """Версии игры по веткам: [["26.2"], ["26.3"], ["26.4", "26.4.1"]]."""
+    out: dict[tuple, list] = {}
+    for game in GAMES:
+        out.setdefault(as_tuple(game)[:2], []).append(game)
+    return list(out.values())
 
 
 def build(game: str, jars: list, dry: bool, offline: bool) -> bool:
@@ -587,7 +612,7 @@ def bundle() -> None:
     readme = []
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as out:
         for pack in packs:
-            # «SkyblockRU-26.1.x.zip» -> папка «26.1.x»
+            # «SkyblockRU-26.4.x.zip» -> папка «26.4.x»
             folder = pack.stem.replace("SkyblockRU-", "")
             readme.append(folder)
             with zipfile.ZipFile(pack) as src:
@@ -617,9 +642,9 @@ def pick_text(folders: list) -> bytes:
         "В этом архиве СРАЗУ ВСЕ версии. Возьмите ОДНУ папку - свою:",
         "",
     ]
-    # ⚠️ «26.1.x» разворачиваем в перечень: человек ищет СВОЮ версию глазами,
-    # а «для Minecraft 26.1.x» не отвечает на вопрос «а моя 26.1.1 подойдёт?».
-    spell = {"26.1.x": "26.1, 26.1.1, 26.1.2"}
+    # ⚠️ «26.4.x» разворачиваем в перечень: человек ищет СВОЮ версию глазами,
+    # а «для Minecraft 26.4.x» не отвечает на вопрос «а моя 26.4.1 подойдёт?».
+    spell = {name_for(games): ", ".join(games) for games in branches()}
     for folder in folders:
         rows.append("  %-12s - для Minecraft %s" % (folder, spell.get(folder, folder)))
     rows += [
@@ -630,7 +655,7 @@ def pick_text(folders: list) -> bytes:
         "Коротко: поставить Fabric Loader под свою версию игры",
         "и положить оба файла из mods в папку модов своей сборки.",
         "",
-        "SkyBlock пускает только с новых версий игры (на 1.21.11",
+        "SkyBlock пускает только с Minecraft 26.2 и новее (на 26.1",
         "и ниже он не работает) - это ограничение Hypixel, а не мода.",
         "",
     ]
