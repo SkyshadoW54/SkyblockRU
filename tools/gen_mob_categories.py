@@ -89,6 +89,18 @@ EXTRA = {
 }
 
 
+# ⚠️ СТАРЫЕ ЗНАЧКИ (25.12). До ресурспака Hypixel у категорий стояли обычные символы («⚓ Aquatic, ☮ Animal»), и такие
+# подсказки живы: их показывают старые предметы и люди без ресурспака. Автосбор знает только личную зону Unicode, поэтому
+# пара «старый значок + слово» получает перевод своей новой пары — слово одно, меняется лишь значок. Соответствие снято со
+# строк «Mob Types: …» игроков (замер 25.12: 44 вида кусков, старых — 23), а не подобрано на глаз.
+OLD_ICONS = {
+    "⚓": "Aquatic", "☮": "Animal", "✰": "Humanoid", "❃": "Elusive", "♣": "Elusive", "☽": "Spooky", "✿": "Mythological",
+    "♆": "Magmatic", "⛨": "Shielded", "⛏": "Subterranean", "⸙": "Woodland", "༕": "Undead", "♃": "Arcane", "🦴": "Skeletal",
+    "⚂": "Cubic", "⚙": "Construct", "✈": "Airborne", "Ж": "Arthropod", "♨": "Infernal", "❄": "Glacial", "☃": "Frozen",
+    "⊙": "Ender", "☠": "Wither",
+}
+
+
 CODE = re.compile(r"§.")
 
 # ⚠️ НИЧЬЯ в купленных сочетаниях решается ЗДЕСЬ, записью, а не жребием (18.12).
@@ -164,6 +176,9 @@ def main() -> int:
     added = [name for name in EXTRA if name not in pairs]
     for name in added:
         pairs[name] = EXTRA[name]
+    words = {source.split(" ", 1)[1]: target.split(" ", 1)[1] for source, target in pairs.items()}
+    for sign, word in OLD_ICONS.items():
+        pairs[f"{sign} {word}"] = f"{sign} {words[word]}"      # нет слова в паре — упасть, а не промолчать
 
     PACK.parent.mkdir(parents=True, exist_ok=True)
     PACK.write_text(json.dumps({

@@ -30,6 +30,8 @@ import java.util.Comparator;
 
 import java.util.HashMap;
 
+import java.util.HashSet;
+
 import java.util.List;
 
 import java.util.Map;
@@ -493,6 +495,15 @@ public final class Translator {
 	private static volatile Map<String, Entry> PARAGRAPHS = new HashMap<>();
 
 	/**
+	 * Первые два слова каждого ключа абзаца — дешёвый отказ для поиска ЧАСТЕЙ куска.
+	 *
+	 * <p>Части ищет {@link Paragraphs}: у слипшегося куска ({@link Seams}) начал и концов
+	 * много, и склеивать строку ради каждой пары незачем — почти ни одна строка таблицы
+	 * характеристик абзац не начинает.
+	 */
+	private static volatile Set<String> PARAGRAPH_STARTS = Set.of();
+
+	/**
 	 * Абзацы-шаблоны с дыркой имени ({x}, {s}): одна запись на семью абзацев.
 	 * Ищутся ПОСЛЕДНИМИ — после точного абзаца и шаблона по числам (13.12).
 	 */
@@ -639,6 +650,7 @@ public final class Translator {
 		final Map<String, Entry> templates = new HashMap<>();
 		final Map<String, Entry> glossary = new HashMap<>();
 		final Map<String, Entry> paragraphs = new HashMap<>();
+		final Set<String> paragraphStarts = new HashSet<>();
 		final ParagraphTemplates.Index paragraphTemplates = new ParagraphTemplates.Index();
 		final List<ScopedRule> regex = new ArrayList<>();
 		final Map<String, Map<String, String>> byItem = new HashMap<>();
@@ -1376,6 +1388,8 @@ public final class Translator {
 					return;
 				}
 				fresh.paragraphs.put(source, new Entry(translation, pack.only));
+				fresh.paragraphStarts.add(firstWords(
+						source.startsWith(RowLayout.PREFIX) ? source.substring(RowLayout.PREFIX.length()) : source, ""));
 			});
 
 			pack.glossary.forEach((term, translation) ->
@@ -1416,6 +1430,7 @@ public final class Translator {
 		GLOSSARY = fresh.glossary;
 
 		PARAGRAPHS = fresh.paragraphs;
+		PARAGRAPH_STARTS = fresh.paragraphStarts;
 
 		PARAGRAPH_TEMPLATES = fresh.paragraphTemplates.seal();
 
@@ -3238,12 +3253,17 @@ public final class Translator {
 
 		int end = start + length;
 
-		boolean leftOk = start == 0 || !Character.isLetterOrDigit(text.charAt(start - 1));
+		boolean leftOk = start == 0 || !isWordPart(text.charAt(start - 1));
 
-		boolean rightOk = end >= text.length() || !Character.isLetterOrDigit(text.charAt(end));
+		boolean rightOk = end >= text.length() || !isWordPart(text.charAt(end));
 
 		return leftOk && rightOk;
 
+	}
+
+	/** «_» — часть ника: «Flame_Example» — игрок, а не «Воспламенение_Example» (25.12). */
+	private static boolean isWordPart(char c) {
+		return c == '_' || Character.isLetterOrDigit(c);
 	}
 
 
@@ -3273,6 +3293,23 @@ public final class Translator {
 	 */
 
 	public static Match lookupParagraph(String source, String origin, String item) {
+		Match own = lookupOwnParagraph(source, origin, item);
+		if (own != null || source == null || source.isBlank()) {
+			return own;
+		}
+		// Семья абзацев с ИМЕНЕМ внутри — последним: точная запись и шаблон
+		// по числам точнее и побеждают (13.12, ParagraphTemplates).
+		String named = PARAGRAPH_TEMPLATES.lookup(source, origin);
+		return named == null ? null : match(named, Diagnostics.KIND_PARAGRAPH_NAMED);
+	}
+
+	/**
+	 * То же без семей с дыркой имени: только свой ключ абзаца.
+	 *
+	 * <p>Отдельно, потому что этим ищут ЧАСТИ куска (25.12): шаблон «{x} …» там взял бы в
+	 * дырку и соседнее описание, а перебирать его на каждой паре «начало — конец» дорого.
+	 */
+	public static Match lookupOwnParagraph(String source, String origin, String item) {
 
 		if (source == null || source.isBlank()) {
 
@@ -3332,15 +3369,30 @@ public final class Translator {
 
 		}
 
-		// Семья абзацев с ИМЕНЕМ внутри — последним: точная запись и шаблон
-		// по числам точнее и побеждают (13.12, ParagraphTemplates).
-		String named = PARAGRAPH_TEMPLATES.lookup(source, origin);
-		if (named != null) {
-			return match(named, Diagnostics.KIND_PARAGRAPH_NAMED);
-		}
-
 		return null;
 
+	}
+
+	/** Первые два слова текста, разрезанного на строки: второе бывает уже на следующей. */
+	private static String firstWords(String first, String second) {
+		int space = first.indexOf(' ');
+		if (space < 0) {
+			int end = second.indexOf(' ');
+			return first + ' ' + (end < 0 ? second : second.substring(0, end));
+		}
+		int end = first.indexOf(' ', space + 1);
+		return end < 0 ? first : first.substring(0, end);
+	}
+
+	/** Начинается ли с этих строк хоть один абзац словаря — см. {@link #PARAGRAPH_STARTS}. */
+	static boolean startsParagraph(String first, String second) {
+		String start = firstWords(first, second);
+		Set<String> starts = PARAGRAPH_STARTS;
+		if (starts.contains(start)) {
+			return true;
+		}
+		String template = toTemplate(start);
+		return template != null && starts.contains(template);
 	}
 
 

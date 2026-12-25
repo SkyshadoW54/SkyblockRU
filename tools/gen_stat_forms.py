@@ -96,6 +96,38 @@ ICON = ("[" + _BACKSLASH + "uE000-" + _BACKSLASH + "uF8FF"
 # Короткое значение: одно число, без скобочных групп
 NUMBER = r"[+\-]?[\d,.]+%?"
 
+# ⚠️ ОДИНОКАЯ ЦИФРА ТЕРЯЛА ЦВЕТ (24.12): «❁ Strength §f2», «✎ Intelligence §f0» в профиле, «§8+§a2 §c❤ Health»
+# в наградах навыка. Мод красит перевод по кускам сервера, уцелевшим дословно, а кусок в один знак не ищет:
+# одинокая «2» нашлась бы и внутри чужого слова. Два знака («12», «+5», «0%») находит сам — им правило не нужно.
+#
+# Тон характеристики — замер по 71 521 цветной строке (NEU, аукцион, живая запись): значок с именем всегда
+# одного тона, число в форме «значок Имя число» белое (164 строки из 164 у Strength, Defense…). У удач на
+# отдельные культуры вся строка серая — их тут нет, и правило для них не нужно.
+TONE = {"Ability Damage": "c", "Attack Speed": "e", "Cold Resistance": "b", "Crit Chance": "9", "Crit Damage": "9",
+        "Damage": "c", "Defense": "a", "Double Hook Chance": "9", "Health": "c", "Health Regen": "c",
+        "Intelligence": "b", "Mana Regen": "b", "Mending": "a", "Pressure Resistance": "9", "Speed": "f",
+        "Strength": "c", "Swing Range": "e", "Treasure Chance": "6", "True Defense": "f"}
+# «+2 ❤ Health»: серый плюс и зелёное число — награда навыка или вехи, но бывает и вся строка одного тона
+# («+1✎ Intelligence» внутри свойства), а по тексту их не различить. Правило — только там, где первая форма
+# чаще (показов: Health 112 против 6, Intelligence 22 против 8, Strength 4 против 2). У Attack Speed, Defense,
+# Crit Chance и прочих с одной цифрой встречается вторая: без правила она красится верно сама, а с ним портилась.
+REWARD = ("Health", "Intelligence", "Strength")
+
+
+def lone_digit_rules(stats: dict[str, str]) -> list[dict]:
+    """Правила с цветом для значения в ОДНУ цифру — раньше общих (движок берёт первое совпавшее)."""
+    rules = []
+    for name in sorted(TONE, key=len, reverse=True):
+        target, tone = stats.get(name), "§" + TONE[name]
+        if not target or target == name:
+            continue
+        source = re.escape(name)
+        rules.append({"p": f"^({ICON} ?){source} ([0-9])$", "r": f"{tone}$1{target} §f$2"})
+        if name in REWARD:
+            rules.append({"p": f"^[+]([0-9])( ?{ICON} ?){source}$", "r": f"§8+§a$1{tone}$2{target}"})
+    return rules
+
+
 # ⚠️ Сверка «это то же самое правило» БЕЗ учёта набора значков.
 #
 # Прежние правила переносятся по ТОЧНОМУ шаблону, и стоило расширить ICON,
@@ -183,6 +215,14 @@ def collect_stats() -> dict[str, str]:
     for word in [w for w in stats if '{n}' in w or '{s}' in w
                  or '{n}' in stats[w] or '{s}' in stats[w]]:
         del stats[word]
+
+    # ⚠️ ЗНАЧОК ВНУТРИ ИМЕНИ — ТОЖЕ НЕ ХАРАКТЕРИСТИКА (25.12): бестиарий клеит описание моба со здоровьем
+    # («Can't stop burning. ❤ Health: {n}»), и разбор принимал за имя всё предложение. Одна такая пара даёт
+    # шесть правил, ни одно из которых не нужно: точная запись у строки уже есть, а другой формы у неё не
+    # бывает. Замер: из 217 новых «имён» прогона так отсеялось больше половины.
+    inside = re.compile(ICON)
+    for word in [w for w in stats if inside.search(w)]:
+        del stats[word]
     return stats
 
 
@@ -195,7 +235,8 @@ def main() -> int:
 
     # Длинные названия вперёд: «Bonus Attack Speed» должен победить «Attack Speed»,
     # иначе короткое правило откусит хвост от длинного.
-    rules = []
+    rules = lone_digit_rules(stats)
+    print(f"правил для одинокой цифры: {len(rules)}")
     for name in sorted(stats, key=len, reverse=True):
         source = re.escape(name)
         target = stats[name]

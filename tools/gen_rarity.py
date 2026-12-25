@@ -57,6 +57,7 @@ TYPES = {
     "CAPSULE": ("КАПСУЛА", "f"),
     "SWORD": ("МЕЧ", "m"),
     "LONGSWORD": ("ДЛИННЫЙ МЕЧ", "m"),
+    "SLAYER SWORD": ("МЕЧ ИСТРЕБИТЕЛЯ", "m"),   # 25.12: 29 предметов на аукционе и в базе NEU
     "GAUNTLET": ("ПЕРЧАТКА", "f"),
     "BOW": ("ЛУК", "m"),
     "SHORTBOW": ("КОРОТКИЙ ЛУК", "m"),
@@ -126,7 +127,17 @@ TYPES = {
     "SHEARS": ("НОЖНИЦЫ", "pl"),
     "TROPHY": ("ТРОФЕЙ", "m"),
     "WATERING CAN": ("ЛЕЙКА", "f"),
+    # 25.12: строка редкости у морских существ (бестиарий) и у свитков клинка Иссушителя («EPIC DUNGEON ABILITY SCROLL»)
+    "SEA CREATURE": ("МОРСКОЕ СУЩЕСТВО", "n"),
+    "ABILITY SCROLL": ("СВИТОК СПОСОБНОСТИ", "m"),
 }
+
+# ⚠️ «Блестящие» предметы подземелий (25.12): «a SHINY MYTHIC DUNGEON LEGGINGS a» — слово SHINY стоит ПЕРЕД редкостью.
+# Точных записей было 5 в `90`, а поножи и нагрудники оставались английскими (1 463 показа в подсказках игроков).
+# Не на всех типах: блестят оружие, броня и рукояти из подземелий, а полный перебор удвоил бы словарь.
+SHINY = ("БЛЕСТЯЩИЙ", "БЛЕСТЯЩАЯ", "БЛЕСТЯЩЕЕ", "БЛЕСТЯЩИЕ")
+SHINY_RARITY = ("EPIC", "LEGENDARY", "MYTHIC", "DIVINE")
+SHINY_TYPES = ("SWORD", "LONGSWORD", "BOW", "SHORTBOW", "HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS", "ITEM", "ACCESSORY")
 
 # ⚠️ Приставка перед типом: «LEGENDARY DUNGEON BOOTS».
 #
@@ -156,6 +167,8 @@ def main() -> int:
                 if prefix_ru:
                     value += f" {prefix_ru}"
                 exact[key] = value
+                if rarity_en in SHINY_RARITY and type_en in SHINY_TYPES:
+                    exact[f"SHINY {key}"] = f"{SHINY[GENDER[gender]]} {value}"
 
     pack = {
         "id": "rarity",
@@ -172,8 +185,9 @@ def main() -> int:
         # «a healing circle … a» под него не попадает.
         "regex": [{
             "_": "строка редкости в обрамлении обфусцированных глифов: «a MYTHIC HELMET a»",
-            "p": "^a ([A-Z][A-Z ]+[A-Z]) a$",
-            "r": "a $1 a",
+            # предмет без типа даёт ДВА пробела: «a MYTHIC  a»
+            "p": "^a ([A-Z][A-Z ]*[A-Z])( {1,2})a$",
+            "r": "a $1$2a",
             "tg": True,
         }],
     }

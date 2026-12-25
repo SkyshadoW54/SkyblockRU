@@ -77,20 +77,7 @@ def with_icons(ru: str, donor_key: str, target_key: str) -> str | None:
         # внутри оставляем (в ключе цели там двойной пробел), по краям — нет
         out = "".join(c for c in ru if not (ICON.match(c) and c != STAR))
         return out.strip()
-    if len(have) != len(want):
-        return None
-    # значки в переводе обязаны идти в том же порядке, что в ключе донора
-    in_ru = [c for c in ru if ICON.match(c) and c != STAR]
-    if in_ru != have:
-        return None
-    out, i = [], 0
-    for c in ru:
-        if ICON.match(c) and c != STAR:
-            out.append(want[i])
-            i += 1
-        else:
-            out.append(c)
-    return "".join(out)
+    return pkey.moved_icons(ru, have, want, ICON, skip=STAR)
 
 
 def with_star(ru: str, need: bool) -> str | None:
@@ -122,6 +109,24 @@ assert with_star("§7§bFishing XP Buff§7 Даёт", True) == "§7§6✯ §bFis
 assert with_star("§6§lИмя", True) == "§6✯ §6§lИмя"
 assert with_star("Marauder Сундуки", True) == "✯ Marauder Сундуки"
 assert with_star("§7§6✯ §bИмя", False) == "§7§6§bИмя"
+
+
+def glued(filled: list[tuple]) -> dict[str, str]:
+    """
+    Кому перенесённый перевод слепит строки: ключ -> причина (`paragraph_layout.py`).
+
+    Слова у варианта те же, а строки сервер мог разбить иначе: «❤ Health: 5» и «❁ Damage: 5»
+    отдельными строками мод слил бы в одну. Такой перевод едет в `ru_held` — его берёт только
+    словарь записей по рядам (25.12: из 60 перенесённых таких было 4).
+    """
+    import paragraph_layout  # ленивый: тянет классы игры
+    cases = [{"text": raw, "lines": para["lines"], "ru": ru, "item": para.get("item") or ""}
+             for para, raw, ru, _src in filled]
+    seen = paragraph_layout.examine(cases) if cases else []
+    if seen is None:
+        print("⚠️ раскладку проверить не на чем (нет сборки) — переношу как есть")
+        return {}
+    return {row["text"]: row["reason"] for row in seen if row["verdict"] == "сломано"}
 
 
 def main() -> int:
@@ -160,7 +165,9 @@ def main() -> int:
 
     filled, skipped_star, ambiguous, skipped_icons, by_icons = [], 0, 0, 0, 0
     for para in paragraphs:
-        if para.get("ru") or para.get("nothing"):
+        # ⚠️ ПРИДЕРЖАННЫЙ (`ru_held`) — не «без перевода»: он есть, но в общий словарь ему
+        # нельзя, строки описания слипнутся. 25.12 перенос отдал туда 10 таких.
+        if para.get("ru") or para.get("nothing") or para.get("ru_held"):
             continue
         raw = pkey.key_of(para.get("lines") or [])
         key = shape(raw)
@@ -207,6 +214,9 @@ def main() -> int:
     # английскими терминами. Переносим режимную версию донора с теми же
     # поправками (звезда, значки) и помечаем готовой: правка термина у донора
     # уже сделана человеком, текст тот же.
+    stuck = glued(filled) if args.yes else {}
+    if stuck:
+        print(f"строки слипнутся, придерживаю: {len(stuck)}")
     mode_rows = 0
     skeleton = ROOT / "data" / "work" / "full_paragraphs_ru.json"
     mode = json.loads(skeleton.read_text(encoding="utf-8")) if skeleton.exists() else {}
@@ -214,7 +224,7 @@ def main() -> int:
     for para, raw, ru, src in filled:
         key = para.get("text") or raw
         was = rows.get(src)
-        if not was or not was.get("done") or not was.get("ru") or key in rows:
+        if not was or not was.get("done") or not was.get("ru") or key in rows or raw in stuck:
             continue
         mode_ru = with_icons(was["ru"], src, raw)
         if mode_ru is None:
@@ -231,10 +241,13 @@ def main() -> int:
         print("\nсухой прогон. Применить: --yes")
         return 0
 
-    for para, _raw, ru, _src in filled:
-        para["ru"] = ru
+    for para, raw, ru, _src in filled:
+        if raw in stuck:
+            para["ru_held"], para["held"] = ru, "перенос варианта: " + stuck[raw]
+        else:
+            para["ru"] = ru
     CORPUS.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"\nзаписано переводов: {len(filled)}")
+    print(f"\nзаписано переводов: {len(filled) - len(stuck)}")
     if mode_rows and isinstance(mode, dict):
         mode["rows"] = rows
         skeleton.write_text(json.dumps(mode, ensure_ascii=False, indent=1), encoding="utf-8")

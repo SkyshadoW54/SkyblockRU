@@ -30,6 +30,7 @@
 Запуск:
     python tools/upload_clouds.py --dry     показать, что поедет
     python tools/upload_clouds.py           залить в оба диска и СВЕРИТЬ
+    python tools/upload_clouds.py --only yandex   только один диск (google или yandex)
 """
 
 from __future__ import annotations
@@ -56,6 +57,21 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def steady():
+    """Сессия, которая повторяет ОБРЫВ СОЕДИНЕНИЯ, но не ответы сервера.
+
+    25.12: связь рвалась сериями, и заливка упала на проверке — файл на диске уже лежал,
+    а сверить его было нечем. Паузы растут: 0, 2, 4, 8, 16, 32 с.
+    """
+    import requests
+    from requests.adapters import HTTPAdapter
+    from urllib3.util.retry import Retry
+    session = requests.Session()
+    session.mount("https://", HTTPAdapter(max_retries=Retry(
+        total=None, connect=6, read=False, status=0, other=0, backoff_factor=1)))
+    return session
+
+
 def drive_service(key_file: str):
     from google.oauth2 import service_account
     from googleapiclient.discovery import build
@@ -76,7 +92,7 @@ def yandex(data: bytes, dry: bool) -> bool:
     Переместить файл или создать заново — значит выдать новую ссылку,
     а старая уже ушла в описание видео.
     """
-    import requests
+    net = steady()
 
     token = os.environ.get("YADISK_TOKEN")
     path = os.environ.get("YADISK_PATH")
@@ -86,8 +102,8 @@ def yandex(data: bytes, dry: bool) -> bool:
         return True
     head = {"Authorization": "OAuth " + token}
 
-    was = requests.get(f"{YA_API}/resources", headers=head,
-                       params={"path": path}, timeout=30)
+    was = net.get(f"{YA_API}/resources", headers=head,
+                       params={"path": path}, timeout=(8, 30))
     if was.status_code == 200:
         info = was.json()
         print(f"  сейчас там: {info.get('size', 0)/1024/1024:.2f} МБ  "
@@ -103,41 +119,41 @@ def yandex(data: bytes, dry: bool) -> bool:
     if dry:
         return True
 
-    ask = requests.get(f"{YA_API}/resources/upload", headers=head,
-                       params={"path": path, "overwrite": "true"}, timeout=30)
+    ask = net.get(f"{YA_API}/resources/upload", headers=head,
+                       params={"path": path, "overwrite": "true"}, timeout=(8, 30))
     if ask.status_code != 200:
         print(f"  не дали адрес для заливки: {ask.status_code} {ask.text[:200]}")
         return False
-    put = requests.put(ask.json()["href"], data=data, timeout=600)
+    put = net.put(ask.json()["href"], data=data, timeout=(8, 600))
     if put.status_code not in (201, 202):
         print(f"  заливка не прошла: {put.status_code}")
         return False
 
     # ⚠️ Сверяем СКАЧИВАНИЕМ: «залилось» и «лежит то, что нужно» — разные
     # утверждения. Ссылку на скачивание спрашиваем у API, а не собираем сами.
-    link = requests.get(f"{YA_API}/resources/download", headers=head,
-                        params={"path": path}, timeout=30)
+    link = net.get(f"{YA_API}/resources/download", headers=head,
+                        params={"path": path}, timeout=(8, 30))
     if link.status_code != 200:
         print("  залито, но проверить не смог — нет ссылки на скачивание")
         return False
-    got = requests.get(link.json()["href"], timeout=600).content
+    got = net.get(link.json()["href"], timeout=(8, 600)).content
     print(f"  скачал обратно: {len(got)/1024/1024:.2f} МБ  sha256 {sha256(got)[:16]}")
     if got != data:
         print("  СЛОМАНО: на диске лежит НЕ то, что отправляли")
         return False
     print("  байты сошлись")
 
-    now = requests.get(f"{YA_API}/resources", headers=head,
-                       params={"path": path}, timeout=30)
+    now = net.get(f"{YA_API}/resources", headers=head,
+                       params={"path": path}, timeout=(8, 30))
     public = now.json().get("public_url") if now.status_code == 200 else None
     if public:
         print(f"  ссылка не менялась: {public}")
     else:
         # файл был не опубликован — публикуем и показываем ссылку
-        requests.put(f"{YA_API}/resources/publish", headers=head,
-                     params={"path": path}, timeout=30)
-        again = requests.get(f"{YA_API}/resources", headers=head,
-                             params={"path": path}, timeout=30)
+        net.put(f"{YA_API}/resources/publish", headers=head,
+                     params={"path": path}, timeout=(8, 30))
+        again = net.get(f"{YA_API}/resources", headers=head,
+                             params={"path": path}, timeout=(8, 30))
         print(f"  опубликовал: {again.json().get('public_url')}")
     return True
 
@@ -196,6 +212,10 @@ def google(data: bytes, dry: bool) -> bool:
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     dry = "--dry" in sys.argv
+    only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv[:-1] else ""
+    if only not in ("", "google", "yandex"):
+        print(f"--only: google или yandex, а не «{only}»")
+        return 1
 
     if not ARCHIVE.is_file():
         print(f"нет архива: {ARCHIVE}")
@@ -207,14 +227,14 @@ def main() -> int:
     print(f"sha256: {sha256(data)[:16]}")
     print()
 
-    ok = google(data, dry)
-    ok = yandex(data, dry) and ok
+    ok = google(data, dry) if only != "yandex" else True
+    ok = (yandex(data, dry) if only != "google" else True) and ok
 
     print()
     if dry:
         print("сухой прогон: ничего не отправлено")
     elif ok:
-        print("оба диска обновлены, ссылки прежние")
+        print(f"обновлено ({only or 'оба диска'}), ссылки прежние")
     else:
         print("СЛОМАНО - смотри пометки выше")
     return 0 if ok else 1

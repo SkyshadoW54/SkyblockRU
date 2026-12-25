@@ -98,9 +98,12 @@ def rules() -> list[dict]:
     })
     for unit, unit_ru in UNITS:
         for action, action_ru in ACTIONS:
+            # ⚠️ ЦВЕТ — только у покупки: «§8587d ago §aInstant Buy §7of §a1§7x Raw Cod» (25.12, единственная
+            # цветная строка истории в данных). Цвета прочих действий не видели — пусть мод берёт у сервера.
             out.append({
                 "p": rf"^{COUNT}{unit} ago {action} of {COUNT}x (.+)$",
-                "r": f"$1 {unit_ru} назад {action_ru} $2x $3",
+                "r": f"§8$1 {unit_ru} назад §a{action_ru} $2§7x $3" if action == "Instant Buy"
+                     else f"$1 {unit_ru} назад {action_ru} $2x $3",
             })
 
     out.append({
@@ -220,15 +223,15 @@ def rules() -> list[dict]:
     out.append({
         "_": "13.12: «3x Other items for 1,234 coins» — хвост списка, а не имя предмета: общее"
              " правило ниже отдавало «3x Other items за 1,234 монет» (15 629 показов). Стоит ПЕРЕД ним.",
-        "p": rf"^{COUNT}x Other items for {COUNT} coins$",
+        "p": rf"^{COUNT}x Other items for {MONEY} coins$",
         "r": "$1x прочих предметов за $2 монет",
     })
     out.append({
         "_": "СПИСОК ПРЕДЛОЖЕНИЙ базара: «64x Bone for 1,234 coins». Имя предмета"
              " не трогаем. Форма совпадает с уже купленным «{n}x Dandelion"
              " за {n} монет» — проверено tools/try_rule.py.",
-        "p": rf"^{COUNT}x (.+) for {COUNT} coins$",
-        "r": "$1x $2 за $3 монет",
+        "p": rf"^{COUNT}x (.+) for {MONEY} coins$",   # сумма бывает дробной: «for 1,660.2 coins» (25.12)
+        "r": "§a$1§7x $2 §7за §6$3 монет",   # цвет — по трём строкам игры из трёх (25.12)
     })
 
     out.append({
@@ -236,10 +239,11 @@ def rules() -> list[dict]:
              " (словарь его не знает и вернёт как есть), либо «Bank Interest»,"
              " который берёт глоссарий ниже — вместе с формой «(x3)».",
     })
+    # Цвет выписки — по 14 строкам игры из 14: «§a+ §6998§7, §e2 days ago §7by …». Знак красит сервер (25.12).
     for unit, unit_ru in BANK_UNITS:
         out.append({
             "p": rf"^([+-]) {MONEY}, {COUNT} {unit} ago by (.+)$",
-            "r": f"$1 $2, $3 {unit_ru} назад — $4",
+            "r": f"$1 §6$2§7, §e$3 {unit_ru} назад §7— $4",
             "tg": True,
         })
 
@@ -253,7 +257,7 @@ def rules() -> list[dict]:
     for unit, unit_ru in BANK_UNITS:
         out.append({
             "p": rf"^([+-]) {MONEY}, {COUNT} {unit} ago$",
-            "r": f"$1 $2, $3 {unit_ru} назад",
+            "r": f"$1 §6$2§7, §e$3 {unit_ru} назад",
         })
     out.append({
         "_": "«Just now» — та же выписка, когда операция прошла только что.",

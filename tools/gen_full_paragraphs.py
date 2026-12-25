@@ -410,6 +410,8 @@ def do_skeleton() -> int:
             "terms": hits[:4],
             "live": row.get("live") or 0,
             "done": bool(was.get("done")),
+            # собранное по рядам (`gen_full_rows.py`): чей текст и как он режется на ряды
+            **{name: was[name] for name in ("source", "cut") if was.get("done") and name in was},
         }
 
     # ⚠️⚠️ ПЕРЕНОСИМ ГОТОВЫЕ ЗАПИСИ, даже если текущий отбор их не берёт.

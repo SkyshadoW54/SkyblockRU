@@ -53,8 +53,13 @@ def mode_packs() -> list[Path]:
     return out
 
 
+CLIENT = status.vanilla_lang()
+
+
 def bare(text: str) -> str:
-    return CODES.sub("", text).strip()
+    """Что увидит игрок: без §-кодов, а «@entity.minecraft.bat» — словом клиента («Летучая мышь»)."""
+    plain = CODES.sub("", text).strip()
+    return CLIENT.get(plain[1:], plain) if plain.startswith("@") else plain
 
 
 def losers(path: Path, dic) -> list[tuple[str, str, str, str]]:
@@ -104,7 +109,7 @@ def losers(path: Path, dic) -> list[tuple[str, str, str, str]]:
 # отдаёт сам 81-item-names, так что удалять запись нельзя — мертва только
 # форма со значком.
 LEGAL = {
-    ('\ue078 Ender', '42-checklist.json'),
+    ('\ue078 Ender', '46-mob-categories.json'),
     ('\ue082 Spooky', '46-mob-categories.json'),
 }
 
@@ -136,12 +141,14 @@ def main() -> int:
         blind.append("§-коды снимаются неверно")
     if bare("текст") != "текст":
         blind.append("чистый текст испорчен")
+    if bare("@entity.minecraft.bat") != "Летучая мышь":
+        blind.append("название из клиента не раскрывается")
     print()
     if blind:
         for line in blind:
             print("   ⚠️ " + line)
         return 1
-    print("подсадка: снятие разметки проверено на 2 случаях")
+    print("подсадка: снятие разметки проверено на 3 случаях")
 
     print()
     if problems:

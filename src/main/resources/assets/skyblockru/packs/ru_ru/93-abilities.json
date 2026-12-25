@@ -2,9 +2,33 @@
  "id": "abilities",
  "priority": 21,
  "_comment": "Описания способностей и пассивок, В КУСКЕ КОТОРЫХ есть строка «Cooldown: {n}s». Такой кусок в корпус не берётся по построению (перенос размазал бы таблицу характеристик в прозу), поэтому купить абзац было нельзя, а запись в корпусе стёрла бы первая же пересборка. Ключи взяты из dump/paragraph-colors.json — это ровно то, что мод спрашивает у словаря. Правится РУКАМИ.",
+ "exact": {
+  "Arthropod Ruler I Grants +{n}% more ❁ Damage against Ж Arthropod mobs.": "§7§6Arthropod Ruler I§7 Даёт на §a+{n}%§7 больше §c❁ урона§7 против мобов типа §4Ж Членистоногий§7.",
+  "Forest Trap I Forest Shards get caught by Traps +{n}% faster.": "§7§6Forest Trap I§7 Forest Shards попадают в ловушки на §a+{n}%§7 быстрее.",
+  "Unlimited Fortitude I Your ❈ Defense is increased by +{n}%.": "§7§6Unlimited Fortitude I§7 Твоя §a❈ защита§7 увеличена на §a+{n}%§7.",
+  "Hunter's Pressure I Your Black Holes capture creatures +{n}% faster.": "§7§6Hunter's Pressure I§7 Твои Black Holes захватывают существ на §a+{n}%§7 быстрее.",
+  "Ignition I Increases the duration of fire damage that you inflict on enemies by +{n}%.": "§7§6Ignition I§7 Увеличивает длительность урона от огня, который ты наносишь врагам, на §a+{n}%§7.",
+  "Lily Puncher I Punching Exploding Lily Pads applies +{n}% more force.": "§7§6Lily Puncher I§7 Удар по §2Exploding Lily Pads§7 отбрасывает их на §a+{n}%§7 сильнее.",
+  "Unlimited Torment I Your ✎ Intelligence is increased by +{n}%.": "§7§6Unlimited Torment I§7 Твой §b✎ интеллект§7 увеличен на §b+{n}%§7.",
+  "Unlimited Energy I Your ☠ Crit Damage is increased by +{n}%.": "§7§6Unlimited Energy I§7 Твой §9☠ урон крита§7 увеличен на §9+{n}%§7.",
+  "Unlimited Power I Your ❁ Strength is increased by +{n}%.": "§7§6Unlimited Power I§7 Твоя §c❁ сила§7 увеличена на §c+{n}%§7.",
+  "Warrior I Increases melee damage dealt by +{n}%.": "§7§6Warrior I§7 Повышает урон в ближнем бою на §a+{n}%§7.",
+  "Loses motes value when crossing dimensions.": "§8Теряет цену в motes при переходе между измерениями."
+ },
  "paragraphs": {
-  "∙ Ability: Castle of Stone  RIGHT CLICK Fortifies your defence, reducing the damage you take by {n}% for {n} seconds. Also aggros all enemies in a {n} block radius. Cooldown: {n}s": "§8∙ §6Способность: Castle of Stone  §eПКМ§7 Укрепляет твою защиту, снижая получаемый урон на §c{n}%§7 на §a{n}§7 с. Также стягивает на себя всех врагов в радиусе §a{n}§7 блоков. §8Перезарядка: §a{n} с",
-  "∙ Class Passive: Protective Barrier Grants {n}x  Defense. Upon falling below {n}% health, gain a {n}% health absorption shield. Cooldown: {n}s": "§8∙ §aПассивка класса: Protective Barrier§7 Даёт §a{n}x  Defense§7. Упав ниже §a{n}%§7 здоровья, получаешь щит поглощения на §e{n}%§7 здоровья. §8Перезарядка: §a{n} с",
-  "∙ Ability: Seismic Wave  RIGHT CLICK A Seismic Wave emerges from underneath you and travels in a straight line. Deals {n} +{n}% every +{n} Defense in damage to any enemy in its path. Acts as Superboom TNT! Cooldown: {n}s": "§8∙ §6Способность: Seismic Wave  §eПКМ§7 Сейсмическая волна вырывается из-под тебя и идёт по прямой. Наносит §c{n} +{n}%§7 за каждые §a+{n} Defense§7 урона любому врагу на её пути. §8Работает как Superboom TNT! §8Перезарядка: §a{n} с"
+  "∙ Ability: Castle of Stone  RIGHT CLICK Fortifies your defence, reducing the damage you take by {n}% for {n} seconds. Also aggros all enemies in a {n} block radius. Cooldown: {n}s": "§7§8∙ §6Способность: Castle of Stone§7 §e§lПКМ§7 §7Укрепляет твою защиту и снижает получаемый урон на §c{n}%§7 в течение §a{n}§7 с. Также злит всех врагов в радиусе §a{n}§7 блоков. §8Перезарядка:§a {n} с§7",
+  "∙ Class Passive: Protective Barrier Grants {n}x  Defense. Upon falling below {n}% health, gain a {n}% health absorption shield. Cooldown: {n}s": "§7§8∙ §aПассивка класса: Protective Barrier§7 §7Даёт §a{n}x  защиты§7. Когда здоровья остаётся меньше §a{n}%§7, даёт щит поглощения в §e{n}%§7 здоровья. §8Перезарядка:§a {n} с§7",
+  "∙ Ability: Seismic Wave  RIGHT CLICK A Seismic Wave emerges from underneath you and travels in a straight line. Deals {n} +{n}% every +{n} Defense in damage to any enemy in its path. Acts as Superboom TNT! Cooldown: {n}s": "§7§8∙ §6Способность: Seismic Wave§7 §e§lПКМ§7 §7Сейсмическая волна вырывается из-под тебя и идёт по прямой. Наносит §c{n} +{n}%§7 за каждые §a+{n} защиты§7 урона любому врагу на её пути. §8Работает как Superboom TNT! §8Перезарядка:§a {n} с§7",
+  "Arthropod Ruler I Grants +{n}% more ❁ Damage against Ж Arthropod mobs.": "§7§6Arthropod Ruler I§7 Даёт на §a+{n}%§7 больше §c❁ урона§7 против мобов типа §4Ж Членистоногий§7.",
+  "Forest Trap I Forest Shards get caught by Traps +{n}% faster.": "§7§6Forest Trap I§7 Forest Shards попадают в ловушки на §a+{n}%§7 быстрее.",
+  "Unlimited Fortitude I Your ❈ Defense is increased by +{n}%.": "§7§6Unlimited Fortitude I§7 Твоя §a❈ защита§7 увеличена на §a+{n}%§7.",
+  "Hunter's Pressure I Your Black Holes capture creatures +{n}% faster.": "§7§6Hunter's Pressure I§7 Твои Black Holes захватывают существ на §a+{n}%§7 быстрее.",
+  "Ignition I Increases the duration of fire damage that you inflict on enemies by +{n}%.": "§7§6Ignition I§7 Увеличивает длительность урона от огня, который ты наносишь врагам, на §a+{n}%§7.",
+  "Lily Puncher I Punching Exploding Lily Pads applies +{n}% more force.": "§7§6Lily Puncher I§7 Удар по §2Exploding Lily Pads§7 отбрасывает их на §a+{n}%§7 сильнее.",
+  "Unlimited Torment I Your ✎ Intelligence is increased by +{n}%.": "§7§6Unlimited Torment I§7 Твой §b✎ интеллект§7 увеличен на §b+{n}%§7.",
+  "Unlimited Energy I Your ☠ Crit Damage is increased by +{n}%.": "§7§6Unlimited Energy I§7 Твой §9☠ урон крита§7 увеличен на §9+{n}%§7.",
+  "Unlimited Power I Your ❁ Strength is increased by +{n}%.": "§7§6Unlimited Power I§7 Твоя §c❁ сила§7 увеличена на §c+{n}%§7.",
+  "Warrior I Increases melee damage dealt by +{n}%.": "§7§6Warrior I§7 Повышает урон в ближнем бою на §a+{n}%§7.",
+  "Loses motes value when crossing dimensions.": "§8Теряет цену в motes при переходе между измерениями."
  }
 }

@@ -91,6 +91,7 @@ def read_packs() -> list[dict]:
             "group": data.get("group", ""),
             "default": data.get("default", True),
             "only": list(data.get("only") or []),
+            "path": path.relative_to(ROOT).as_posix(),
         })
     return out
 
@@ -528,6 +529,63 @@ def check_translator_inputs() -> tuple[list[str], list[str]]:
     return problems, blind
 
 
+def git_says(paths: list[str]) -> tuple[set[str], set[str]] | None:
+    """Что git не возьмёт и что уже держит у себя. None — git не ответил."""
+    import subprocess
+    if not paths:
+        return set(), set()
+    # ⚠️ Имена через нулевой байт и байтами: в текстовом режиме Windows дописывает к каждому «\r»,
+    # git такого файла не знает и отвечает «открыт» про все словари разом.
+    lines = "\0".join(paths).encode("utf-8")
+    try:
+        ignored = subprocess.run(["git", "check-ignore", "-z", "--stdin"], cwd=ROOT, input=lines,
+                                 capture_output=True, timeout=30)
+        tracked = subprocess.run(["git", "ls-files", "-z", "--", *paths], cwd=ROOT,
+                                 capture_output=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if ignored.returncode not in (0, 1) or tracked.returncode:
+        return None
+    return tuple(set(got.stdout.decode("utf-8").split("\0")) - {""} for got in (ignored, tracked))
+
+
+def open_to_git(mode_packs: list[str], ignored: set[str], tracked: set[str]) -> list[str]:
+    """
+    Словари режима, которые уедут в публичный репозиторий.
+
+    ⚠️ Режим — только на машине автора (решение игрока 05.09, из git убран 11.11), а `.gitignore`
+    перечисляет его словари ПО ИМЕНАМ: новый словарь туда вписывают руками. 25.12 так двое суток
+    стояли открытыми `07-full-rule-twins` и `88-full-paragraph-rows` — первый же общий коммит
+    унёс бы их в GitHub.
+    """
+    out = [f"{path}: словарь режима не закрыт в .gitignore — уедет в публичный репозиторий"
+           for path in mode_packs if path not in ignored and path not in tracked]
+    return out + [f"{path}: словарь режима уже лежит в git" for path in mode_packs if path in tracked]
+
+
+def check_git() -> tuple[list[str], list[str]]:
+    """Беды и слепота раздела про git."""
+    folder = (PACKS / "ru_ru").relative_to(ROOT).as_posix()
+    mode_packs = [pack["path"] for pack in read_packs() if pack["group"] or pack["default"] is False]
+    stranger = f"{folder}/09-full-which-nobody-listed.json"         # файла нет: спрашиваем только правила
+    answer = git_says([*mode_packs, stranger, f"{folder}/40-lore.json"])
+    if answer is None:
+        print("git не ответил — открытость словарей режима не проверяется")
+        return [], []
+    ignored, tracked = answer
+    blind = []
+    if not open_to_git([stranger], ignored, tracked):
+        blind.append("новый словарь режима, не вписанный в .gitignore")
+    if not open_to_git([f"{folder}/40-lore.json"], ignored, tracked):
+        blind.append("словарь, который уже лежит в git")
+    if open_to_git(["a.json"], {"a.json"}, set()):
+        blind.append("закрытый словарь объявлен бедой")
+    problems = open_to_git(mode_packs, ignored, tracked)
+    if not problems:
+        print(f"словари режима закрыты от git: {len(mode_packs)} из {len(mode_packs)}")
+    return problems, blind
+
+
 def main() -> int:
     group = java_group()
     packs = read_packs()
@@ -612,6 +670,9 @@ def main() -> int:
     inputs, inputs_blind = check_translator_inputs()
     problems.extend(inputs)
     blind.extend(inputs_blind)
+    hidden, hidden_blind = check_git()
+    problems.extend(hidden)
+    blind.extend(hidden_blind)
     if not inputs:
         print(f"переводчики обычного режима словарей full не видят: "
               f"{len(full_only_pairs())} имён сверено с двумя глоссариями и защитой")
@@ -622,9 +683,9 @@ def main() -> int:
         for name in blind:
             print(f"   не поймал: {name}")
     else:
-        print(f"подсадка: {len(probes) + len(mute_probes) + 1} бед из "
-              f"{len(probes) + len(mute_probes) + 1} поймано, "
-              f"{len(mute_healthy) + 2} здоровых случаев прошли")
+        print(f"подсадка: {len(probes) + len(mute_probes) + 3} бед из "
+              f"{len(probes) + len(mute_probes) + 3} поймано, "
+              f"{len(mute_healthy) + 3} здоровых случаев прошли")
 
     print()
     if problems:

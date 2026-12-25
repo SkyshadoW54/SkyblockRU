@@ -98,7 +98,8 @@ scratch_*.log
 # диске остаются и собираются в jar инстансов; людям их вырезает release.py.
 # Свежая копия репозитория собирается и без них: index.json их объявляет,
 # загрузчик лишь пожалуется на отсутствующий файл. Новый режимный словарь —
-# вписать сюда руками, иначе он уедет в git (сторожа на это пока нет).
+# вписать сюда руками, иначе он уедет в git; забыть не даст `check_full_mode.py`
+# (раздел `check_git`, 25.12: так нашлись два открытых словаря).
 /src/main/resources/assets/skyblockru/packs/common/80-vanilla-names.json
 /src/main/resources/assets/skyblockru/packs/common/83-vanilla-titles.json
 /src/main/resources/assets/skyblockru/packs/ru_ru/01-full-icons.json
@@ -107,6 +108,7 @@ scratch_*.log
 /src/main/resources/assets/skyblockru/packs/ru_ru/04-full-strings.json
 /src/main/resources/assets/skyblockru/packs/ru_ru/05-full-rules.json
 /src/main/resources/assets/skyblockru/packs/ru_ru/06-full-bonuses.json
+/src/main/resources/assets/skyblockru/packs/ru_ru/07-full-rule-twins.json
 /src/main/resources/assets/skyblockru/packs/ru_ru/32-full-nav.json
 /src/main/resources/assets/skyblockru/packs/ru_ru/77-sb-enchants.json
 /src/main/resources/assets/skyblockru/packs/ru_ru/78-sb-stats.json
@@ -116,3 +118,4 @@ scratch_*.log
 /src/main/resources/assets/skyblockru/packs/ru_ru/85-mob-names.json
 /src/main/resources/assets/skyblockru/packs/ru_ru/86-full-paragraphs.json
 /src/main/resources/assets/skyblockru/packs/ru_ru/87-full-enchant-sections.json
+/src/main/resources/assets/skyblockru/packs/ru_ru/88-full-paragraph-rows.json

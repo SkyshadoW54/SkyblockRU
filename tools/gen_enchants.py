@@ -109,6 +109,11 @@ def known_names() -> dict[str, str]:
             pack = json.loads(path.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError):
             continue
+        # ⚠️ Словари режима full (и любые выключенные) сюда НЕ пускаем: отсюда берутся подписи ОБЫЧНОГО словаря `76`.
+        # 25.12 в него так просочились 18 слов режима («Garden Visitors Served:» → «Обслужено гостей Сада:»,
+        # «Mithril Powder:» → «Мифриловый порошок:») — облако развезло бы их всем игрокам.
+        if pack.get("group") or pack.get("default") is False:
+            continue
         for rule in pack.get("regex") or []:
             match = LEVEL_ONLY.match(rule.get("p", ""))
             if match:

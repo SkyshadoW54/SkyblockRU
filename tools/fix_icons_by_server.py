@@ -30,6 +30,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import pkey  # noqa: E402
+
 DUMP = Path("C:/MultiMC/instances/26.2/.minecraft/config/skyblockru/dump")
 CORPUS = ROOT / "data" / "work" / "paragraphs.json"
 
@@ -132,7 +136,8 @@ def by_word(lines: list[str]) -> dict[str, str]:
         if not isinstance(line, str) or not PRIVATE.search(line):
             continue
         for icon, _, word in AFTER.findall(line):
-            if PRIVATE.match(icon):
+            # строчное слово («+3❁ per level») — не имя характеристики, см. fixed_text
+            if PRIVATE.match(icon) and word[0].isupper():
                 seen[word][icon] += 1
     table: dict[str, str] = {}
     for word, counter in seen.items():
@@ -143,27 +148,20 @@ def by_word(lines: list[str]) -> dict[str, str]:
     return table
 
 
-def swapped_ru(russian: str, key: str) -> str:
+def swapped_ru(russian: str, key: str, old: str) -> str:
     """
     Перевод с ТЕМИ ЖЕ значками, что в серверном ключе.
 
     ⚠️ Перевод выкладывается на экран как есть: оставь в нём «☘» из выгрузки
     NEU — и игрок увидит обычный клевер вместо иконки Hypixel. Слово рядом
-    по-русски другое, поэтому идём ПО ПОЗИЦИЯМ: набор значков ключа и перевода
-    совпадает по порядку. Не совпал — перевод не трогаем вовсе.
+    по-русски другое, поэтому сверяемся с ПРЕЖНИМ ключом `old`: порядок значков
+    в переводе тот же — меняем по порядку; другой — по самому значку.
+
+    ⚠️ Раньше меняли по порядку, не глядя на прежний ключ: «Gain {n}% of your
+    ❁ Strength as ❈ Defense» — по-русски защита стоит первой и получала значок
+    силы (25.12). Не подогнать — перевод не трогаем вовсе.
     """
-    want = ICON.findall(key)
-    have = ICON.findall(russian)
-    if len(want) != len(have):
-        return russian
-    out, at = [], 0
-    for char in russian:
-        if ICON.match(char):
-            out.append(want[at])
-            at += 1
-        else:
-            out.append(char)
-    return "".join(out)
+    return pkey.moved_icons(russian, ICON.findall(old), ICON.findall(key), ICON) or russian
 
 
 def fixed_text(row: dict, table: dict[str, str]) -> str | None:
@@ -176,6 +174,11 @@ def fixed_text(row: dict, table: dict[str, str]) -> str | None:
     def swap(match: re.Match) -> str:
         icon, gap, word = match.groups()
         if icon in MARKS:
+            return match.group(0)
+        # ⚠️ Имени рядом нет («Gain 5❤ per Fishing level») — не трогаем: в таких строках сервер
+        # и сам часто шлёт прежний значок (живой дамп 25.12: «❤ per Fishing» — 54 раза). Раньше
+        # за имя сходило «per» и давало значок силы: 36 ключей, ни одного нет в источниках.
+        if word[0].islower():
             return match.group(0)
         # ⚠️ Сперва пробуем ПАРУ слов: у «Crit Damage» и «Crit Chance» значки
         # РАЗНЫЕ, а первое слово общее — по нему одному слово отсеивалось
@@ -216,8 +219,10 @@ def main() -> int:
             # на ключе с вики-значком («༕ Undead»), собранном из NEU. Мод
             # видит на экране первый и перевода не находит. Перенос ничего
             # не отнимает: старый ключ остаётся со своим переводом.
+            # ⚠️ Придержанный (`ru_held`) — не «перевода нет»: он есть, но в общий
+            # словарь ему нельзя (строки слипнутся у старых версий мода).
             twin = by_key.get(new)
-            if row.get("ru") and twin is not None and not twin.get("ru"):
+            if row.get("ru") and twin is not None and not twin.get("ru") and not twin.get("ru_held"):
                 carry.append((row, twin, new))
             else:
                 collide += 1
@@ -272,7 +277,7 @@ def main() -> int:
         # увидит обычный клевер вместо иконки Hypixel. Слово рядом ищем то же,
         # но по-русски его нет, поэтому идём по ПОЗИЦИЯМ: набор значков ключа
         # и перевода совпадает по порядку, а если не совпал — перевод не трогаем.
-        ru = swapped_ru(row["ru"], new)
+        ru = swapped_ru(row["ru"], new, row["text"])
 
         rows.append({
             "text": new,
@@ -284,7 +289,7 @@ def main() -> int:
         added += 1
     moved = 0
     for row, twin, new in carry:
-        twin["ru"] = swapped_ru(row["ru"], new)
+        twin["ru"] = swapped_ru(row["ru"], new, row["text"])
         moved += 1
     CORPUS.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"добавлено ключей: {added} (абзацев было {before}, стало {len(rows)})")

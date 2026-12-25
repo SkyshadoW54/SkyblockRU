@@ -42,8 +42,7 @@ LATIN = re.compile(r"[A-Za-z]")
 CYRIL = re.compile(r"[А-Яа-яЁё]")
 # знаки, по которым мод НЕ склеивает абзац (список) — копия признака ColorLayout
 LIST_MARK = re.compile(r"^[▶▸➤✔✖◼◆‣•▪»○✓⋗⁍∙✧✦+]")
-# заголовок зачарования: имя и римский уровень, больше ничего (Paragraphs.ENCHANT_HEAD)
-ENCHANT_HEAD = re.compile(r"^[A-Z][A-Za-z' -]*\s[IVXLC]+$")
+ENCHANT_HEAD = pkey.ENCHANT_HEAD
 # значок Hypixel: приватная зона шрифта
 ICON = re.compile(r"[-]")
 

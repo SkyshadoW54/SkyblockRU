@@ -48,6 +48,7 @@ import java.util.Set;
  *
  * <p>Запускает {@code tools/bench_game.py}; сам мод ни к чему не подключается. Режим — в
  * свойстве {@code bench.mode}: {@code fps}, {@code tips} (вывод всех подсказок),
+ * {@code items} (все предметы игры, {@code tools/all_items.py}),
  * {@code profile} (профиль JFR), {@code look} (снимки экрана).
  *
  * <p>⚠️ Мод включаем и выключаем ВПЕРЕМЕШКУ, раундами по несколько секунд: ноутбук греется,
@@ -194,6 +195,11 @@ public class Bench implements ClientModInitializer {
 			case SETTLING -> {
 				if (MODE.equals("tips") && passed > 2_000_000_000L) {
 					Tips.writeAll(client);
+					finish(client);
+					return;
+				}
+				if (MODE.equals("items") && passed > 2_000_000_000L) {
+					Tips.writeItems(client);
 					finish(client);
 					return;
 				}

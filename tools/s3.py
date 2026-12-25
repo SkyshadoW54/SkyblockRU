@@ -64,6 +64,9 @@ def _signing_key(secret: str, stamp: str, region: str, service: str) -> bytes:
     return _sign(key, "aws4_request")
 
 
+RETRY_PAUSES = (1, 2, 4, 8, 15, 15)
+
+
 def request(method: str, key: str, *, data: bytes | None = None,
             headers: dict[str, str] | None = None, region: str = DEFAULT_REGION,
             key_id: str | None = None, secret: str | None = None,
@@ -119,15 +122,17 @@ def request(method: str, key: str, *, data: bytes | None = None,
     # ⚠️ Соединение срывается само по себе (24.12: каждая шестая попытка), и выкладка 0.2.44
     # остановилась на четвёртом файле из пяти. Повторяем ТОЛЬКО обрыв соединения: запрос до
     # сервера не дошёл или повторится тем же содержимым, ответ сервера не перебираем.
-    for left in range(4, -1, -1):
+    # ⚠️ Обрывы идут СЕРИЯМИ (25.12: пять подряд с паузой в секунду — выкладка падала дважды из трёх),
+    # поэтому пауза растёт: короткую серию пережидаем, а не простукиваем.
+    for pause in (*RETRY_PAUSES, None):
         try:
             return requests.request(method, url, data=payload or None, headers=send,
                                     timeout=(8, 60))
         except requests.exceptions.ConnectionError as broken:
-            if not left:
+            if pause is None:
                 raise
-            print(f"   соединение сорвалось ({type(broken).__name__}), повторяю: {key}")
-            time.sleep(1)
+            print(f"   соединение сорвалось ({type(broken).__name__}), повторяю через {pause} с: {key}")
+            time.sleep(pause)
 
 
 def call(method: str, key: str, *, data: bytes | None = None,

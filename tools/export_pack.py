@@ -48,6 +48,10 @@ def _own_rules(rules: list[dict]) -> list:
     return out
 
 
+# строки, которые уходят из словаря не потерей: тот же текст даёт другой словарь или решено не переводить
+CLOSED: set[str] = set()
+
+
 def rescue(target: Path, fresh: dict[str, str],
            decided: set[str] | None = None,
            rules: list[dict] | None = None) -> dict[str, str]:
@@ -99,6 +103,7 @@ def rescue(target: Path, fresh: dict[str, str],
     # нечего» при первой же пересборке. Так вернулось «Combat» -> «Бой»,
     # снятое по решению игрока.
     decided = set(decided or ())
+    CLOSED.update(decided)
     if decided:
         orphans = {k: v for k, v in orphans.items() if k not in decided}
     if not orphans:
@@ -132,10 +137,12 @@ def rescue(target: Path, fresh: dict[str, str],
         return stripped.sub("", text or "").strip()
 
     def same_everywhere(line: str, value: str) -> bool:
-        want = plain(value)
+        # цвет — часть ответа (25.12): запись с §-кодами закрывает только такая же, иначе строка потеряла бы раскраску
+        shown = (lambda text: (text or "").strip()) if "§" in value else plain
+        want = shown(value)
         for origin in AREAS:
             got = status.lookup(line, dictionaries, origin=origin)
-            if not got or plain(str(got[0])) != want:
+            if not got or shown(str(got[0])) != want:
                 return False
         return True
 
@@ -143,6 +150,7 @@ def rescue(target: Path, fresh: dict[str, str],
     for key, value in orphans.items():
         if same_everywhere(key, value):
             covered += 1
+            CLOSED.add(key)
             continue
         if status.lookup(key, dictionaries):
             # другой словарь что-то отвечает, но не то же самое (или не везде)
@@ -160,6 +168,7 @@ def rescue(target: Path, fresh: dict[str, str],
         if any(pattern.fullmatch(probe)
                for pattern in own for probe in status.probes(key)):
             covered += 1
+            CLOSED.add(key)
             continue
         keep[key] = value
     print(f"выпало из состава: {len(orphans)}; закрыто тем же текстом везде: {covered}; "
@@ -230,16 +239,20 @@ def main() -> int:
     # встроено: словарь похудел — это потерянный источник, а не «так и было»
     # (12.10: −1147 записей, сборка зелёная, ошибок нет). Усохший словарь не
     # записываем; осознанное сокращение — только с --allow-shrink.
-    was = len((json.loads(target.read_text(encoding="utf-8")).get("exact") or {})
-              if target.exists() else {})
+    # ⚠️ ПОТЕРЯ — ЗАПИСЬ, КОТОРУЮ НЕКОМУ ЗАМЕНИТЬ (25.12), а не меньшее число: тот же
+    # текст во всех областях даёт другой словарь (`CLOSED`) — это уборка, и круг на ней
+    # вставал. Зато новые строки больше не прячут пропажу старых.
+    before = (json.loads(target.read_text(encoding="utf-8")).get("exact") or {}) if target.exists() else {}
+    was = len(before)
+    lost = [key for key in before if key not in exact and key not in CLOSED]
     if "--dry" in sys.argv:
         print(f"сухой прогон: точных записей было {was}, стало бы {len(exact)} "
               f"({len(exact) - was:+d}); файл не тронут")
         return 0
-    if len(exact) < was and "--allow-shrink" not in sys.argv:
-        print(f"⚠️ СТОП: словарь усох бы с {was} до {len(exact)} точных записей "
-              f"(−{was - len(exact)}). Источник потерял переводы — ищи, откуда "
-              f"они выпали; осознанное сокращение: --allow-shrink. Файл не тронут.")
+    if lost and "--allow-shrink" not in sys.argv:
+        print(f"⚠️ СТОП: пропали бы {len(lost)} точных записей, которые больше никто не переводит "
+              f"(было {was}, стало бы {len(exact)}): {lost[:3]}. Источник потерял переводы — ищи, "
+              f"откуда они выпали; осознанное сокращение: --allow-shrink. Файл не тронут.")
         return 2
     print(f"точных записей: было {was}, стало {len(exact)}")
     target.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

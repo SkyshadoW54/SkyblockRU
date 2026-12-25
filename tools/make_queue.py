@@ -351,11 +351,9 @@ def in_paragraphs(known_keys: set[str] = frozenset(),
     return lines
 
 
-# Строка-заголовок зачарования: имя и римский уровень, больше ничего.
-# Копия признака из Paragraphs.ENCHANT_HEAD — засчитывается только при ДВУХ
-# и более таких строках в абзаце, иначе под него попадают имена предметов
-# («Sheep Minion I» неотличим от «Sharpness I»).
-ENCHANT_HEAD = re.compile(r"^[A-Z][A-Za-z' -]*\s[IVXLC]+$")
+# Строка-заголовок зачарования — засчитывается только при ДВУХ и более таких
+# строках в абзаце, иначе под него попадают имена предметов («Sheep Minion I»).
+ENCHANT_HEAD = pkey.ENCHANT_HEAD
 
 
 def already_translated() -> tuple[set[str], list, list]:
@@ -614,6 +612,11 @@ def rule_worse_than(line: str, ready: str, covered: list) -> bool:
     значение тоже переводимо. Теперь такая строка остаётся в очереди: точную
     запись движок ищет РАНЬШЕ правил, поэтому на экране победит купленный
     перевод, а правило подхватит варианты, которых мы не видели.
+
+    ⚠️ «Иначе» — ещё не «хуже» (25.12). Смотрим на правило, которое ПОБЕДИТ в
+    моде (первое по priority), и если английских слов у него меньше, чем в
+    купленном переводе, оно лучше: «Прогресс Chapter III: {n}%» из архива
+    возвращалось в очередь и глушило правило «Прогресс главы III: {n}%».
     """
     if not ready:
         return False
@@ -641,9 +644,20 @@ def rule_worse_than(line: str, ready: str, covered: list) -> bool:
                 continue
             out.append(symbol)
             position += 1
-        if unfill_probe("".join(out)) != ready:
-            return True
+        got = unfill_probe("".join(out))
+        # тот же текст, но раскрашенный, — не хуже
+        same = re.sub("§.", "", got) == re.sub("§.", "", ready)
+        return not same and english(got) >= english(ready)
     return False
+
+
+def english(text: str) -> int:
+    """Сколько в переводе английских слов: §-коды, дырки и римские числа — не слова."""
+    plain = re.sub(r"§.|\{\w+\}|@[\w.]+|\b[IVXLC]+\b", " ", text)
+    return len(re.findall(r"[A-Za-z]{2,}", plain))
+
+
+assert english("§7Прогресс Chapter III: {n}%") == 1 and english("Прогресс главы III: {s}") == 0
 
 
 def unfill_probe(text: str) -> str:
@@ -658,7 +672,7 @@ def rule_texts() -> list[tuple]:
     ⚠️ Отдельно от `already_translated` потому, что там `covered` хранит
     обычные правила голым шаблоном — замены у них нет, и сравнить результат
     с купленным переводом нечем. Списка это не дублирует: тут ровно то же
-    чтение, но с сохранением текста замены.
+    чтение, но с сохранением текста замены. Порядок — как в моде: больший priority первым.
     """
     out: list[tuple] = []
     packs = ROOT / "src" / "main" / "resources" / "assets" / "skyblockru" / "packs"
@@ -676,10 +690,11 @@ def rule_texts() -> list[tuple]:
                 continue
             try:
                 out.append((re.compile(rule.get("p", "")), rule["r"],
-                            bool(rule.get("tg"))))
+                            bool(rule.get("tg")), pack.get("priority", 0)))
             except re.error:
                 continue
-    return out
+    out.sort(key=lambda row: -row[3])
+    return [row[:3] for row in out]
 
 
 def covered_by_rule(line: str, covered: list) -> bool:

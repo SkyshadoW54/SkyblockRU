@@ -47,7 +47,7 @@ public final class TooltipMemo {
 
 	/** Всё, кроме самой вещи, от чего зависит перевод. */
 	public record World(int generation, boolean active, boolean enabled, boolean names,
-	                     boolean mergeRuns, boolean rows, boolean glossary, boolean dump,
+	                     boolean mergeRuns, boolean rows, boolean parts, boolean glossary, boolean dump,
 	                     int glyphs) {
 		public static World now() {
 			RuConfig config = RuConfig.get();
@@ -57,7 +57,7 @@ public final class TooltipMemo {
 			int glyphs = client == null || client.font == null ? 0 : client.font.width("Щ1i☘");
 			return new World(TextTranslator.cacheGeneration(), Hypixel.isActive(), config.enabled,
 					config.targets.itemName, config.mergeHeaderRuns, config.paragraphRows,
-					config.glossaryPass, config.dumpUntranslated, glyphs);
+					config.paragraphParts, config.glossaryPass, config.dumpUntranslated, glyphs);
 		}
 	}
 

@@ -15,7 +15,9 @@
 через `TextTranslator.translate`. Три правила, все точные, без порогов:
 
   РАЗМЕТКА   перевод с §-кодами нарисован ровно теми цветами, что в нём записаны.
-             Исключение — строка-заголовок целиком: её цвет мод берёт у сервера.
+             Исключения — там, где цвет ставит СЕРВЕР, а не словарь: строка-заголовок
+             целиком; слово, уцелевшее дословно; «10 с» вместо «10s»; оригинал,
+             нарисованный весь одним цветом (`core/SameTokens.java`, 25.12).
   ОПИСАНИЕ   первое слово под заголовком («Protection V» / «Grants…») того же
              цвета, что первое слово под этим заголовком у Hypixel.
 
@@ -47,6 +49,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paragraph_layout as pl  # noqa: E402
+import pkey  # noqa: E402
 import status  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -58,6 +61,8 @@ CODES = dict(zip("0123456789abcdef", ("black dark_blue dark_green dark_aqua dark
 # слово, а не хвост числа: «7k», «4д 12ч» — числа (то же правило, что WORD в TextTranslator)
 WORD = re.compile(r"[^\W\d_]{2}|(?<![0-9.,])(?<![0-9.,] )[^\W\d_]")
 L, P, Q = "\x01", "\x02", "\x03"
+UNIT_TAIL = re.compile(r"(?<=[0-9]) ?(?:дн|час|мин|сек)(?!\w)")     # «5 мин» — число целиком, как «5m»
+UNITS = {"d": ("д", "дн"), "h": ("ч", "час"), "m": ("м", "мин"), "s": ("с", "сек")}   # то же в SameTokens
 
 JAVA = r'''
 import java.lang.reflect.Method;
@@ -195,7 +200,7 @@ def words(pieces) -> dict[str, str]:
         for part in re.split("(§.)", text):
             if re.fullmatch("§.", part):
                 now = CODES.get(part[1], color if part[1] == "r" else now)
-            elif WORD.search(part):
+            elif WORD.search(part := UNIT_TAIL.sub("", part)):
                 out.setdefault(now, re.search(r"\w*" + WORD.pattern + r"\w*", part).group())
     return out
 
@@ -304,6 +309,8 @@ def judge(source: list, want: list, marked: bool, got: list) -> list[tuple[str, 
     text = lambda ps: "".join(t for _, t in ps).strip()  # noqa: E731
     if marked:
         same = {(w, c) for line in source for c, t in line for w in re.findall(r"\w+", t)}
+        same |= {(unit, c) for w, c in list(same) if re.fullmatch(r"\d+[dhms]", w) for unit in UNITS[w[-1]]}
+        single = {c for line in source for c, t in line if t.strip()}
         flat = [(c, ch, i) for i, (_, ps) in enumerate(got) for c, ch in glyphs(ps)]
         need = glyphs(want)
         # сверяем, только если нарисован ИМЕННО этот перевод, знак в знак
@@ -321,7 +328,8 @@ def judge(source: list, want: list, marked: bool, got: list) -> list[tuple[str, 
                 for n in off:
                     # слово уцелело дословно и стоит цветом ОРИГИНАЛА («(I)» зелёным, хотя
                     # разметка его забыла) — вышло лучше разметки, а не хуже
-                    if flat[n][1].isalnum() and (word_at(row, n - places[0]), flat[n][0]) not in same:
+                    if flat[n][1].isalnum() and single != {flat[n][0]} \
+                            and (word_at(row, n - places[0]), flat[n][0]) not in same:
                         bad.append(("разметка", word_at(row, n - places[0]), need[n][0], flat[n][0]))
                         break
     heads = [i for i in range(len(source) - 1) if pl_head(text(source[i])) and len({c for c, _ in source[i]}) == 1]
@@ -345,7 +353,7 @@ def judge(source: list, want: list, marked: bool, got: list) -> list[tuple[str, 
 
 
 def pl_head(line: str) -> bool:
-    return bool(re.fullmatch(r"[A-Z][A-Za-z' -]*\s[IVXLC]+", line))
+    return bool(pkey.ENCHANT_HEAD.match(line))
 
 
 def selftest() -> int:
@@ -368,6 +376,18 @@ def selftest() -> int:
          [[("gold", "Sources:")], [("gray", "- Events ("), ("green", "I"), ("gray", ")")]],
          [("gold", "Источники:"), ("gray", " - События (I)")], True,
          [(True, [("gold", "Источники:")]), (True, [("gray", "- События ("), ("green", "I"), ("gray", ")")])], set()),
+        ("«10 с» целиком цветом «10s» — не беда", [[("gray", "Lasts "), ("green", "10s"), ("gray", "!")]],
+         [("gray", "Длится "), ("green", "10"), ("gray", " с!")], True,
+         [(True, [("gray", "Длится "), ("green", "10 с"), ("gray", "!")])], set()),
+        ("«с» цветом числа, которого в оригинале нет", [[("gray", "Lasts "), ("green", "ten"), ("gray", "!")]],
+         [("gray", "Длится "), ("green", "10"), ("gray", " с!")], True,
+         [(True, [("gray", "Длится "), ("green", "10 с"), ("gray", "!")])], {"разметка"}),
+        ("оригинал одного цвета — разметка уступает", [[("gray", "We elected Bob.")]],
+         [("gray", "Мы избрали "), ("gold", "Боба"), ("gray", ".")], True,
+         [(True, [("gray", "Мы избрали Боба.")])], set()),
+        ("оригинал разноцветный — разметка в силе", [[("gray", "We elected "), ("gold", "Bob"), ("gray", ".")]],
+         [("gray", "Мы избрали "), ("gold", "Боба"), ("gray", ".")], True,
+         [(True, [("gray", "Мы избрали Боба.")])], {"разметка"}),
     ]
     bad = 0
     for name, s, w, m, g, expect in cases:
@@ -383,6 +403,9 @@ def selftest() -> int:
             ("цвет §-кодом внутри перевода", [("red", "Dungeon Hub")], [("white", "§cХаб подземелий")], None),
             ("«ч» — часть числа", [("gray", "Starts in: "), ("yellow", "4d 12h")],
              [("gray", "Начало через: "), ("yellow", "4 д 12 ч")], None),
+            ("«мин» — тоже", [("gray", "Lasts for "), ("green", "5m")], [("gray", "Длится "), ("green", "5 мин")], None),
+            ("а «минное поле» — слово", [("gray", "Has "), ("green", "5 "), ("gray", "mines")],
+             [("gray", "Есть "), ("green", "5 минных полей")], "gray"),
             ("слова двух цветов — не наше дело", [("gold", "GOLD "), ("gray", "medals")],
              [("gold", "ЗОЛОТЫЕ медали")], None)]
     for name, was, now, expect in rows:

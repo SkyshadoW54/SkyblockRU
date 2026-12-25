@@ -68,11 +68,19 @@ SEP = "\u0001"      # между строками одного абзаца
 PX = 6              # пикселей на знак — та же мерка, что у check_paragraph_path
 SLACK = 4           # запас в знаках: шрифт не моноширинный, жирный шире (замер 19.12: при 2 ловился обычный перенос перед жирным словом)
 
+# Ширину переноса мод берёт по ВСЕЙ подсказке (`Paragraphs.widthWith`), а случай стенда — один абзац: у пары
+# коротких строк («Furniture / Halloween Cosmetic», 18 знаков) перенос сам ставил «Мебель» отдельно, и склейка,
+# видная в игре, числилась целой. Поэтому под абзацем стоит ещё строка обычной ширины подсказки:
+# медиана самой длинной строки по 7 558 предметам NEU — 35 знаков (25% — 31, 75% — 37; замер 25.12).
+ROOM = 35
+
 JAVA_SRC = r'''
 import ru.skyblockru.core.*;
 import ru.skyblockru.config.RuConfig;
 import net.minecraft.ChatFormatting;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.*;
+import net.minecraft.util.FormattedCharSequence;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
@@ -83,9 +91,32 @@ public class LayoutRun {
         RuConfig.get().onlyOnHypixel = false;
         RuConfig.get().onlySkyBlock = false;
         // «как было»: записи по рядам выключены конфигом (поле появилось в 0.2.42 — у старых классов его нет)
-        if (args.length > 3 && args[3].equals("norows")) {
+        if (args[3].equals("norows")) {
             RuConfig.class.getField("paragraphRows").setBoolean(RuConfig.get(), false);
         }
+        // режим полного перевода: словари с "group": "full" грузятся только при включённой группе
+        if (args.length > 5 && args[5].equals("full")) {
+            RuConfig.get().groups.put(Translator.FULL_GROUP, true);
+        }
+        // язык клиента: без него «@enchantment…» не раскрывается, и заголовок «Эффективность I» стенд
+        // видел слитым с описанием — у игрока с русским клиентом он стоит своей строкой
+        Map<String, String> words = new HashMap<>();
+        for (String row : Files.readAllLines(Path.of(args[4]), StandardCharsets.UTF_8)) {
+            int tab = row.indexOf('\t');
+            if (tab > 0) {
+                words.put(row.substring(0, tab), row.substring(tab + 1));
+            }
+        }
+        Language was = Language.getInstance();
+        Language.inject(new Language() {
+            public String getOrDefault(String key, String other) {
+                String got = words.get(key);
+                return got != null ? got : was.getOrDefault(key, other);
+            }
+            public boolean has(String key) { return words.containsKey(key) || was.has(key); }
+            public boolean isDefaultRightToLeft() { return false; }
+            public FormattedCharSequence getVisualOrder(FormattedText text) { return was.getVisualOrder(text); }
+        });
         Translator.reload(Path.of(args[0]));
         String sep = String.valueOf((char) 1);
         StringBuilder out = new StringBuilder();
@@ -97,17 +128,26 @@ public class LayoutRun {
             for (int pass = 0; pass < 2; pass++) {
                 List<Component> lines = new ArrayList<>();
                 String[] source = cut[2].split(sep, -1);
+                // второй проход случая, чей цвет известен, — настоящими цветами (заголовок бывает и одного
+                // цвета с описанием: «Furniture / Halloween Cosmetic» серые обе, и мод их не разрежет)
+                String[] painted = pass == 1 && cut.length > 3 && !cut[3].isEmpty() ? cut[3].split(sep, -1) : null;
                 for (int i = 0; i < source.length; i++) {
+                    if (painted != null) {
+                        lines.add(LegacyText.parse(painted[i], Style.EMPTY));
+                        continue;
+                    }
                     // второй проход: первая строка золотая — заголовок, выделенный цветом
                     ChatFormatting color = pass == 1 && i == 0 ? ChatFormatting.GOLD : ChatFormatting.GRAY;
                     lines.add(Component.literal(source[i]).withStyle(color));
                 }
+                lines.add(Component.literal(""));
+                lines.add(Component.literal("x".repeat(ROOM_)));
                 String shown;
                 try {
                     Paragraphs.applyWith(lines, "item_lore", cut[1].isEmpty() ? null : cut[1],
                             new Paragraphs.Widths(c -> c.getString().length() * PX_, t -> t.length() * PX_));
                     StringBuilder made = new StringBuilder();
-                    for (Component c : lines) {
+                    for (Component c : lines.subList(0, lines.size() - 2)) {
                         if (made.length() > 0) {
                             made.append(sep);
                         }
@@ -123,7 +163,7 @@ public class LayoutRun {
         Files.writeString(Path.of(args[2]), out.toString(), StandardCharsets.UTF_8);
     }
 }
-'''.replace("PX_", str(PX))
+'''.replace("PX_", str(PX)).replace("ROOM_", str(ROOM))
 
 CODES = re.compile(r"§.")
 CYR = re.compile(r"[А-Яа-яЁё]")
@@ -135,6 +175,9 @@ SENTENCE_END = re.compile(r"[.!?…][\"'»”)\]]*$")
 # без вреда; а если за ней ряды-значения, их поймают сами ряды.
 CONTINUES = re.compile(r"[,;:—–-]$")
 WIDTH_SLACK_PX = 2   # Paragraphs.WIDTH_SLACK: на столько мод разрешает строке быть шире
+
+
+COLOR_CODE = re.compile("§.")
 
 
 def fill(text: str) -> str:
@@ -204,6 +247,9 @@ def kept_breaks(shown: list[str], width_px: int, merged: list[str] | None = None
 
 def judge(lines: list[str], gray: list[str], gold: list[str]) -> tuple[str, str]:
     """(вердикт, причина) — см. шапку. lines — оригинал с дырками, gray/gold — вывод двух проходов."""
+    # ⚠️ Коды цвета внутри строки («Способность: Zzz§7 §e§lПКМ») на экране места не занимают, а здесь считались
+    # знаками: заголовок казался длиннее, чем есть, и целый ряд числился слитым (25.12).
+    gray, gold = ([COLOR_CODE.sub("", x) for x in shown] for shown in (gray, gold))
     lines = [str(x).strip() for x in lines]
     filled = [fill(x) for x in lines]
     if [x.strip() for x in gray] == filled:
@@ -211,7 +257,7 @@ def judge(lines: list[str], gray: list[str], gold: list[str]) -> tuple[str, str]
     loose = loose_rows(lines)
     if not loose:
         return "ок", ""
-    width_px = max(len(x) for x in filled) * PX
+    width_px = max(ROOM, *(len(x) for x in filled)) * PX
     lost_gray = len(loose) - kept_breaks(gray, width_px, head=filled[0])
     lost_gold = len(loose) - kept_breaks(gold, width_px, gray, head=filled[0])
     if lost_gold > 0:
@@ -236,8 +282,15 @@ def classpath() -> list[str] | None:
 
 
 def lay_out(cases: list[dict], probe_paragraphs: dict | None = None,
-            classes: Path | None = None, with_rows: bool = True) -> list[tuple[list[str], list[str]]] | None:
-    """Вывод мода для каждого случая: {"text", "lines", "ru", "item"} -> (серый проход, с цветным заголовком)."""
+            classes: Path | None = None, with_rows: bool = True,
+            client_language: bool = True, full: bool = False) -> list[tuple[list[str], list[str]]] | None:
+    """
+    Вывод мода для каждого случая: {"text", "lines", "ru", "item"} -> (серый проход, с цветным заголовком).
+
+    Поле `painted` (строки с §-кодами, `color_lore.paint_lines`) заменяет второй проход настоящим цветом.
+    `client_language=False` — клиент на английском: «@enchantment…» раскрыть нечем.
+    `full=True` — режим полного перевода (`/skyblockru full on`): грузятся и его словари.
+    """
     cp = classpath()
     if cp is None:
         print("нет классов игры — сперва сборка (python tools/build_all.py)")
@@ -256,14 +309,19 @@ def lay_out(cases: list[dict], probe_paragraphs: dict | None = None,
         for number, case in enumerate(cases):
             lines = [fill(str(x)).replace("\t", " ").replace(SEP, " ") for x in case["lines"]]
             item = fill(str(case.get("item") or "")).replace("\t", " ").strip()
-            rows.append(f"{number}\t{item}\t{SEP.join(lines)}")
+            painted = [fill(str(x)).replace("\t", " ").replace(SEP, " ") for x in case.get("painted") or []]
+            rows.append(f"{number}\t{item}\t{SEP.join(lines)}\t{SEP.join(painted) if len(painted) == len(lines) else ''}")
         (work / "cases.tsv").write_text("\n".join(rows), encoding="utf-8")
         (work / "LayoutRun.java").write_text(JAVA_SRC, encoding="utf-8")
+        import status  # ленивый: status тянет за собой словари
+        (work / "lang.tsv").write_text("\n".join(
+            f"{key}\t" + value.replace("\t", " ").replace("\n", " ") for key, value in status.vanilla_lang().items())
+            if client_language else "", encoding="utf-8")
         # `classes` — чужая сборка мода (снимок `engine_ab --snapshot`): так сравнивают раскладку ДО и ПОСЛЕ
         # правки кода на одних и тех же словарях
-        full = [str(classes or CLASSES), str(RESOURCES), *cp]
+        path = [str(classes or CLASSES), str(RESOURCES), *cp]
         sep = ";" if sys.platform == "win32" else ":"
-        rc = subprocess.run(["javac", "-encoding", "UTF-8", "-cp", sep.join(full),
+        rc = subprocess.run(["javac", "-encoding", "UTF-8", "-cp", sep.join(path),
                              "-d", str(work), str(work / "LayoutRun.java")],
                             capture_output=True, text=True, encoding="utf-8", errors="replace")
         if rc.returncode != 0:
@@ -271,9 +329,9 @@ def lay_out(cases: list[dict], probe_paragraphs: dict | None = None,
             return None
         result = work / "out.tsv"
         rc = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Xmx2g",
-                             "-cp", sep.join([str(work), *full]),
+                             "-cp", sep.join([str(work), *path]),
                              "LayoutRun", str(packs), str(work / "cases.tsv"), str(result),
-                             "rows" if with_rows else "norows"],
+                             "rows" if with_rows else "norows", str(work / "lang.tsv"), "full" if full else "plain"],
                             capture_output=True, text=True, encoding="utf-8", errors="replace")
         if rc.returncode != 0 or not result.exists():
             print(rc.stdout[-1500:])
@@ -333,13 +391,23 @@ SELFTEST = [
       "✧ This item is long enough to set the width"],
      "Zzzlayout бонус зависит от сезона. ✧ Первый даёт немного ✧ Второй даёт больше "
      "✧ Этот пункт длинный ради ширины", "ок"),
-    # ⚠️ «⇨» мод знаком резки НЕ считает (`ColorLayout.cutMark`): клеить отказывается, резать
-    # не берётся — перевод абзаца на экран не выходит вовсе. Раскладка цела, покупка впустую.
-    ("список со знаком, по которому мод НЕ режет (⇨), — не склеено",
+    # До 24.12 мод резал только по своему списку знаков, и «⇨» в него не входил: перевод такого абзаца на экран
+    # не выходил вовсе. С 0.2.43 список режется по любому знаку, с которого начинаются пункты.
+    ("список с любым знаком впереди (⇨) — ок",
      ["Zzzlayout things to do:", "⇨ Help out the first one", "⇨ Talk to the second one",
       "⇨ This item is long enough to set the width"],
      "Zzzlayout чем заняться: ⇨ Помоги первому ⇨ Поговори со вторым ⇨ Этот пункт длинный ради ширины",
-     "не склеено"),
+     "ок"),
+]
+
+# (название, строки, что показал мод, ждём) — судья без мода: коды цвета внутри строки ширины не прибавляют
+JUDGED = [
+    ("заголовок с кодами цвета внутри — ок",
+     ["Ability: Zzz RIGHT CLICK", "Does a thing for a very long time and"],
+     ["Способность: Zzz§7 §e§lПКМ§7§8§7§8§7§8§7§8", "Делает что-то очень долго и даже"], "ок"),
+    ("тот же заголовок, слитый с описанием, — сломано",
+     ["Ability: Zzz RIGHT CLICK", "Does a thing for a very long time and"],
+     ["Способность: Zzz§7 §e§lПКМ§7 Делает что-то", "очень долго и даже"], "сломано"),
 ]
 
 
@@ -357,6 +425,10 @@ def selftest() -> bool:
         if not good:
             for line in row["shown_head"]:
                 print("        ", line)
+    for title, lines, shown, want in JUDGED:
+        verdict, reason = judge(lines, shown, shown)
+        ok &= verdict == want
+        print(f"  [{'ok' if verdict == want else 'СЛОМАНО'}] {title}: {verdict}" + (f" ({reason})" if reason else ""))
     return ok
 
 

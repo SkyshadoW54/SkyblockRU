@@ -16,12 +16,17 @@
     * размеры не легли на строки — запись НЕ применяется, вывод прежний;
     * запись не является разрезом победившего перевода — НЕ применяется;
     * испорченное значение (нет размеров, рядов не столько) — НЕ применяется;
-  словарь (`99-paragraph-rows.json`, если он есть):
+  словарь (`99-paragraph-rows.json` и режимный `88-full-paragraph-rows.json`, если они есть):
     * ключ — пометка + ключ абзаца корпуса из двух и более строк, без {s} и {x};
     * размеры ложатся на строки корпуса, рядов столько же, сколько размеров;
     * дырок {n} в рядах столько же, сколько в ключе;
     * где у абзаца есть обычный перевод — запись его разрез (то же правило, что в моде);
-    * настоящий мод на каждом абзаце словаря даёт ровно эти ряды.
+    * настоящий мод на каждом абзаце словаря даёт ровно эти ряды;
+  секции зачарований (`97-enchant-sections.json` и режимный `87-…`, записи `gen_enchant_sections.py`):
+    * у записи по рядам есть обычная запись того же ключа, и ряды — её разрез;
+    * размеров столько же, сколько рядов, вместе они дают все слова ключа;
+    * в каждом ряду дырок {n} столько же, сколько в его словах ключа;
+    * настоящий мод даёт эти ряды и одной секцией, и рядом с соседним зачарованием.
 
 В круге `refresh.py`. Нужны собранные классы (`versions/26.2/build/classes`).
 """
@@ -40,6 +45,8 @@ import paragraph_layout as pl  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 PACKS = ROOT / "src" / "main" / "resources" / "assets" / "skyblockru" / "packs" / "ru_ru"
 PACK = PACKS / "99-paragraph-rows.json"
+FULL_PACK = PACKS / "88-full-paragraph-rows.json"       # то же для режима полного перевода, словарь местный
+SECTIONS = ("97-enchant-sections.json", "87-full-enchant-sections.json")
 CORPUS = ROOT / "data" / "work" / "paragraphs.json"
 
 PREFIX = "\u23ce"          # RowLayout.PREFIX
@@ -234,16 +241,17 @@ def mechanics() -> int:
     return bad
 
 
-def dictionary() -> int:
-    if not PACK.exists():
-        print("  словаря 99-paragraph-rows.json ещё нет — проверена только механика")
+def dictionary(target: Path = PACK, full: bool = False) -> int:
+    """Записи словаря против корпуса и против настоящего мода; `full` — при включённом режиме полного перевода."""
+    if not target.exists():
+        print(f"  словаря {target.name} ещё нет — проверена только механика")
         return 0
-    pack = json.loads(PACK.read_text(encoding="utf-8"))
+    pack = json.loads(target.read_text(encoding="utf-8"))
     rows = pack.get("paragraphs") or {}
     corpus = {p["text"]: p for p in json.loads(CORPUS.read_text(encoding="utf-8"))["paragraphs"]}
-    # целый перевод — тот, что победит в моде: из собранного 96, а не из корпуса
+    # целый перевод — тот, что победит в моде: из собранного 96 (у режима — 86), а не из корпуса
     import gen_paragraph_rows
-    shipped = gen_paragraph_rows.winning_paragraphs()
+    shipped = gen_paragraph_rows.winning_paragraphs(full)
     problems: list[str] = []
     cases, expect = [], []
     for key, value in rows.items():
@@ -278,17 +286,21 @@ def dictionary() -> int:
             problems.append(f"в ряду {shifted[0] + 1} дырок не столько, сколько в его строках — числа уедут: {text[:70]}")
             continue
         whole = shipped.get(text)
+        if full and not whole:
+            # в моде победит обычный перевод, а ряды режима ему не разрез: запись мертва
+            problems.append(f"у режима нет текста этого абзаца: {text[:70]}")
+            continue
         if whole and not cut_of(whole, raw_rows):
-            problems.append(f"запись — не разрез обычного перевода: {text[:70]}")
+            problems.append(f"запись — не разрез {'режимного' if full else 'обычного'} перевода: {text[:70]}")
             continue
         cases.append({"text": text, "lines": para["lines"], "ru": "", "item": para.get("item") or ""})
         expect.append((ends, parts))
-    print(f"  записей: {len(rows)}; замечаний к данным: {len(problems)}")
+    print(f"  {target.name}: записей {len(rows)}; замечаний к данным: {len(problems)}")
     for line in problems[:12]:
         print("     ", line)
     wrong = 0
     if cases:
-        shown = pl.lay_out(cases, {})
+        shown = pl.lay_out(cases, {}, full=full)
         if shown is None:
             return len(problems) + 1
         for case, (ends, parts), (gray, _gold) in zip(cases, expect, shown):
@@ -320,11 +332,115 @@ def dictionary() -> int:
     return len(problems) + wrong
 
 
+def section_problem(text: str, value: str, whole: str | None) -> tuple[str | None, list[str], list[str]]:
+    """Запись секции по рядам: (что не так, строки ключа по рядам, ряды перевода)."""
+    parsed = parse(value)
+    if parsed is None:
+        return "значение не разбирается", [], []
+    sizes, rows = parsed
+    words = text.split()
+    if sum(sizes) != len(words):
+        return f"размеры {sizes} не дают слов ключа ({len(words)})", [], []
+    lines, at = [], 0
+    for size in sizes:
+        lines.append(" ".join(words[at:at + size]))
+        at += size
+    for number, (line, row) in enumerate(zip(lines, rows), 1):
+        if len(HOLE.findall(line)) != len(HOLE.findall(row)):
+            return f"в ряду {number} дырок не столько, сколько в его словах", [], []
+    if whole is None:
+        return "нет обычной записи того же ключа — прежние моды останутся без перевода", [], []
+    if not cut_of(whole, rows):
+        return "ряды — не разрез обычной записи", [], []
+    return None, lines, rows
+
+
+SECTION_TRAPS = [
+    # (что испорчено, ключ, ряды, обычная запись, должна ли быть беда)
+    ("всё верно", "Zzzone V Gain {n} coins. {n}k runs to tier up!",
+     "2,3,5\n=Zzzone V\n§7Даёт §6{n}§7 монет.\n§8До следующей ступени — {n}k забегов!",
+     "Zzzone V§7 Даёт §6{n}§7 монет.§7 §8До следующей ступени — {n}k забегов!", False),
+    ("размеры не сходятся со словами", "Zzzone V Gain {n} coins. {n}k runs to tier up!",
+     "2,4,5\n=Zzzone V\n§7Даёт §6{n}§7 монет.\n§8До следующей ступени — {n}k забегов!",
+     "Zzzone V§7 Даёт §6{n}§7 монет.§7 §8До следующей ступени — {n}k забегов!", True),
+    ("число уехало в чужой ряд", "Zzzone V Gain {n} coins. {n}k runs to tier up!",
+     "2,3,5\n=Zzzone V\n§7Даёт §6{n}§7 монет, {n}k.\n§8До следующей ступени!",
+     "Zzzone V§7 Даёт §6{n}§7 монет, {n}k.§7 §8До следующей ступени!", True),
+    ("обычной записи нет", "Zzzone V Gain {n} coins. {n}k runs to tier up!",
+     "2,3,5\n=Zzzone V\n§7Даёт §6{n}§7 монет.\n§8До следующей ступени — {n}k забегов!", None, True),
+    ("текст рядов разошёлся с обычной записью", "Zzzone V Gain {n} coins. {n}k runs to tier up!",
+     "2,3,5\n=Zzzone V\n§7Приносит §6{n}§7 монет.\n§8До следующей ступени — {n}k забегов!",
+     "Zzzone V§7 Даёт §6{n}§7 монет.§7 §8До следующей ступени — {n}k забегов!", True),
+]
+
+
+def sections() -> int:
+    """Записи по рядам внутри словарей секций: данные и вывод мода, каждый словарь — в своём режиме."""
+    bad = 0
+    for title, key, value, whole, trouble in SECTION_TRAPS:
+        good = (section_problem(key, value, whole)[0] is not None) == trouble
+        bad += not good
+        print(f"  [{'ok' if good else 'СЛОМАНО'}] подсадка: {title}")
+    for name in SECTIONS:
+        path = PACKS / name
+        if not path.exists():
+            continue
+        entries = json.loads(path.read_text(encoding="utf-8")).get("paragraphs") or {}
+        marked = [k for k in entries if k.startswith(PREFIX)]
+        problems, ready = [], []
+        for key in marked:
+            text = key[len(PREFIX):]
+            what, lines, rows = section_problem(text, entries[key], entries.get(text))
+            if what:
+                problems.append(f"{what}: {text[:90]}")
+            else:
+                ready.append((lines, rows))
+        print(f"  {name}: записей по рядам {len(marked)}, замечаний: {len(problems)}")
+        for line in problems[:6]:
+            print("     ", line)
+        bad += len(problems)
+        if not ready:
+            continue
+        full = name != SECTIONS[0]                  # второй словарь — режима полного перевода
+        # одна секция и та же секция рядом с соседним зачарованием: второе идёт через `bySections`
+        cases, want = [], []
+        for number, (lines, rows) in enumerate(ready):
+            # сосед — ДРУГОЕ зачарование: одно и то же дважды на предмете не бывает
+            name = lines[0].rsplit(" ", 1)[0]
+            mate_lines, mate_rows = next((ready[(number + step) % len(ready)] for step in range(1, len(ready))
+                                          if ready[(number + step) % len(ready)][0][0].split()[0] != name.split()[0]),
+                                         (lines, rows))
+            for case_lines, case_rows in ((lines, rows), (lines + mate_lines, rows + mate_rows)):
+                cases.append({"text": " ".join(case_lines), "lines": case_lines, "ru": "", "item": ""})
+                want.append((case_lines, case_rows))
+        shown = pl.lay_out(cases, {}, full=full)
+        if shown is None:
+            return bad + 1
+        wrong = 0
+        for (lines, rows), (_gray, gold) in zip(want, shown):
+            # «=» — ряд остаётся строкой сервера: её перевёл бы построчный проход, которого в стенде нет
+            must = [flat(pl.fill(line if r.startswith("=") else r)) for line, r in zip(lines, rows)]
+            expected = " ".join(must)
+            got = [flat(x) for x in gold]
+            starts = all(any(row.startswith(piece[:14]) for row in got) for piece in must)
+            if flat(" ".join(got)) != expected or not starts:
+                wrong += 1
+                if wrong <= 4:
+                    print("      мод дал другое:", " / ".join(lines)[:120])
+                    print("         вышло:", " / ".join(got)[:300])
+        print(f"  на настоящем моде проверено {len(cases)} (одна секция и с соседом); расхождений: {wrong}")
+        bad += wrong
+    return bad
+
+
 def main() -> int:
     print("=== механика (подсадка, оба края) ===")
     bad = mechanics()
     print("\n=== словарь записей по рядам ===")
     bad += dictionary()
+    bad += dictionary(FULL_PACK, full=True)
+    print("\n=== секции зачарований по рядам ===")
+    bad += sections()
     print(f"\n{'СЛОМАНО: ' + str(bad) if bad else 'СЛОМАНО: 0 — ряды остаются рядами, чужой текст не перебивается'}")
     return 1 if bad else 0
 

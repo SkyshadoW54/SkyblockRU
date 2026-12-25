@@ -47,9 +47,7 @@ SRC = CORE / "ParagraphColors.java"
 # уже расходились молча, и на это есть отдельный сторож.
 LAYOUT = CORE / "ColorLayout.java"
 
-# Тот же признак, что в Paragraphs.ENCHANT_HEAD. Копия намеренно маленькая
-# и проверяется тут же: если она разойдётся, счётчик «разрезано» просядет.
-ENCHANT_HEAD = re.compile(r"^[A-Z][A-Za-z' -]*\s[IVXLC]+$")
+from pkey import ENCHANT_HEAD  # noqa: E402 — тот же признак, что в Paragraphs.ENCHANT_HEAD
 
 GROUP_SEP = "\u0002"
 VARIANT_SEP = "\u0001"

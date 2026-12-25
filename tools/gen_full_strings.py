@@ -129,7 +129,9 @@ def main() -> int:
     if not SRC.exists():
         print("нет заготовки:", SRC)
         return 1
-    rows = json.loads(SRC.read_text(encoding="utf-8")).get("strings") or {}
+    work = json.loads(SRC.read_text(encoding="utf-8"))
+    # `named` пишет tools/gen_full_named.py (обычный перевод с русскими именами), `strings` — руками и сильнее
+    rows = {**(work.get("named") or {}), **(work.get("strings") or {})}
     exact = {k: v for k, v in rows.items() if v and v != "-"}
     exact.update(minion_cases(exact))
 
@@ -191,6 +193,17 @@ def main() -> int:
     }
     OUT.write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\nзаписано: {OUT.name} ({len(exact)} записей)")
+    # ⚠️ У 01–03 priority меньше, и та же строка в них победила бы нашу. Их генераторы ключи отсюда пропускают,
+    # но пересобирать ради одной строки 20 минут незачем: снимаем занятые ключи сразу (25.12).
+    for name in ("01-full-icons.json", "02-full-names.json", "03-full-jargon.json"):
+        path = OUT.parent / name
+        other = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        taken = [key for key in other.get("exact") or {} if key in exact]
+        if taken:
+            for key in taken:
+                del other["exact"][key]
+            path.write_text(json.dumps(other, ensure_ascii=False, indent=1), encoding="utf-8")
+            print(f"  из {name} сняты строки, которые теперь здесь: {len(taken)}")
     index = PACKS / "index.json"
     data = json.loads(index.read_text(encoding="utf-8"))
     files = data["languages"]["ru_ru"]

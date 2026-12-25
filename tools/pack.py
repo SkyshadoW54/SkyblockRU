@@ -75,14 +75,6 @@ def game_of(version: str) -> str:
     return version.split("+", 1)[1] if "+" in version else ""
 
 
-def loader_version() -> str:
-    found = re.search(r"^\s*loader_version\s*=\s*(\S+)",
-                      PROPS.read_text(encoding="utf-8"), re.M)
-    if not found:
-        raise SystemExit("в gradle.properties нет loader_version")
-    return found.group(1)
-
-
 def as_tuple(version: str) -> tuple:
     """`1.21.11-` -> (1, 21, 11). Хвосты после цифр отбрасываем.
 
@@ -198,6 +190,16 @@ def java_link(version: str) -> tuple:
             builds = json.loads(response.read().decode("utf-8"))
         installer = builds[0]["binary"]["installer"]["link"]
         return "Java %s (%s)" % (version, builds[0]["release_name"]), installer
+    except Exception as exc:
+        print("     (Adoptium не ответил: %s — спрашиваю их же выпуски на GitHub)" % exc)
+    # 25.12: Adoptium отвечал 403 на каждый запрос. Те же установщики они выкладывают на GitHub.
+    url = "https://api.github.com/repos/adoptium/temurin%s-binaries/releases/latest" % version
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=25) as response:
+            build = json.loads(response.read().decode("utf-8"))
+        installer = next(a["browser_download_url"] for a in build["assets"]
+                         if "jre_x64_windows_hotspot" in a["name"] and a["name"].endswith(".msi"))
+        return "Java %s (%s)" % (version, build["tag_name"]), installer
     except Exception:
         return "Java %s" % version, page
 
@@ -534,7 +536,7 @@ def build(game: str, jars: list, dry: bool, offline: bool) -> bool:
     print("     fabric-api  %s%s"
           % (api.name, "  (с Modrinth)" if fresh else "  (локальный)"))
     java_name, link = ("Java %s" % java, "") if offline else java_link(java)
-    print("     loader      %s     java >=%s" % (loader_version(), java))
+    print("     loader      %s     java >=%s" % (loader_for(our, api), java))
     print("     java        %s" % (link or "ссылка не получена — будет страница"))
     print("     годится для %s" % ", ".join(games))
     if dry:

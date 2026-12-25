@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -269,7 +270,12 @@ public final class Paragraphs {
 		TextWalk.visit(LegacyText.parse(translated, base), (style, text) -> {
 			if (!text.isEmpty()) {
 				TextColor color = style.getColor();
-				String name = color == null ? "" : color.serialize();
+				// ⚠️ Жирное слово цвета, который уже встречался, — ДРУГОЙ вид: по одному
+				// цвету оно рисовалось обычным («§e§lПКМ» после «§eпредмет»).
+				String name = (color == null ? "" : color.serialize())
+						+ (style.isBold() ? "l" : "") + (style.isItalic() ? "o" : "")
+						+ (style.isUnderlined() ? "n" : "") + (style.isStrikethrough() ? "m" : "")
+						+ (style.isObfuscated() ? "k" : "");
 				palette.putIfAbsent(name, style);
 				pieces.add(new ParagraphColors.Piece(text, name));
 			}
@@ -681,8 +687,16 @@ public final class Paragraphs {
 	 *
 	 * <p>Проверено на корпусе: под признак попали 47 разных строк в 43 абзацах,
 	 * и все 47 — настоящие зачарования, ни одного ложного.
+	 *
+	 * <p>⚠️ За уровнем бывает СЧЁТЧИК: «Compact VII 103,406», «Champion IX 2.7M» —
+	 * сколько набито до следующей ступени (25.12). Без него в признаке такое
+	 * зачарование приклеивалось к предыдущему («Flowstate III … Compact VII …» —
+	 * один ключ, перевода у него нет), а стоя первым не становилось секцией вовсе.
+	 * Замер по блокам игроков: 9 257 показов, имён всего шесть (Compact, Cultivating,
+	 * Expertise, Hecatomb, Champion, Toxophilite), и все — зачарования.
 	 */
-	private static final Pattern ENCHANT_HEAD = Pattern.compile("^[A-Z][A-Za-z' -]*\\s[IVXLC]+$");
+	private static final Pattern ENCHANT_HEAD =
+			Pattern.compile("^([A-Z][A-Za-z' -]*)\\s[IVXLC]+(?: [\\d,.]+[kM]?)?$");
 
 	/**
 	 * Строка — заголовок зачарования?
@@ -720,14 +734,14 @@ public final class Paragraphs {
 	 * встречались отдельными строками.
 	 */
 	private static boolean enchantHead(String line) {
-		if (line.isEmpty() || !ENCHANT_HEAD.matcher(line).matches()) {
+		Matcher head = ENCHANT_HEAD.matcher(line);
+		if (line.isEmpty() || !head.matches()) {
 			return false;
 		}
 		Set<String> known = ENCHANTS.get();
 		if (known == null || known.isEmpty()) {
 			return true;
 		}
-		int space = line.lastIndexOf(' ');
 		// ⚠️ Спрашиваем TermMatch.serverKnows, а не known.contains: сервер
 		// пишет УЛЬТИМАТИВНЫЕ зачарования с префиксом («ultimate_wisdom»
 		// против экранного «Wisdom II»), и прямая сверка их не находит.
@@ -741,8 +755,7 @@ public final class Paragraphs {
 		// и забывают про другое: сперва сверка словарей, потом справка по Alt,
 		// теперь резка на секции. Признак живёт в TermMatch — звать надо его,
 		// а не писать проверку заново.
-		return space > 0
-				&& TermMatch.serverKnows(known, bareName(line.substring(0, space)));
+		return TermMatch.serverKnows(known, bareName(head.group(1)));
 	}
 
 	/** Имя без регистра и разделителей: «Bane of Arthropods» -> «baneofarthropods». */
@@ -778,15 +791,21 @@ public final class Paragraphs {
 	 * переводов ничего не теряют. Ключ каждой секции строится тем же
 	 * {@link #key}, что и ключ абзаца, поэтому совпадает с корпусом без правок.
 	 *
-	 * <p>⚠️ Секция, для которой перевода нет, остаётся КАК ПРИШЛА. Половина
-	 * русского лучше, чем ничего: у Hypixel зачарования и так идут отдельными
-	 * блоками, и английский блок среди русских выглядит ровно как непереведённый
-	 * блок, а не как поломка.
+	 * <p>⚠️ Секция, для которой перевода нет, остаётся КАК ПРИШЛА — построчному
+	 * проходу. В {@code made} идут только ГОТОВЫЕ строки (25.12): раньше туда
+	 * попадал весь кусок, и построчный проход пропускал чужие строки. Стоило у
+	 * предмета перевестись одному зачарованию, как соседние оставались английскими
+	 * при готовом переводе («Heal 7.2❤ every time you hit a mob.»), а в сбор
+	 * непереведённого не попадали. Замер по блокам игроков: 16 566 показов строк.
 	 *
-	 * @return готовые строки или null, если собрать нечего
+	 * <p>Ряды внутри секции — по записи {@link RowLayout}: пункты «ℏ …» и приписку
+	 * «(0.5s Cooldown)» сервер ставит своими строками, а склейка сливала их в прозу.
+	 *
+	 * @param made сюда кладутся переведённые строки; оставленные серверу — нет
+	 * @return строки куска или null, если перевести нечего
 	 */
 	private static List<Component> bySections(List<Component> lines, Run run,
-			String origin, String item, int widthPx) {
+			String origin, String item, int widthPx, Set<Component> made) {
 		List<Integer> heads = new ArrayList<>();
 		for (int i = run.from(); i < run.to(); i++) {
 			String line = LegacyText.strip(lines.get(i).getString()).trim();
@@ -799,11 +818,9 @@ public final class Paragraphs {
 		}
 
 		List<Component> out = new ArrayList<>();
-		boolean translated = false;
-		// Текст до первого заголовка — не наше дело, оставляем как есть.
-		for (int i = run.from(); i < heads.get(0); i++) {
-			out.add(lines.get(i));
-		}
+		List<Component> fresh = new ArrayList<>();
+		// Текст до первого заголовка — характеристики, а бывает и описание самой вещи.
+		inParts(lines, new Run(run.from(), heads.get(0)), origin, item, widthPx, out, fresh);
 		for (int h = 0; h < heads.size(); h++) {
 			int from = heads.get(h);
 			int to = h + 1 < heads.size() ? heads.get(h + 1) : run.to();
@@ -811,26 +828,35 @@ public final class Paragraphs {
 			String key = key(lines, part);
 			Translator.Match found = key.isEmpty()
 					? null : Translator.lookupParagraph(key, origin, item);
-			if (found == null) {
-				for (int i = from; i < to; i++) {
-					out.add(lines.get(i));
-				}
+			List<Component> rows = rowed(lines, part, key, origin,
+					found == null ? null : found.text(), widthPx, fresh);
+			if (rows != null) {
+				out.addAll(rows);
 				continue;
 			}
-			translated = true;
+			if (found == null) {
+				// у последнего зачарования в секцию попадает всё, что стоит ниже него
+				inParts(lines, part, origin, item, widthPx, out, fresh);
+				continue;
+			}
 			List<Component> source = new ArrayList<>(lines.subList(from, to));
 			// Заголовок — своей строкой, как его прислал Hypixel; остальное переносим.
 			String text = found.text();
 			Component headLine = header(lines, part, text, origin, item);
 			if (headLine != null) {
 				out.add(headLine);
+				fresh.add(headLine);
 				text = restBody(text, headLine.getString());
 			}
 			if (!text.isBlank()) {
-				out.addAll(wrap(text, widthPx, lines.get(from), source));
+				List<Component> wrapped =
+						ServerColors.keep(source, wrap(text, widthPx, lines.get(from), source));
+				out.addAll(wrapped);
+				fresh.addAll(wrapped);
 			}
 		}
-		return translated ? out : null;
+		made.addAll(fresh);
+		return fresh.isEmpty() ? null : out;
 	}
 
 	/**
@@ -1527,13 +1553,13 @@ public final class Paragraphs {
 				// Значок и слово за ним одного цвета (« Mining Fortune» золотом) — не трогаем.
 				String active = ownSign(owner) ? ParagraphColors.activeCode(text, cuts.get(i)) : "";
 				piece = sign + active + piece.substring(sign.length());
-				out.addAll(wrap(piece, widthPx, owner, original));
+				out.addAll(ownColors(below(lines, run, owners, i), wrap(piece, widthPx, owner, original)));
 			} else {
 				out.addAll(wrapPart(piece, ParagraphColors.activeCode(text, cuts.get(i)), widthPx,
 						owner, below(lines, run, owners, i), original));
 			}
 		}
-		return out.isEmpty() ? null : out;
+		return out.isEmpty() ? null : ServerColors.keep(original, out);
 	}
 
 	/**
@@ -1549,17 +1575,22 @@ public final class Paragraphs {
 	private static List<Component> wrapPart(String part, String active, int widthPx,
 			Component sample, List<Component> own, List<Component> original) {
 		if (active.isEmpty()) {
-			return wrap(part, widthPx, sample, original);
+			return ownColors(own, wrap(part, widthPx, sample, original));
 		}
 		if (LegacyText.hasCodes(part)) {
 			// свой цвет в начале куска сильнее; один модификатор («§l») цветом не считается
-			return wrap(active + part, widthPx, sample, original);
+			return ownColors(own, wrap(active + part, widthPx, sample, original));
 		}
 		Style body = LegacyText.parse(active + "x", Style.EMPTY).getSiblings().stream()
 				.map(Component::getStyle).filter(style -> style.getColor() != null).findFirst()
 				.orElse(LegacyText.parse(active + "x", Style.EMPTY).getStyle());
-		return wrapWith(part, widthPx, sample, own.isEmpty() ? original : own, textWidth(),
-				body.getColor() == null ? null : body);
+		return ownColors(own, wrapWith(part, widthPx, sample, own.isEmpty() ? original : own, textWidth(),
+				body.getColor() == null ? null : body));
+	}
+
+	/** Цвет чисел и имён куска — по ЕГО строкам: у соседнего пункта те же числа бывают другими. */
+	private static List<Component> ownColors(List<Component> own, List<Component> wrapped) {
+		return own.isEmpty() ? wrapped : ServerColors.keep(own, wrapped);
 	}
 
 	/** Знак в начале строки покрашен ОТДЕЛЬНО от текста за ним. */
@@ -1911,12 +1942,37 @@ public final class Paragraphs {
 	 */
 	private static boolean byRows(List<Component> lines, Run run, String source, String origin,
 			String whole, Set<Component> made) {
-		if (!ru.skyblockru.config.RuConfig.get().paragraphRows) {
+		List<Component> fresh = new ArrayList<>();
+		List<Component> rows = rowed(lines, run, source, origin, whole, 0, fresh);
+		if (rows == null) {
 			return false;
+		}
+		if (fresh.isEmpty()) {
+			// все ряды оставлены построчному проходу: абзац разобран, клеить его нельзя
+			return true;
+		}
+		replace(lines, run, rows);
+		made.addAll(fresh);
+		return true;
+	}
+
+	/**
+	 * Строки куска, разложенного по записи «по рядам», — общая часть для целого абзаца
+	 * ({@link #byRows}) и для одного зачарования ({@link #bySections}).
+	 *
+	 * @param widthPx ширина переноса; 0 — по самому куску. ⚠️ Меряется только когда запись
+	 *                НАШЛАСЬ: это перебор всех строк, а спрашивают нас на каждом абзаце
+	 * @param fresh   сюда кладутся готовые строки; оставленные ряды в него не попадают
+	 * @return все строки куска по порядку или {@code null}: записи нет либо она не легла
+	 */
+	private static List<Component> rowed(List<Component> lines, Run run, String source, String origin,
+			String whole, int widthPx, List<Component> fresh) {
+		if (!ru.skyblockru.config.RuConfig.get().paragraphRows) {
+			return null;
 		}
 		RowLayout.Plan plan = RowLayout.parse(Translator.lookupParagraphRows(source, origin));
 		if (plan == null || (whole != null && !RowLayout.cutOf(whole, plan.parts()))) {
-			return false;
+			return null;
 		}
 		int[] counts = new int[run.size()];
 		for (int i = 0; i < counts.length; i++) {
@@ -1924,11 +1980,11 @@ public final class Paragraphs {
 		}
 		int[] ends = RowLayout.group(counts, plan.sizes());
 		if (ends == null) {
-			return false;
+			return null;
 		}
-		int widthPx = width(lines, run);
+		int width = widthPx > 0 ? widthPx : width(lines, run);
 		List<Component> out = new ArrayList<>();
-		List<Component> fresh = new ArrayList<>();
+		List<Component> ready = new ArrayList<>();
 		int from = 0;
 		for (int row = 0; row < ends.length; row++) {
 			List<Component> rowLines = new ArrayList<>(
@@ -1939,21 +1995,17 @@ public final class Paragraphs {
 				out.addAll(rowLines);
 				continue;
 			}
-			List<Component> wrapped = wrap(part, widthPx, rowLines.get(0), rowLines);
+			List<Component> wrapped = ServerColors.keep(rowLines, wrap(part, width, rowLines.get(0), rowLines));
 			out.addAll(wrapped);
-			fresh.addAll(wrapped);
+			ready.addAll(wrapped);
 		}
-		if (fresh.isEmpty()) {
-			// все ряды оставлены построчному проходу: абзац разобран, клеить его нельзя
-			return plan.keepsAll();
+		if (ready.isEmpty() && !plan.keepsAll()) {
+			return null;
 		}
 		// строки за последним рядом (пустые) остаются на месте — их в записи нет
-		for (int i = run.from() + from - 1; i >= run.from(); i--) {
-			lines.remove(i);
-		}
-		lines.addAll(run.from(), out);
-		made.addAll(fresh);
-		return true;
+		out.addAll(lines.subList(run.from() + from, run.to()));
+		fresh.addAll(ready);
+		return out;
 	}
 
 	private static WidthOf lineWidth() {
@@ -2053,97 +2105,190 @@ public final class Paragraphs {
 				// ещё когда-то. Комбинаций у игроков столько, что покупать
 				// перевод на каждую бессмысленно, — а собрать из готовых кусков
 				// можно даром.
-				List<Component> pieces = bySections(lines, run, origin, item, width(lines, run));
-				if (pieces == null || pieces.isEmpty()) {
-					continue;
+				int widthPx = width(lines, run);
+				List<Component> pieces = bySections(lines, run, origin, item, widthPx, made);
+				if (pieces == null) {
+					pieces = byParts(lines, run, origin, item, widthPx, made);
 				}
-				for (int i = run.to() - 1; i >= run.from(); i--) {
-					lines.remove(i);
+				if (pieces != null) {
+					replace(lines, run, pieces);
 				}
-				lines.addAll(run.from(), pieces);
-				made.addAll(pieces);
 				continue;
 			}
 
-			// ⚠️ РАЗНОЦВЕТНЫЙ кусок не трогаем.
-			//
-			// Перенос склеивает абзац в одну строку и красит её кодами ПЕРВОЙ
-			// строки. У прозы это незаметно — она одноцветная. А у пары
-			// «подпись / значение» цвета разные: в магазине «Cost» серый,
-			// а «4 Coins» золотой, и после переноса золото пропадало.
-			//
-			// Признак хороший, потому что это ДАННЫЕ от сервера, а не догадка
-			// по виду текста: разные ведущие цвета у соседних строк — верный
-			// знак, что перед нами не проза, а размеченная пара. Такие строки
-			// переведёт построчный проход, и каждая сохранит свой цвет.
-			List<String> colors = colorsOf(lines, run);
-			List<String> markers = markersOf(lines, run);
-			ColorLayout.Verdict verdict = ColorLayout.decide(
-					colors, markers, ru.skyblockru.config.RuConfig.get().mergeHeaderRuns);
-			// ⚠️ ТАБЛИЦУ склеивать нельзя — даже когда перевод куплен.
-			//
-			// «47.4% ○ 652,431 votes | Diana» и ещё четыре такие строки — это
-			// столбцы, а не проза. Списочного знака у них нет, цвет одинаковый,
-			// поэтому обе прежние защиты их пропускали: кусок склеивался,
-			// перенос раскладывал его по ширине, и имена уезжали к чужим
-			// процентам — «479,359 голосов | / Finnegan 12.3% ○ 168,974».
-			//
-			// Признак — ПОВТОР ФОРМЫ, а не вид текста: у трёх и более строк
-			// совпадает скелет (числа и слова заменены на метки). Проверено
-			// на всём корпусе: 15 кусков из 6221, и все до одного таблицы —
-			// прайсы, списки мудростей, результаты выборов.
-			if (verdict.merge() && looksLikeTable(lines, run)) {
-				verdict = new ColorLayout.Verdict(false, "строки одной формы — это таблица");
-			}
-			// Раскладку пишем ВСЕГДА, не только при отказе: файл нужен как набор
-			// случаев для проверки, и «что склеилось и не сломалось» в нём
-			// не менее важно, чем «что защитили».
-			UnknownStrings.recordColors(colors, markers, verdict.merge(), verdict.reason(), source);
-			if (!verdict.merge()) {
-				// ⚠️ СПИСОК — не беда, а правильный отказ: склеив его, мы бы
-				// размазали пункты в сплошную строку («▶ Без фильтра Обычный
-				// Необычный Редкий…»), читать это невозможно. Жаловаться на
-				// такое значит слать игроку предупреждение, в котором нечего
-				// чинить, а от таких перестают читать и настоящие.
-				//
-				// ⚠️ Но и ВЫБРАСЫВАТЬ найденный перевод не надо, а раньше он
-				// выбрасывался: «пункты переводятся построчно» верно не всегда.
-				// Замер по корпусу: 301 абзац-список имеет купленный перевод,
-				// и у 191 из них хоть одна строка построчно НЕ закрыта — на
-				// экране она оставалась английской при оплаченном переводе.
-				// Режем перевод обратно по маркерам (ParagraphColors.listCuts),
-				// а где построчно закрыто всё — не вмешиваемся вовсе.
-				if (verdict.reason().contains("список") || verdict.reason().contains("перечисление")) {
-					List<Component> items = listed(lines, run, match.text(), markers,
-							origin, item, width(lines, run),
-							new ArrayList<>(lines.subList(run.from(), run.to())));
-					if (items != null) {
-						for (int i = run.to() - 1; i >= run.from(); i--) {
-							lines.remove(i);
-						}
-						lines.addAll(run.from(), items);
-						made.addAll(items);
-					}
-					continue;
-				}
-				Diagnostics.colorGuard(source);
+			List<Component> ready = placed(lines, run, source, match.text(), origin, item, 0);
+			if (ready == null) {
 				continue;
 			}
-			List<Component> wrapped = laid(lines, run, match.text(), origin, item, width(lines, run));
-			if (wrapped.isEmpty()) {
-				continue;
-			}
-			for (int i = run.to() - 1; i >= run.from(); i--) {
-				lines.remove(i);
-			}
-			lines.addAll(run.from(), wrapped);
-			made.addAll(wrapped);
+			replace(lines, run, ready);
+			made.addAll(ready);
 		}
 		return made;
 	}
 
+	/** Ставит готовые строки на место куска. */
+	private static void replace(List<Component> lines, Run run, List<Component> ready) {
+		for (int i = run.to() - 1; i >= run.from(); i--) {
+			lines.remove(i);
+		}
+		lines.addAll(run.from(), ready);
+	}
+
+	/**
+	 * Готовые строки куска, у которого перевод НАЙДЕН, или {@code null} — его строки
+	 * остаются построчному проходу (таблица, пара «подпись / значение», закрытый список).
+	 *
+	 * @param widthPx ширина переноса; 0 — по самому куску
+	 */
+	private static List<Component> placed(List<Component> lines, Run run, String source, String text,
+			String origin, String item, int widthPx) {
+		// ⚠️ РАЗНОЦВЕТНЫЙ кусок не трогаем.
+		//
+		// Перенос склеивает абзац в одну строку и красит её кодами ПЕРВОЙ
+		// строки. У прозы это незаметно — она одноцветная. А у пары
+		// «подпись / значение» цвета разные: в магазине «Cost» серый,
+		// а «4 Coins» золотой, и после переноса золото пропадало.
+		//
+		// Признак хороший, потому что это ДАННЫЕ от сервера, а не догадка
+		// по виду текста: разные ведущие цвета у соседних строк — верный
+		// знак, что перед нами не проза, а размеченная пара. Такие строки
+		// переведёт построчный проход, и каждая сохранит свой цвет.
+		List<String> colors = colorsOf(lines, run);
+		List<String> markers = markersOf(lines, run);
+		ColorLayout.Verdict verdict = ColorLayout.decide(
+				colors, markers, ru.skyblockru.config.RuConfig.get().mergeHeaderRuns);
+		// ⚠️ ТАБЛИЦУ склеивать нельзя — даже когда перевод куплен.
+		//
+		// «47.4% ○ 652,431 votes | Diana» и ещё четыре такие строки — это
+		// столбцы, а не проза. Списочного знака у них нет, цвет одинаковый,
+		// поэтому обе прежние защиты их пропускали: кусок склеивался,
+		// перенос раскладывал его по ширине, и имена уезжали к чужим
+		// процентам — «479,359 голосов | / Finnegan 12.3% ○ 168,974».
+		//
+		// Признак — ПОВТОР ФОРМЫ, а не вид текста: у трёх и более строк
+		// совпадает скелет (числа и слова заменены на метки). Проверено
+		// на всём корпусе: 15 кусков из 6221, и все до одного таблицы —
+		// прайсы, списки мудростей, результаты выборов.
+		if (verdict.merge() && looksLikeTable(lines, run)) {
+			verdict = new ColorLayout.Verdict(false, "строки одной формы — это таблица");
+		}
+		// Раскладку пишем ВСЕГДА, не только при отказе: файл нужен как набор
+		// случаев для проверки, и «что склеилось и не сломалось» в нём
+		// не менее важно, чем «что защитили».
+		UnknownStrings.recordColors(colors, markers, verdict.merge(), verdict.reason(), source);
+		if (!verdict.merge()) {
+			// ⚠️ СПИСОК — не беда, а правильный отказ: склеив его, мы бы
+			// размазали пункты в сплошную строку («▶ Без фильтра Обычный
+			// Необычный Редкий…»), читать это невозможно. Жаловаться на
+			// такое значит слать игроку предупреждение, в котором нечего
+			// чинить, а от таких перестают читать и настоящие.
+			//
+			// ⚠️ Но и ВЫБРАСЫВАТЬ найденный перевод не надо, а раньше он
+			// выбрасывался: «пункты переводятся построчно» верно не всегда.
+			// Замер по корпусу: 301 абзац-список имеет купленный перевод,
+			// и у 191 из них хоть одна строка построчно НЕ закрыта — на
+			// экране она оставалась английской при оплаченном переводе.
+			// Режем перевод обратно по маркерам (ParagraphColors.listCuts),
+			// а где построчно закрыто всё — не вмешиваемся вовсе.
+			if (verdict.reason().contains("список") || verdict.reason().contains("перечисление")) {
+				return listed(lines, run, text, markers, origin, item, widthPx > 0 ? widthPx : width(lines, run),
+						new ArrayList<>(lines.subList(run.from(), run.to())));
+			}
+			Diagnostics.colorGuard(source);
+			return null;
+		}
+		List<Component> wrapped = laid(lines, run, text, origin, item, widthPx > 0 ? widthPx : width(lines, run));
+		return wrapped.isEmpty() ? null : wrapped;
+	}
+
+	/**
+	 * Перевод ЧАСТЕЙ куска — когда ни целого, ни секций зачарований у него нет.
+	 *
+	 * <p>Кусок бывает слипшимся: сундук-магазин и часть модов выбрасывают пустые строки, и
+	 * описание оказывается под характеристиками («Gemstones: [⚔] / Tiered Bonus: Dominus …»), а
+	 * соседи дописывают своё сверху и снизу. Ключа у такого куска нет, а у описания внутри —
+	 * есть. Где стык, решает {@link Seams}; замеры — там же.
+	 *
+	 * @return строки куска или {@code null}, если ни одной части не нашлось
+	 */
+	private static List<Component> byParts(List<Component> lines, Run run, String origin, String item,
+			int widthPx, Set<Component> made) {
+		if (run.size() <= MIN_LINES) {
+			return null; // часть была бы самим куском, а его уже спросили
+		}
+		List<Component> out = new ArrayList<>();
+		List<Component> fresh = new ArrayList<>();
+		inParts(lines, run, origin, item, widthPx, out, fresh);
+		made.addAll(fresh);
+		return fresh.isEmpty() ? null : out;
+	}
+
+	/** Строки куска в {@code out}: найденные части — переводом (они же в {@code fresh}), остальное как пришло. */
+	private static void inParts(List<Component> lines, Run run, String origin, String item,
+			int widthPx, List<Component> out, List<Component> fresh) {
+		if (run.size() < MIN_LINES || !ru.skyblockru.config.RuConfig.get().paragraphParts) {
+			out.addAll(lines.subList(run.from(), run.to()));
+			return;
+		}
+		List<String> texts = new ArrayList<>(run.size());
+		for (int i = run.from(); i < run.to(); i++) {
+			texts.add(LegacyText.strip(lines.get(i).getString()).trim());
+		}
+		int fit = Seams.width(texts);
+		int at = 0;
+		while (at < texts.size()) {
+			int next = at + 1;
+			List<Component> part = null;
+			if (texts.size() - at >= MIN_LINES
+					&& (at == 0 || Seams.between(texts.get(at - 1), texts.get(at), fit))
+					&& Translator.startsParagraph(texts.get(at), texts.get(at + 1))) {
+				// от длинной части к короткой: у «Protection V …» и «Protection V … Rejuvenate V …» верна вторая
+				for (int to = texts.size(); part == null && to - at >= MIN_LINES; to--) {
+					if (Seams.ends(texts, at, to, fit)) {
+						part = part(lines, new Run(run.from() + at, run.from() + to),
+								String.join(" ", texts.subList(at, to)).trim(), origin, item, widthPx, fresh);
+						next = to;
+					}
+				}
+			}
+			if (part == null) {
+				out.add(lines.get(run.from() + at));
+				at++;
+			} else {
+				out.addAll(part);
+				at = next;
+			}
+		}
+	}
+
+	/** Одна часть куска: её строки (переводом либо нетронутые) или {@code null}, если перевода нет. */
+	private static List<Component> part(List<Component> lines, Run run, String source, String origin,
+			String item, int widthPx, List<Component> fresh) {
+		Translator.Match found = Translator.lookupOwnParagraph(source, origin, item);
+		List<Component> rows = rowed(lines, run, source, origin, found == null ? null : found.text(), widthPx, fresh);
+		if (rows != null) {
+			return rows;
+		}
+		if (found == null) {
+			return null;
+		}
+		UnknownStrings.noteMixed(source, found.text());
+		List<Component> ready = placed(lines, run, source, found.text(), origin, item, widthPx);
+		if (ready == null) {
+			return new ArrayList<>(lines.subList(run.from(), run.to()));
+		}
+		fresh.addAll(ready);
+		return ready;
+	}
+
 	/** Найденный перевод абзаца — строками: заголовок, описание, приписка. */
 	private static List<Component> laid(List<Component> lines, Run run, String text,
+			String origin, String item, int widthPx) {
+		return ServerColors.keep(new ArrayList<>(lines.subList(run.from(), run.to())),
+				parted(lines, run, text, origin, item, widthPx));
+	}
+
+	private static List<Component> parted(List<Component> lines, Run run, String text,
 			String origin, String item, int widthPx) {
 		List<Component> parted = aroundBonus(lines, run, text, origin, item, widthPx);
 		if (parted != null) {

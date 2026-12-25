@@ -106,6 +106,7 @@ JAVA_MARKERS = [
     "private static Run nameAside(",                                # имя предмета — граница
     "private static Run withoutSeparators(",                        # запасной ключ без линий
     'Pattern.compile("^-{5,}$")',                                   # признак линии
+    r"""Pattern.compile("^([A-Z][A-Za-z' -]*)\\s[IVXLC]+(?: [\\d,.]+[kM]?)?$")""",   # заголовок зачарования — pkey.ENCHANT_HEAD
 ]
 
 SEPARATOR = re.compile(r"^-{5,}$")

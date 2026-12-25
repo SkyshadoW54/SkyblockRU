@@ -228,6 +228,50 @@ def coloured_lore() -> dict[str, list[str]]:
     return out
 
 
+def paint_lines(lines: list[str], coloured: list[str]) -> list[str] | None:
+    """
+    Строки абзаца (обобщённые, как в корпусе) с §-кодами его цветного оригинала.
+
+    Оригинал из живой игры записан одной строкой, числа у него свои — поэтому цвет кладётся по знакам
+    обобщённого текста. Тексты не сошлись — None: угадывать нечего.
+    """
+    chars, codes, state, text = [], [], "", " ".join(coloured)
+    at = 0
+    while at < len(text):
+        if text[at] == "§" and at + 1 < len(text):
+            code = text[at + 1].lower()
+            state = "" if code == "r" else state + "§" + code if code in "klmno" else "§" + code
+            at += 2
+            continue
+        chars.append(text[at])
+        codes.append(state)
+        at += 1
+    plain, out_chars, out_codes, last = "".join(chars), [], [], 0
+    for found in NUMBER.finditer(plain):
+        out_chars += plain[last:found.start()]
+        out_codes += codes[last:found.start()]
+        out_chars += "{n}"
+        out_codes += [codes[found.start()]] * 3
+        last = found.end()
+    out_chars += plain[last:]
+    out_codes += codes[last:]
+    painted, at = [], 0
+    for line in lines:
+        while at < len(out_chars) and out_chars[at].isspace():
+            at += 1
+        made, state = "", None
+        for sign in line.strip():
+            if at >= len(out_chars) or out_chars[at] != sign:
+                return None
+            if out_codes[at] != state:
+                state = out_codes[at]
+                made += "§r" + state if state != "" else "§r"
+            made += sign
+            at += 1
+        painted.append(made)
+    return painted if not "".join(out_chars[at:]).strip() else None
+
+
 def auction_lore() -> dict[str, list[str]]:
     """Лор с цветами, скачанный из API аукциона (tools/fetch_auction.py)."""
     path = ROOT / "data" / "work" / "auction_lore.json"

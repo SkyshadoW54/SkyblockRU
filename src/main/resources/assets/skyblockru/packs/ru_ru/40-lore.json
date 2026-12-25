@@ -22,7 +22,7 @@
   "Right-click to consume!": "ПКМ — употребить",
   "Right Click to open!": "ПКМ — открыть",
   "Right-click to add this pet to your pet menu!": "ПКМ — добавить этого питомца в меню питомцев!",
-  "Right-click to send to Hunting Box!": "ПКМ — отправить в охотничий ящик",
+  "Right-click to send to Hunting Box!": "ПКМ — отправить в Hunting Box",
   "Shift Right-click to move all!": "Shift+ПКМ — переместить всё",
   "The pet must be visible to apply the item!": "Питомец должен быть виден, чтобы применить предмет",
   "Requires an open area to place": "Нужно открытое место для установки",
@@ -30,8 +30,8 @@
   "Applied To:": "Применено к:",
   "Source:": "Источник:",
   "Conflicts:": "Конфликтует с:",
-  "* Soulbound *": "* Привязан к владельцу *",
-  "* Co-op Soulbound *": "* Привязан к кооперативу *",
+  "* Soulbound *": "§8§l* §8Привязан к владельцу §8§l*",
+  "* Co-op Soulbound *": "§8§l* §8Привязан к кооперативу §8§l*",
   "X Rift-Transferable X": "X Переносится в Разлом X",
   "Collection Item": "Коллекционный",
   "Reforge Stone": "Камень перековки",
@@ -43,12 +43,12 @@
   "Consumable": "Расходник",
   "Furniture": "Мебель",
   "Combat Pet": "Боевой питомец",
-  "- Sword": "- Меч",
+  "- Sword": "§7- §fМеч",
   "- Longsword": "- Длинный меч",
   "- Gauntlet": "- Перчатка",
-  "- Bow": "- Лук",
-  "- Armor": "- Броня",
-  "- Fishing Rod": "- Удочка",
+  "- Bow": "§7- §fЛук",
+  "- Armor": "§7- §fБроня",
+  "- Fishing Rod": "§7- §fУдочка",
   "- Fishing Weapon": "- Рыболовное оружие",
   "- Farming Tool": "- Инструмент фермера",
   "Some of your enchantments require": "Некоторым чарам нужен более",
@@ -133,11 +133,11 @@
   "Taming Pet": "Питомец укротителя",
   "Fractured Soul Pet": "Питомец расколотой души",
   "Requires Garden Level {n}.": "Нужен уровень Garden {n}.",
-  "Grants +{n} Pet Growth from Mining.": "Даёт +{n} роста питомца от добычи руды.",
+  "Grants +{n} Pet Growth from Mining.": "§7Даёт §d+{n} роста питомца§7 от §6добычи руды§7.",
   "Grants +{n} coins per crop.": "Даёт +{n} монет за культуру.",
-  "Grants +{n} Pet Growth from Combat.": "Даёт +{n} роста питомца от боя.",
+  "Grants +{n} Pet Growth from Combat.": "§7Даёт §d+{n} роста питомца§7 от §cбоя§7.",
   "Grants +{n} Fishing Speed but only": "Даёт +{n} Fishing Speed, но клевать будут только",
-  "Grants +{n} Pet Growth from Fishing.": "Даёт +{n} роста питомца от рыбалки.",
+  "Grants +{n} Pet Growth from Fishing.": "§7Даёт §d+{n} роста питомца§7 от §bрыбалки§7.",
   "Grants +{n} ➡ {n} of each to your pet:": "Даёт +{n} ➡ {n} каждого к твоему питомцу:",
   "Grants +{n} per {n} Catacombs levels.": "Даёт +{n} за каждые {n} уровней Катакомб.",
   "Grants +{n} → {n} of each to your pet:": "Даёт +{n} → {n} каждого твоему питомцу:",
@@ -148,7 +148,7 @@
   "Grants +{n} Coins per kill.": "Даёт +{n} монет за убийство.",
   "Grants +{n} Coin per kill.": "Даёт +{n} монета за убийство.",
   "Grants +{n} ✎ Mana per second.": "Даёт +{n} ✎ маны в секунду.",
-  "Grants +{n} Defense while burning.": "Даёт +{n} к защите, пока горишь.",
+  "Grants +{n} Defense while burning.": "§7Даёт §a+{n} защиты§7, пока ты горишь.",
   "Combinable in Anvil, Combinable in Anvil": "Совмещается в наковальне, Совмещается в наковальне",
   "Active Events:": "Активные события:",
   "Best Price!": "Лучшая цена!",
@@ -175,11 +175,11 @@
   "Click on an armor piece in your": "Нажми на часть брони в своём",
   "inventory that belongs to this armor": "инвентаре, которая входит в этот",
   "set to donate the full set to your": "комплект, чтобы пожертвовать его целиком в",
-  "Earn +{n}% XP Orbs from mining.": "Даёт +{n}% сфер опыта при добыче.",
+  "Earn +{n}% XP Orbs from mining.": "§7Даёт §a+{n}% сфер опыта§7 при добыче.",
   "Fuel Tank: Not Installed": "Топливный бак: не установлен",
   "Drill Engine: Not Installed": "Двигатель дрели: не установлен",
   "Upgrade Module: Not Installed": "Модуль улучшения: не установлен",
-  "❣ Requires Maxor, Storm, Goldor, and Necron": "❣ Требуется Maxor, Storm, Goldor и Necron",
+  "❣ Requires Maxor, Storm, Goldor, and Necron": "§4❣ §cНужна коллекция Maxor, Storm, Goldor и Necron",
   "❣ Requires wearing Ghostly Boots!": "❣ Нужно надеть Ghostly Boots!",
   "Difficulty: Easy": "Сложность: лёгкая",
   "Difficulty: Medium": "Сложность: средняя",
@@ -256,7 +256,7 @@
   "Mineshaft, regardless of distance.": "Mineshaft на любом расстоянии.",
   "Dungeon Score obtained while": "Dungeon Score, набранный",
   "wearing this helmet: {n}": "в этом шлеме: {n}",
-  "Max interest: {n} (With {n} balance)": "Макс. проценты: {n} (при балансе {n})",
+  "Max interest: {n} (With {n} balance)": "§7Макс. проценты: §6{n} §8(при балансе {n})",
   "Eligible to farm while you have": "Можно фармить, пока действует",
   "the cookie buff.": "бонус печенья.",
   "Ozanne will remove and refund": "Ozanne снимет и возместит",
@@ -273,16 +273,16 @@
   "Click to turn page!": "Нажми, чтобы перелистнуть!",
   "You found: {n} Fairy Souls": "Найдено Fairy Souls: {n}",
   "Ability to purchase Rock Paper": "Возможность купить Rock Paper",
-  "Shears from Amelia": "Shears у Amelia",
+  "Shears from Amelia": "§dShears §fу Amelia",
   "Channel your inner Jerry.": "Разбуди в себе Jerry.",
-  "Per Cookie: +{n} bits available": "За печенье: +{n} доступных Bits",
+  "Per Cookie: +{n} bits available": "§7За §6печенье§7: §b+{n} Bits§7 доступно",
   "Advanced Mode unlocked at {n}": "Расширенный режим открывается с {n}",
   "You gain a good chance to fish up": "Появляется хороший шанс выловить",
   "You and other nearby fishers gain": "Ты и рыбаки рядом получаете",
   "Grants you the abilities of a Frog": "Даёт способности лягушки",
   "while on Foraging Islands, allowing": "на Foraging Islands: можно",
   "you to Double Jump.": "делать двойной прыжок.",
-  "⸎ Soulflow conversions provide": "⸎ Обмен Soulflow даёт",
+  "⸎ Soulflow conversions provide": "§3⸎ §7Обмен §3Soulflow §7даёт",
   "Indicates the approximate height difference": "Показывает примерную разницу высот",
   "and angle between you and your tracked mob.": "и угол между тобой и отслеживаемым мобом.",
   "Rapidly teleports you to up to {n} enemies within": "Быстро переносит тебя к врагам (до {n})",
@@ -292,9 +292,1087 @@
   "over {n} seconds.": "за {n} с.",
   "Punch the ground, damaging enemies in a": "Бьёт по земле и ранит врагов в",
   "hexagon around you for {n} base Magic": "шестиугольнике вокруг: {n} базового Magic",
-  "Except if:": "Кроме случая:"
+  "Except if:": "Кроме случая:",
+  "Access to Level {n} Runes": "§7Доступ к рунам уровня §5{n}",
+  "▶ Tracks your total RARE CROPS!": "§8▶ §7Отслеживает все твои §6§lРЕДКИЕ КУЛЬТУРЫ!",
+  "Max Rabbit Hitman Slots: {n}": "§7Предел ячеек §cRabbit Hitman§7: §6{n}",
+  "NONE": "НЕТ",
+  "SNEAK": "Shift",
+  "ꨃ Line": "ꨃ Леска",
+  "࿉ Sinker": "࿉ Грузило",
+  "A perfectly refined Amber.": "§7Идеальная огранка: §6Amber§7.",
+  "A perfectly refined Amethyst.": "§7Идеальная огранка: §5Amethyst§7.",
+  "A perfectly refined Aquamarine.": "§7Идеальная огранка: §3Aquamarine§7.",
+  "A perfectly refined Citrine.": "§7Идеальная огранка: §4Citrine§7.",
+  "A perfectly refined Jade.": "§7Идеальная огранка: §aJade§7.",
+  "A perfectly refined Jasper.": "§7Идеальная огранка: §dJasper§7.",
+  "A perfectly refined Onyx.": "§7Идеальная огранка: §8Onyx§7.",
+  "A perfectly refined Opal.": "§7Идеальная огранка: §fOpal§7.",
+  "A perfectly refined Peridot.": "§7Идеальная огранка: §2Peridot§7.",
+  "A perfectly refined Ruby.": "§7Идеальная огранка: §cRuby§7.",
+  "A perfectly refined Sapphire.": "§7Идеальная огранка: §bSapphire§7.",
+  "A perfectly refined Topaz.": "§7Идеальная огранка: §eTopaz§7.",
+  "Grants +{n} Pet Growth.": "§7Даёт §d+{n} роста питомца§7.",
+  "Grants +{n}α Sea Creature Chance.": "§7Даёт §3+{n}α Sea Creature Chance§7.",
+  "Grants +{n} Sea Creature Chance.": "§7Даёт §3+{n} Sea Creature Chance§7.",
+  "Grants +{n} Respiration.": "§7Даёт §3+{n} Respiration§7.",
+  "Grants {n} Speed while in The Park.": "§7Даёт §f{n} скорости§7 в §aThe Park§7.",
+  "❣ Requires Garden Level {n}.": "§4❣ §cНужен уровень §aGarden {n}§c.",
+  "Grants +{n} Treasure Chance while on the  Backwater Bayou.": "§7Даёт §6+{n} Treasure Chance§7, пока ты в §2 Backwater Bayou§7.",
+  "Island creatures.": "§7островов Foraging.",
+  "Applicable on: Bow, Melee Weapon": "§7Применимо к: §9луки§7, §9оружие ближнего боя",
+  "Applicable on: Mining Tools": "§7Применимо к: §9горные инструменты",
+  "Your team: GREEN": "§7Твоя команда: §a§lЗЕЛЁНЫЕ",
+  "Your team: YELLOW": "§7Твоя команда: §e§lЖЁЛТЫЕ",
+  "Your team: PINK": "§7Твоя команда: §d§lРОЗОВЫЕ",
+  "Your team: RED": "§7Твоя команда: §c§lКРАСНЫЕ",
+  "Your team: BLUE": "§7Твоя команда: §9§lСИНИЕ",
+  "Names missing:": "§7Не хватает имён:",
+  "Name missing:": "§7Не хватает имени:",
+  "Animates the color of an armor piece": "§7Плавно меняет цвет части брони",
+  "Type '/wandinfo' for detailed ability info.": "§8Подробно о способностях — '/wandinfo'",
+  "X Rift-Exportable X": "§5X Выносится из Разлома X",
+  "❣ Requires Any of the following:": "§4❣ §cТребуется что-то одно из списка:",
+  "❣ Requires Melody Harp completion.": "§4❣ §cНужно пройти §dMelody Harp§c.",
+  "❣ Requires Profile older than {n} days.": "§4❣ §cНужен §aпрофиль старше {n} дней§c.",
+  "Can be placed.": "§7Можно разместить.",
+  "Each adds +{n}ф Rift Time to this item.": "§7Каждый добавляет этому предмету §a+{n}ф Rift Time§7.",
+  "Earn +{n}% Powder from all sources.": "§7Даёт §9+{n}% порошка§7 из всех источников.",
+  "Gain {n}⫽ Ferocity for {n}s on kill.": "§7Убийство даёт §c{n}⫽ Ferocity§7 на §a{n} с§7.",
+  "Grants +{n}❈ Defense while burning.": "§7Даёт §a+{n}❈ защиты§7, пока ты горишь.",
+  "Grants +{n} votes in Mayor Elections.": "§7Даёт §a+{n} к голосам§7 на §dвыборах мэра§7.",
+  "I'm a special snowflake": "§7Я особенная снежинка",
+  "I'm empty inside": "§7Внутри я пуст",
+  "Increases all pet stats by {n}%.": "§7Увеличивает все характеристики питомца на §a{n}%§7.",
+  "Left-click to pick color!": "§eЛКМ — выбрать цвет",
+  "May cause infections": "§7Может вызвать инфекцию",
+  "Right-click to consume": "§eПКМ — употребить",
+  "The Crème de la Crop": "§7Сливки урожая",
+  "\"What have we done?\" - Unknown Spider": "§7«Что мы наделали?» — неизвестный паук",
+  "You made someone smile today! ❤": "§7Сегодня ты вызвал у кого-то улыбку! §d❤",
+  "Empty": "Пусто",
+  "Seller: Refreshing...": "Продавец: Обновляем...",
+  "Buyer: Refreshing...": "Покупатель: Обновляем...",
+  "Bidder: Refreshing...": "Ставящий: Обновляем...",
+  "Slot in use": "Слот занят",
+  "Left-click to remove!": "ЛКМ — убрать",
+  "Click to promote!": "Нажми, чтобы повысить",
+  "Can buy in: Soon!": "Купить можно: скоро!",
+  "Time until upgrade: Now": "До улучшения: можно сейчас",
+  "Click to reopen this product's Bazaar page": "Нажми, чтобы снова открыть этот товар на Bazaar",
+  "Ends in: {n}s": "Заканчивается через: {n} с",
+  "Ends in: {n}d {n}m": "Заканчивается через: {n} д {n} м",
+  "Ends in: {n}d {n}s": "Заканчивается через: {n} д {n} с",
+  "Ends in: {n}h {n}s": "Заканчивается через: {n} ч {n} с",
+  "Ends in: {n}d {n}h {n}m": "Заканчивается через: {n} д {n} ч {n} м",
+  "Ends in: {n}d {n}h {n}s": "Заканчивается через: {n} д {n} ч {n} с",
+  "Ends in: {n}d {n}m {n}s": "Заканчивается через: {n} д {n} м {n} с",
+  "Ends in: {n}d {n}h {n}m {n}s": "Заканчивается через: {n} д {n} ч {n} м {n} с",
+  "Duration: {n}s": "Длительность: {n} с",
+  "Duration: {n}d {n}h": "Длительность: {n} д {n} ч",
+  "Duration: {n}d {n}m": "Длительность: {n} д {n} м",
+  "Duration: {n}h {n}s": "Длительность: {n} ч {n} с",
+  "Duration: {n}m {n}s": "Длительность: {n} м {n} с",
+  "Duration: {n}d {n}m {n}s": "Длительность: {n} д {n} м {n} с",
+  "Duration: {n}h {n}m {n}s": "Длительность: {n} ч {n} м {n} с",
+  "Duration: {n}d {n}h {n}m {n}s": "Длительность: {n} д {n} ч {n} м {n} с",
+  "Time Remaining: {n}m {n}s": "Осталось времени: {n} м {n} с",
+  "Time until upgrade: {n}m": "До улучшения: {n} м",
+  "Time until upgrade: {n}s": "До улучшения: {n} с",
+  "Time until upgrade: {n}h {n}m": "До улучшения: {n} ч {n} м",
+  "Time until upgrade: {n}m {n}s": "До улучшения: {n} м {n} с",
+  "Time until upgrade: {n}d {n}h {n}m": "До улучшения: {n} д {n} ч {n} м",
+  "Time until upgrade: {n}d {n}h {n}s": "До улучшения: {n} д {n} ч {n} с",
+  "Time until upgrade: {n}d {n}m {n}s": "До улучшения: {n} д {n} м {n} с",
+  "Time until upgrade: {n}h {n}m {n}s": "До улучшения: {n} ч {n} м {n} с",
+  "Time until upgrade: {n}d {n}h {n}m {n}s": "До улучшения: {n} д {n} ч {n} м {n} с",
+  "Time until next prestige: {n}h {n}m": "До следующего престижа: {n} ч {n} м",
+  "Time until next prestige: {n}d {n}h {n}m": "До следующего престижа: {n} д {n} ч {n} м",
+  "Time until next prestige: {n}d {n}m {n}s": "До следующего престижа: {n} д {n} м {n} с",
+  "Time until next prestige: {n}h {n}m {n}s": "До следующего престижа: {n} ч {n} м {n} с",
+  "Time until next prestige: {n}d {n}h {n}m {n}s": "До следующего престижа: {n} д {n} ч {n} м {n} с",
+  "Next infusion in: {n}h": "Следующая прививка через: {n} ч",
+  "Next infusion in: {n}m": "Следующая прививка через: {n} м",
+  "Next infusion in: {n}s": "Следующая прививка через: {n} с",
+  "Next infusion in: {n}h {n}m": "Следующая прививка через: {n} ч {n} м",
+  "Auction ends in: {n}d {n}h {n}m {n}s": "Аукцион закончится через: {n} д {n} ч {n} м {n} с",
+  "Decay attempt in: {n}m {n}s": "Попытка распада через: {n} м {n} с",
+  "Decay attempt in: {n}h {n}m {n}s": "Попытка распада через: {n} ч {n} м {n} с",
+  "Decay attempt in: {n}d {n}h {n}m {n}s": "Попытка распада через: {n} д {n} ч {n} м {n} с",
+  "All slots in: {n}m": "Все ячейки через: {n} м",
+  "All slots in: {n}s": "Все ячейки через: {n} с",
+  "All slots in: {n}h {n}m": "Все ячейки через: {n} ч {n} м",
+  "All slots in: {n}h {n}s": "Все ячейки через: {n} ч {n} с",
+  "All slots in: {n}m {n}s": "Все ячейки через: {n} м {n} с",
+  "All slots in: {n}h {n}m {n}s": "Все ячейки через: {n} ч {n} м {n} с",
+  "Age: {n}s": "Возраст: {n} с",
+  "Age: {n}m {n}s": "Возраст: {n} м {n} с",
+  "Age: {n}h {n}m {n}s": "Возраст: {n} ч {n} м {n} с",
+  "Age: {n}d {n}h {n}m {n}s": "Возраст: {n} д {n} ч {n} м {n} с",
+  "Fastest Time (S): {n}m {n}s": "Лучшее время (S): {n} м {n} с",
+  "Fastest Time (S+): {n}m {n}s": "Лучшее время (S+): {n} м {n} с",
+  "+{n}h Alchemy Level": "§a+{n} ч §bза уровень алхимии",
+  "+{n}m Alchemy Level": "§a+{n} м §bза уровень алхимии",
+  "+{n}h {n}m Alchemy Level": "§a+{n} ч {n} м §bза уровень алхимии",
+  "x{n} Parrot Pet": "x{n} за питомца Parrot",
+  "Fastest Time (S): N/A": "Лучшее время (S): нет данных",
+  "Fastest Time (S+): N/A": "Лучшее время (S+): нет данных",
+  "Fastest Time: N/A": "Лучшее время: нет данных",
+  "Fastest Kill: N/A": "Быстрейшее убийство: нет данных",
+  "Most Healer Damage: N/A": "Наибольший урон (Лекарь): нет данных",
+  "Most Healer Damage: {n}": "Наибольший урон (Лекарь): {n}",
+  "Most Tank Damage: N/A": "Наибольший урон (Танк): нет данных",
+  "Most Tank Damage: {n}": "Наибольший урон (Танк): {n}",
+  "Most Archer Damage: N/A": "Наибольший урон (Лучник): нет данных",
+  "Most Archer Damage: {n}": "Наибольший урон (Лучник): {n}",
+  "Most Mage Damage: N/A": "Наибольший урон (Маг): нет данных",
+  "Most Mage Damage: {n}": "Наибольший урон (Маг): {n}",
+  "Most Berserk Damage: N/A": "Наибольший урон (Берсерк): нет данных",
+  "Most Berserk Damage: {n}": "Наибольший урон (Берсерк): {n}",
+  "Most Damage: N/A": "Наибольший урон: нет данных",
+  "Most Damage: {n}": "Наибольший урон: {n}",
+  "Party Widget": "Виджет группы",
+  "Dragon Widget": "Виджет дракона",
+  "Rift Widget": "Виджет Rift",
+  "Barry Widget": "Виджет Barry",
+  "▶ Barry Widget (EDITING)": "▶ Виджет Barry (ПРАВКА)",
+  "Faction Quests Widget": "Виджет заданий фракции",
+  "Trophy Fish Widget": "Виджет трофейной рыбы",
+  "Salts Widget": "Виджет солей",
+  "Beacons Widget": "Виджет маяков",
+  "Starlyn Contests Widget": "Виджет Starlyn Contests",
+  "Reputation Widget": "Виджет репутации",
+  "Shard Traps Widget": "Виджет ловушек для осколков",
+  "Stoneworm Cooldown Widget": "Виджет перезарядки Stoneworm",
+  "Temple Widget": "Виджет храма",
+  "Accessory Bag Widget": "Виджет сумки аксессуаров",
+  "▶ Accessory Bag Widget (EDITING)": "▶ Виджет сумки аксессуаров (ПРАВКА)",
+  "Frozen Corpses Widget": "Виджет Frozen Corpses",
+  "▶ Frozen Corpses Widget (EDITING)": "▶ Виджет Frozen Corpses (ПРАВКА)",
+  "Frozen Corpses Widget Preview": "Превью виджета Frozen Corpses",
+  "Catacombs Widget": "Виджет Catacombs",
+  "▶ Catacombs Widget (EDITING)": "▶ Виджет Catacombs (ПРАВКА)",
+  "Crystals Widget": "Виджет кристаллов",
+  "▶ Crystals Widget (EDITING)": "▶ Виджет кристаллов (ПРАВКА)",
+  "Crystals Widget Preview": "Превью виджета кристаллов",
+  "Powder Widget": "Виджет порошка",
+  "▶ Powder Widget (EDITING)": "▶ Виджет порошка (ПРАВКА)",
+  "Powder Widget Preview": "Превью виджета порошка",
+  "Pickaxe Ability Widget": "Виджет способности кирки",
+  "▶ Pickaxe Ability Widget (EDITING)": "▶ Виджет способности кирки (ПРАВКА)",
+  "Pickaxe Ability Widget Preview": "Превью виджета способности кирки",
+  "Commissions Widget": "Виджет поручений",
+  "▶ Commissions Widget (EDITING)": "▶ Виджет поручений (ПРАВКА)",
+  "Commissions Widget Preview": "Превью виджета поручений",
+  "Bestiary Widget": "Виджет бестиария",
+  "▶ Bestiary Widget (EDITING)": "▶ Виджет бестиария (ПРАВКА)",
+  "Bestiary Widget Preview": "Превью виджета бестиария",
+  "Collections Widget": "Виджет коллекций",
+  "▶ Collections Widget (EDITING)": "▶ Виджет коллекций (ПРАВКА)",
+  "Collections Widget Preview": "Превью виджета коллекций",
+  "Composter Widget": "Виджет компостера",
+  "▶ Composter Widget (EDITING)": "▶ Виджет компостера (ПРАВКА)",
+  "Crop Milestones Widget": "Виджет вех культур",
+  "▶ Crop Milestones Widget (EDITING)": "▶ Виджет вех культур (ПРАВКА)",
+  "Crop Milestones Widget Preview": "Превью виджета вех культур",
+  "▶ Daily Quests Widget (EDITING)": "▶ Виджет ежедневных заданий (ПРАВКА)",
+  "Daily Quests Widget Preview": "Превью виджета ежедневных заданий",
+  "Effects Widget": "Виджет эффектов",
+  "▶ Effects Widget (EDITING)": "▶ Виджет эффектов (ПРАВКА)",
+  "Effects Widget Preview": "Превью виджета эффектов",
+  "Election Widget": "Виджет выборов",
+  "▶ Election Widget (EDITING)": "▶ Виджет выборов (ПРАВКА)",
+  "Essence Widget": "Виджет эссенции",
+  "▶ Essence Widget (EDITING)": "▶ Виджет эссенции (ПРАВКА)",
+  "Essence Widget Preview": "Превью виджета эссенции",
+  "Events Widget": "Виджет событий",
+  "▶ Events Widget (EDITING)": "▶ Виджет событий (ПРАВКА)",
+  "Events Widget Preview": "Превью виджета событий",
+  "Fire Sales Widget": "Виджет Fire Sales",
+  "▶ Fire Sales Widget (EDITING)": "▶ Виджет Fire Sales (ПРАВКА)",
+  "Forge Widget": "Виджет Forge",
+  "▶ Forge Widget (EDITING)": "▶ Виджет Forge (ПРАВКА)",
+  "Forge Widget Preview": "Превью виджета Forge",
+  "General Info Widget": "Виджет общих сведений",
+  "▶ General Info Widget (LOCKED)": "▶ Виджет общих сведений (ЗАКРЕПЛЁН)",
+  "General Info Widget Preview": "Превью виджета общих сведений",
+  "Jacob's Contest Widget": "Виджет Jacob's Contest",
+  "Jacob's Contest Widget Preview": "Превью виджета Jacob's Contest",
+  "Minions Widget": "Виджет миньонов",
+  "▶ Pest Traps Widget (EDITING)": "▶ Виджет Pest Traps (ПРАВКА)",
+  "Pests Widget": "Виджет Pests",
+  "▶ Pests Widget (EDITING)": "▶ Виджет Pests (ПРАВКА)",
+  "Pet Widget": "Виджет питомца",
+  "▶ Pet Widget (EDITING)": "▶ Виджет питомца (ПРАВКА)",
+  "Pet Widget Preview": "Превью виджета питомца",
+  "▶ Pity Widget (EDITING)": "▶ Виджет Pity (ПРАВКА)",
+  "Pity Widget Preview": "Превью виджета Pity",
+  "Profile Widget": "Виджет профиля",
+  "▶ Profile Widget (EDITING)": "▶ Виджет профиля (ПРАВКА)",
+  "Profile Widget Preview": "Превью виджета профиля",
+  "Skills Widget": "Виджет навыков",
+  "▶ Skills Widget (EDITING)": "▶ Виджет навыков (ПРАВКА)",
+  "Skills Widget Preview": "Превью виджета навыков",
+  "Slayer Widget": "Виджет истребителя",
+  "▶ Slayer Widget (EDITING)": "▶ Виджет истребителя (ПРАВКА)",
+  "Stats Widget": "Виджет характеристик",
+  "▶ Stats Widget (EDITING)": "▶ Виджет характеристик (ПРАВКА)",
+  "Stats Widget Preview": "Превью виджета характеристик",
+  "Timers Widget": "Виджет таймеров",
+  "▶ Timers Widget (EDITING)": "▶ Виджет таймеров (ПРАВКА)",
+  "Timers Widget Preview": "Превью виджета таймеров",
+  "Trackers Widget": "Виджет счётчиков",
+  "▶ Trackers Widget (EDITING)": "▶ Виджет счётчиков (ПРАВКА)",
+  "▶ Visitors Widget (EDITING)": "▶ Виджет посетителей (ПРАВКА)",
+  "Visitors Widget Preview": "Превью виджета посетителей",
+  "Mob Types: None!": "Типы мобов: нет!",
+  "Category: BOSS": "Категория: БОСС",
+  "Category: MINIBOSS": "Категория: МИНИБОСС",
+  "Applicable on: Melee Weapon": "§7Применимо к: §9оружие ближнего боя",
+  "Applicable on: Boots": "§7Применимо к: §9ботинки",
+  "Applicable on: Armor": "§7Применимо к: §9броня",
+  "Applicable on: Vacuum": "§7Применимо к: §9пылесосы",
+  "Applicable on: Fishing Rod, Melee": "§7Применимо к: §9удочки§7, §9ближнее",
+  "Applicable on: Leggings": "§7Применимо к: §9поножи",
+  "Applicable on: Mining Tools, Tools": "§7Применимо к: §9горные инструменты§7, §9инструменты",
+  "Applicable on: Helmet": "§7Применимо к: §9шлемы",
+  "Applicable on: Shears": "§7Применимо к: §9ножницы",
+  "Applicable on: Held Item, Precursor": "§7Применимо к: §9предмет в руке§7, §9Precursor",
+  "Applicable on: Bow": "§7Применимо к: §9луки",
+  "Applicable on: Aspect of the Jerry,": "§7Применимо к: §9Aspect of the Jerry§7,",
+  "Applicable on: Axe": "§7Применимо к: §9топоры",
+  "Applicable on: Equipment": "§7Применимо к: §9экипировка",
+  "Applicable on: Hoe": "§7Применимо к: §9мотыги",
+  "Applicable on: Chestplate": "§7Применимо к: §9нагрудники",
+  "Applicable on: Melee Weapon, Mining": "§7Применимо к: §9оружие ближнего боя§7, §9горные",
+  "Applicable on: Fishing": "§7Применимо к: §9рыболовные",
+  "Applicable on: Fishing Tools": "§7Применимо к: §9рыболовные инструменты",
+  "Applicable on: Bow, Longsword, Sword": "§7Применимо к: §9луки§7, §9длинные мечи§7, §9мечи",
+  "Applicable on: Axe, Hoe": "§7Применимо к: §9топоры§7, §9мотыги",
+  "Applicable on: Longsword, Sword": "§7Применимо к: §9длинные мечи§7, §9мечи",
+  "Applicable on: Mining Tools,": "§7Применимо к: §9горные инструменты§7,",
+  "Applicable on: Necklace": "§7Применимо к: §9ожерелья",
+  "Applicable on: Fishing Tools, Melee": "§7Применимо к: §9рыболовные инструменты§7, §9ближнее",
+  "Applicable on: Bow, Fishing Tools,": "§7Применимо к: §9луки§7, §9рыболовные инструменты§7,",
+  "Applicable on: Axe, Hoe, Mining Tools,": "§7Применимо к: §9топоры§7, §9мотыги§7, §9горные инструменты§7,",
+  "Applicable on: Bow, Fishing Rod, Melee": "§7Применимо к: §9луки§7, §9удочки§7, §9ближнее",
+  "Applicable on: Melee Weapon,": "§7Применимо к: §9оружие ближнего боя§7,",
+  "Applicable on: Axe, Hoe,": "§7Применимо к: §9топоры§7, §9мотыги§7,",
+  "Applicable on: Held Item,": "§7Применимо к: §9предмет в руке§7,",
+  "Applicable on: Tools": "§7Применимо к: §9инструменты",
+  "Applicable on: Axes, Fishing Rods,": "§7Применимо к: §9топоры§7, §9удочки§7,",
+  "Applicable on: Axe, Mining Tools,": "§7Применимо к: §9топоры§7, §9горные инструменты§7,",
+  "Applicable on: Carnival Mask, Helmet": "§7Применимо к: §9карнавальные маски§7, §9шлемы",
+  "- Axe": "§7- §fТопор",
+  "- Pickaxe": "§7- §fКирка",
+  "- Drill": "- Дрель",
+  "- Necklace": "§7- §fОжерелье",
+  "- Boots": "§7- §fБотинки",
+  "- Helmet": "§7- §fШлем",
+  "- Gloves": "§7- §fПерчатки",
+  "- Cloak": "§7- §fПлащ",
+  "- Bracelet": "§7- §fБраслет",
+  "- Belt": "§7- §fПояс",
+  "- Shovel": "§7- §fЛопата",
+  "- Shears": "- Ножницы",
+  "- Wand": "- Жезл",
+  "- Chestplate": "§7- §fНагрудник",
+  "- Leggings": "§7- §fПоножи",
+  "- Hoe": "§7- §fМотыга",
+  "- Tools": "- Инструменты",
+  "- Vacuum": "- Пылесос",
+  "- +{n} HOTM Exp": "- +{n} опыта HOTM",
+  "VI: Fishing,": "VI: рыбалка,",
+  "I: Enchantment Table": "I: стол зачарований",
+  "I-V: Enchantment Table,": "I-V: стол зачарований,",
+  "I: Community Shop": "I: магазин сообщества",
+  "I-V: Dungeons": "I-V: подземелья",
+  "IV: Experiments": "IV: эксперименты",
+  "I-IV: Enchantment Table,": "I-IV: стол зачарований,",
+  "VI: Dungeon,": "VI: подземелье,",
+  "I-III: Enchantment Table,": "I-III: стол зачарований,",
+  "I-V: Fishing": "I-V: рыбалка",
+  "V: Experiments": "V: эксперименты",
+  "I: Fishing": "I: рыбалка",
+  "I-V: Dungeon": "I-V: подземелье",
+  "I-II: Enchantment Table,": "I-II: стол зачарований,",
+  "VII: Experiments": "VII: эксперименты",
+  "VI: Fishing": "VI: рыбалка",
+  "I: Tree Gifts": "I: Tree Gifts",
+  "I: Enchantment Table,": "I: стол зачарований,",
+  "I-V: Enchantment Table": "I-V: стол зачарований",
+  "VI: Fishing, Bazaar": "VI: рыбалка, Bazaar",
+  "VI: Experiments": "VI: эксперименты",
+  "I: Dungeons": "I: подземелья",
+  "IV: Dungeon": "IV: подземелье",
+  "III-V: Fishing": "III-V: рыбалка",
+  "I-III: Enchantment Table": "I-III: стол зачарований",
+  "IV-V: Experiments": "IV-V: эксперименты",
+  "I-V: Experiments": "I-V: эксперименты",
+  "I: Crafting": "I: крафт",
+  "VI-VII: Experiments,": "VI-VII: эксперименты,",
+  "VII: Experiments,": "VII: эксперименты,",
+  "IV: Experiments,": "IV: эксперименты,",
+  "VI: Dungeon": "VI: подземелье",
+  "X: Dungeon": "X: подземелье",
+  "VIII: Dungeon": "VIII: подземелье",
+  "I: Crafting Recipe": "I: рецепт крафта",
+  "VI: Experiments,": "VI: эксперименты,",
+  "VI: Dungeons,": "VI: подземелья,",
+  "VI-X: Dungeon": "VI-X: подземелье",
+  "IX: Dungeon": "IX: подземелье",
+  "VII: Dungeons": "VII: подземелья",
+  "III: Fishing": "III: рыбалка",
+  "VII: Dungeon": "VII: подземелье",
+  "IV-V: Experiments, Bazaar": "IV-V: эксперименты, Bazaar",
+  "VI: Experiments, Bazaar": "VI: эксперименты, Bazaar",
+  "Capped at Tier {n}": "Предел — ступень {n}",
+  "Capped at {n} Defense": "Не больше {n} защиты",
+  "Capped at -{n}% health.": "Не больше -{n}% здоровья.",
+  "Capped at {n} Farming Fortune": "Не больше {n} Farming Fortune",
+  "Progress: DONE! ({n})": "Прогресс: ГОТОВО! ({n})",
+  "OVERCLOCK REQUIRED!": "ТРЕБУЕТСЯ РАЗГОН!",
+  "Highest slain tiers": "Высшие пройденные ступени",
+  "Completion.": "(до конца).",
+  "Reward: +{n} SkyBlock XP ✔": "Награда: +{n} SkyBlock XP ✔",
+  "Reward: +{n} SkyBlock XP": "Награда: +{n} SkyBlock XP",
+  "XP Reward: {n} Enchanting Exp": "Награда: {n} опыта зачарования",
+  "XP Reward: {n}k Enchanting Exp": "Награда: {n}k опыта зачарования",
+  "Blaze Rod Collection: {n}k": "Коллекция Blaze Rod: {n}k",
+  "XP Reward: {n}M Enchanting Exp": "Награда: {n}M опыта зачарования",
+  "Blaze Rod Collection: {n}M": "Коллекция Blaze Rod: {n}M",
+  "per note in longest chain!": "за каждую ноту самой длинной цепочки!",
+  "+{n} Mage Reputation": "+{n} репутации Mage",
+  "+{n} Barbarian Reputation": "+{n} репутации Barbarian",
+  "+{n} Commission Slot": "+{n} место для поручения",
+  "Increased EXP: +{n}% EXP": "Больше опыта: +{n}%",
+  "Clean Value: {n} Coins": "Ценность без улучшений: {n} монет",
+  "Clean Value: Unknown": "Ценность без улучшений: неизвестна",
+  "Value: {n} Coins": "Ценность: {n} монет",
+  "{n} Coins ✔": "{n} монет ✔",
+  "{n} Coins ✖": "{n} монет ✖",
+  "Total: Loading...": "Итого: загрузка...",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Value: +{n}": "Значение: +{n}",
+  "Time Between Actions: {n}s ➜ {n}s": "Время между действиями: {n} с ➜ {n} с",
+  "Max Storage: {n} ➜ {n}": "Макс. хранение: {n} ➜ {n}",
+  "Water: {n}/{n}k": "Вода: {n}/{n}k",
+  "Water: {n}/{n}": "Вода: {n}/{n}",
+  "Water: -{n}/{n}": "Вода: -{n}/{n}",
+  "Increases Yield by +{n}%": "Урожай: +{n}%",
+  "Decreases Yield by -{n}%": "Урожай: -{n}%",
+  "➤ Improved Harvest Boost": "➤ Улучшенный бонус урожая",
+  "➤ Improved Water Retain": "➤ Улучшенное удержание воды",
+  "➤ Improved XP Boost": "➤ Улучшенный бонус опыта",
+  "Stage: FULLY GROWN": "Стадия: ВЫРОСЛО",
+  "Next Stage: FULLY GROWN": "Следующая стадия: ВЫРОСЛО",
+  "Vacuum Bag: {n} Pests": "В мешке пылесоса: {n} Pests",
+  "Vacuum Bag: {n} Pest": "В мешке пылесоса: {n} Pest",
+  "Vacuum Bag: {n}  Pests": "В мешке пылесоса: {n}  Pests",
+  "Vacuum Bag: {n}  Pest": "В мешке пылесоса: {n}  Pest",
+  "Bonus Farming Fortune: {n}": "Бонус Farming Fortune: {n}",
+  "All Other Stats: -{n}%": "Остальные характеристики: -{n}%",
+  "Tuning Template Slot: {n}": "Слот шаблона настройки: {n}",
+  "Your Tuning Points: {n}": "Твои очки настройки: {n}",
+  "Currently: ENABLED": "Сейчас: ВКЛЮЧЕНО",
+  "Currently: DISABLED": "Сейчас: ОТКЛЮЧЕНО",
+  "Currently: ALWAYS ENABLED": "Сейчас: ВСЕГДА ВКЛЮЧЕНО",
+  "Bonus: +{n} Strength": "Бонус: +{n} силы",
+  "Bonus: +{n} & +{n}": "§7Бонус: §a+{n} §7и §f+{n}",
+  "Next Upgrade: +{n} & +{n} ({n}/{n})": "Следующее улучшение: +{n} и +{n} ({n}/{n})",
+  "Bonus: +{n}❈ & +{n}❂": "§7Бонус: §a+{n}❈ §7и §f+{n}❂",
+  "Next Upgrade: +{n}❈ & +{n}❂ ({n}/{n})": "Следующее улучшение: +{n}❈ и +{n}❂ ({n}/{n})",
+  "Bonus: +{n}%  Sweep": "Бонус: +{n}%  Sweep",
+  "Current Bonus: +{n} Health": "Текущий бонус: +{n} здоровья",
+  "Your Exp Level: {n}": "Твой уровень опыта: {n}",
+  "Level When Applied: {n}": "Уровень после наложения: {n}",
+  "When Applied:": "При наложении:",
+  "Starter Game Stage": "Стадия игры: новичок",
+  "Amateur Game Stage": "Стадия игры: любитель",
+  "Intermediate Game Stage": "Стадия игры: средний уровень",
+  "Skilled Game Stage": "Стадия игры: опытный",
+  "Expert Game Stage": "Стадия игры: эксперт",
+  "Professional Game Stage": "Стадия игры: профессионал",
+  "Master Game Stage": "Стадия игры: мастер",
+  "Game Stage": "Стадия игры",
+  "Year {n} Candidate": "Кандидат {n}-го года",
+  "Buy Order Setup": "Настройка заказа на покупку",
+  "Sell Offer Setup": "Настройка предложения о продаже",
+  "{n}st Spooky Festival": "{n}-й Spooky Festival",
+  "{n}st Season of Jerry": "{n}-й Season of Jerry",
+  "{n}st New Year Celebration": "{n}-е празднование Нового года",
+  "Active Event: {n}st Hoppity's Hunt": "Активное событие: {n}-я Hoppity's Hunt",
+  "Active Event: {n}st Harvest Feast": "Активное событие: {n}-й Harvest Feast",
+  "Active Event: {n}st Grand Feast": "Активное событие: {n}-й Grand Feast",
+  "Active Event: {n}st Carnival": "Активное событие: {n}-я Ярмарка",
+  "{n}nd Spooky Festival": "{n}-й Spooky Festival",
+  "{n}nd New Year Celebration": "{n}-е празднование Нового года",
+  "Active Event: {n}nd Hoppity's Hunt": "Активное событие: {n}-я Hoppity's Hunt",
+  "Active Event: {n}nd Harvest Feast": "Активное событие: {n}-й Harvest Feast",
+  "Active Event: {n}nd Grand Feast": "Активное событие: {n}-й Grand Feast",
+  "Active Event: {n}nd Carnival": "Активное событие: {n}-я Ярмарка",
+  "{n}rd Spooky Festival": "{n}-й Spooky Festival",
+  "{n}rd New Year Celebration": "{n}-е празднование Нового года",
+  "Active Event: {n}rd Hoppity's Hunt": "Активное событие: {n}-я Hoppity's Hunt",
+  "Active Event: {n}rd Harvest Feast": "Активное событие: {n}-й Harvest Feast",
+  "Active Event: {n}rd Grand Feast": "Активное событие: {n}-й Grand Feast",
+  "Active Event: {n}rd Carnival": "Активное событие: {n}-я Ярмарка",
+  "{n}th Season of Jerry": "{n}-й Season of Jerry",
+  "Active Event: {n}th Grand Feast": "Активное событие: {n}-й Grand Feast",
+  "Agatha's Contest": "Состязание Agatha",
+  "Miria's Contest": "Состязание Miria",
+  "Jacob's Contest": "Состязание Jacob",
+  "Out of Season": "Не сезон",
+  "January {n}": "Январь {n}",
+  "February {n}": "Февраль {n}",
+  "April {n}": "Апрель {n}",
+  "April {n}th, {n}": "{n} апреля {n}",
+  "May {n}": "Май {n}",
+  "May {n}th, {n}": "{n} мая {n}",
+  "May {n}th {n}": "{n} мая {n}",
+  "June {n}th, {n}": "{n} июня {n}",
+  "July {n}": "Июль {n}",
+  "August {n}": "Август {n}",
+  "September {n}": "Сентябрь {n}",
+  "September {n}th, {n}": "{n} сентября {n}",
+  "October {n}": "Октябрь {n}",
+  "October {n}st, {n}": "{n} октября {n}",
+  "November {n}": "Ноябрь {n}",
+  "November {n}st, {n}": "{n} ноября {n}",
+  "November {n}th {n}": "{n} ноября {n}",
+  "December {n}": "Декабрь {n}",
+  "December {n}st": "{n} декабря",
+  "December {n}st {n}ST GIFT": "{n} декабря, {n}-й подарок",
+  "December {n}st {n}ND GIFT": "{n} декабря, {n}-й подарок",
+  "December {n}st {n}RD GIFT": "{n} декабря, {n}-й подарок",
+  "December {n}nd": "{n} декабря",
+  "December {n}nd {n}ST GIFT": "{n} декабря, {n}-й подарок",
+  "December {n}nd {n}ND GIFT": "{n} декабря, {n}-й подарок",
+  "December {n}nd {n}RD GIFT": "{n} декабря, {n}-й подарок",
+  "December {n}rd": "{n} декабря",
+  "December {n}rd {n}ST GIFT": "{n} декабря, {n}-й подарок",
+  "December {n}rd {n}ND GIFT": "{n} декабря, {n}-й подарок",
+  "December {n}rd {n}RD GIFT": "{n} декабря, {n}-й подарок",
+  "December {n}th, {n}": "{n} декабря {n}",
+  "December {n}th": "{n} декабря",
+  "December {n}th {n}ST GIFT": "{n} декабря, {n}-й подарок",
+  "December {n}th {n}ND GIFT": "{n} декабря, {n}-й подарок",
+  "December {n}th {n}RD GIFT": "{n} декабря, {n}-й подарок",
+  "Edition #{n}": "Издание №{n}",
+  "Jade ✔ Placed": "Jade ✔ вставлен",
+  "Jade ✖ Not Placed": "Jade ✖ не вставлен",
+  "Jade ✖ Not Found": "Jade ✖ не найден",
+  "Amber ✖ Not Placed": "Amber ✖ не вставлен",
+  "Amber ✖ Not Found": "Amber ✖ не найден",
+  "Topaz ✖ Not Placed": "Topaz ✖ не вставлен",
+  "Topaz ✖ Not Found": "Topaz ✖ не найден",
+  "Sapphire ✔ Placed": "Sapphire ✔ вставлен",
+  "Sapphire ✖ Not Placed": "Sapphire ✖ не вставлен",
+  "Sapphire ✖ Not Found": "Sapphire ✖ не найден",
+  "Amethyst ✔ Placed": "Amethyst ✔ вставлен",
+  "Amethyst ✖ Not Placed": "Amethyst ✖ не вставлен",
+  "Amethyst ✖ Not Found": "Amethyst ✖ не найден",
+  "Jasper ✔ Placed": "Jasper ✔ вставлен",
+  "Jasper ✖ Not Placed": "Jasper ✖ не вставлен",
+  "Ruby ✔ Placed": "Ruby ✔ вставлен",
+  "Ruby ✖ Not Placed": "Ruby ✖ не вставлен",
+  "Opal ✔ Placed": "Opal ✔ вставлен",
+  "Opal ✖ Not Placed": "Opal ✖ не вставлен",
+  "Opal ✖ Not Found": "Opal ✖ не найден",
+  "Aquamarine ✔ Placed": "Aquamarine ✔ вставлен",
+  "Aquamarine ✖ Not Placed": "Aquamarine ✖ не вставлен",
+  "Aquamarine ✖ Not Found": "Aquamarine ✖ не найден",
+  "Citrine ✔ Placed": "Citrine ✔ вставлен",
+  "Citrine ✖ Not Placed": "Citrine ✖ не вставлен",
+  "Citrine ✖ Not Found": "Citrine ✖ не найден",
+  "Onyx ✔ Placed": "Onyx ✔ вставлен",
+  "Onyx ✖ Not Placed": "Onyx ✖ не вставлен",
+  "Onyx ✖ Not Found": "Onyx ✖ не найден",
+  "Peridot ✔ Placed": "Peridot ✔ вставлен",
+  "Peridot ✖ Not Placed": "Peridot ✖ не вставлен",
+  "Peridot ✖ Not Found": "Peridot ✖ не найден",
+  "Ruby ✖ Not Found": "Ruby ✖ не найден",
+  "Jasper ✖ Not Found": "Jasper ✖ не найден",
+  "Treasure Fish Family": "Семья сокровищных рыб",
+  "Crustacean Family": "Семья ракообразных",
+  "Bug and Cave Dweller Family": "Семья насекомых и пещерных жителей",
+  "Eel and Amphibian Family": "Семья угрей и земноводных",
+  "Reptile, Scaled, and Serpent Family": "Семья рептилий, чешуйчатых и змей",
+  "Frog Family": "Семья лягушек",
+  "Reptile and Scaled Family": "Семья рептилий и чешуйчатых",
+  "Dinosaur Family": "Семья динозавров",
+  "Crustacean, Bug, and Trash Lover Family": "Семья ракообразных, насекомых и любителей мусора",
+  "Stakes: Supreme": "Ставки: наивысшие",
+  "Stakes: Beginner": "Ставки: начальные",
+  "Highest series: {n} numbers": "Лучшая серия чисел: {n}",
+  "Highest series: {n} number": "Лучшая серия чисел: {n}",
+  "Colors on board: {n}": "Цветов на доске: {n}",
+  "Drop Count: x{n}-{n}": "Количество: x{n}-{n}",
+  "Dungeon Size: Small": "Размер подземелья: малый",
+  "Dungeon Size: Medium": "Размер подземелья: средний",
+  "Dungeon Size: Large": "Размер подземелья: большой",
+  "Ongoing Session: Free": "Идёт тренировка: бесплатная",
+  "Ongoing Session: Light": "Идёт тренировка: Light",
+  "Ongoing Session: Moderate": "Идёт тренировка: Moderate",
+  "Ongoing Session: Expert": "Идёт тренировка: Expert",
+  "Option: Reach Level {n}": "Вариант: до уровня {n}",
+  "EXP Per Day: {n}": "Опыта в день: {n}",
+  "Autopet Rule #{n}": "Правило Autopet №{n}",
+  "THIS ACTION IS PERMANENT": "ЭТО ДЕЙСТВИЕ НЕОБРАТИМО",
+  "Collections Maxed Out: {n}%": "Коллекций на максимуме: {n}%",
+  "Found: {n}/{n} Soul Pieces": "Найдено: {n}/{n} Soul Pieces",
+  "Summoning Eyes Contributed: {n}": "Вложено Summoning Eyes: {n}",
+  "Your Green Candy: {n}": "Твои Green Candy: {n}",
+  "Your Purple Candy: {n}": "Твои Purple Candy: {n}",
+  "Vote: ✖ Not Yet": "Голос: ✖ ещё нет",
+  "#{n} out of {n} players": "#{n} из {n} игроков",
+  "Dyed": "Окрашено",
+  "Event": "Событие",
+  "✯ Extra Event": "✯ Внеплановое событие",
+  "Sort: Recently Created": "Сортировка: сначала новые",
+  "Combat Level Required: {n}": "Нужный уровень Combat: {n}",
+  "Permanent: +{n} Rift Time": "Навсегда: +{n} Rift Time",
+  "Absorb Logs Chopped: {n} / {n}k": "Срублено брёвен для Absorb: {n} / {n}k",
+  "Absorb Logs Chopped: {n} / {n}M": "Срублено брёвен для Absorb: {n} / {n}M",
+  "Absorb Logs Chopped: {n} / {n}": "Срублено брёвен для Absorb: {n} / {n}",
+  "Hecatombs S Runs: {n} / {n}": "Забегов на S для Hecatomb: {n} / {n}",
+  "How to Catch": "Как поймать",
+  "Original": "Оригинал",
+  "NPC Sell Price": "Цена продажи NPC",
+  "Personal Bank Item": "Предмет «Личный банк»",
+  "Key to Infested House Soul": "Ключ к душе Infested House",
+  "Passive": "Пассивка",
+  "Ability": "Способность",
+  "Stacked Healing Passive": "Пассивка Stacked Healing",
+  "Extra Infliction Passive": "Пассивка Extra Infliction",
+  "Defensive Strongman Passive": "Пассивка Defensive Strongman",
+  "Amount of Days": "Количество дней",
+  "Until Specific Level": "До нужного уровня",
+  "While breaking crops with your fist:": "Когда ломаешь культуры голыми руками:",
+  "Crops automatically replanted": "Культуры пересаживаются автоматически",
+  "Grants x{n}  Overbloom": "Даёт x{n}  Overbloom",
+  "Grants x{n} Overbloom": "Даёт x{n} Overbloom",
+  "Grants {n}x☀ Overbloom": "Даёт {n}x☀ Overbloom",
+  "Capped at {n}☘ Farming Fortune": "Не больше {n}☘ Farming Fortune",
+  "Your Other Crystals": "Остальные твои кристаллы",
+  "Chocobits currently in the pool:": "Chocobits сейчас в пуле:",
+  "Chocobits released this season: {n}": "Chocobits выпущено в этом сезоне: {n}",
+  "Easter": "Пасха",
+  "Halloween": "Хэллоуин",
+  "Ultimate": "Абсолютный",
+  "▶ Ultimate": "▶ Абсолютный",
+  "Silver medal": "Серебряная медаль",
+  "Gold medal": "Золотая медаль",
+  "Bronze medal": "Бронзовая медаль",
+  "Silver medal x{n}": "Серебряная медаль x{n}",
+  "Gold medal x{n}": "Золотая медаль x{n}",
+  "Bronze medal x{n}": "Бронзовая медаль x{n}",
+  "Current Mode: Forward": "Текущий режим: Вперёд",
+  "Current Mode: Facing": "Текущий режим: По взгляду",
+  "Stalker": "Преследователь",
+  "Lava Kraken": "Лавовый кракен",
+  "Shaman Necromancer": "Некромант-шаман",
+  "Professor": "Профессор",
+  "The Wither Lords": "Лорды-иссушители",
+  "Necromancer Lord": "Лорд некромантов",
+  "New Necromancer": "Новичок-некромант",
+  "At {n}% HP": "При {n}% здоровья",
+  "Starting at {n}% HP": "Начиная с {n}% здоровья",
+  "Cost to Apply:": "Стоимость применения:",
+  "Cost to Remove": "Стоимость снятия",
+  "Cost to Select": "Стоимость выбора",
+  "{n} Coin": "{n} монета",
+  "Opal ✔ Found": "Opal ✔ найден",
+  "Onyx ✔ Found": "Onyx ✔ найден",
+  "Peridot ✔ Found": "Peridot ✔ найден",
+  "Sapphire ✔ Found": "Sapphire ✔ найден",
+  "Amethyst ✔ Found": "Amethyst ✔ найден",
+  "Topaz ✔ Found": "Topaz ✔ найден",
+  "Amber ✔ Found": "Amber ✔ найден",
+  "Jade ✔ Found": "Jade ✔ найден",
+  "Aquamarine ✔ Found": "Aquamarine ✔ найден",
+  "Citrine ✔ Found": "Citrine ✔ найден",
+  "Found in the Blazing Volcano.": "Водится в Blazing Volcano.",
+  "Found in the Burning Desert.": "Водится в Burning Desert.",
+  "Found in the Mystic Marsh.": "Водится в Mystic Marsh.",
+  "Caught with Obfuscated {n} Bait.": "Ловится на Obfuscated {n} Bait.",
+  "Found in the Stronghold.": "Водится в Stronghold.",
+  "Found in the Dojo.": "Водится в Dojo.",
+  "Caught in Wormholes on the  Lotus Atoll.": "Ловится в Wormholes на  Lotus Atoll.",
+  "Caught in Wormholes on the Lotus Atoll.": "Ловится в Wormholes на Lotus Atoll.",
+  "Found in the Lotus Eater's Cave.": "Водится в Lotus Eater's Cave.",
+  "Found in the Lotus Highlands.": "Водится в Lotus Highlands.",
+  "Found in the  Stronghold.": "Водится в  Stronghold.",
+  "Found in the  Blazing Volcano.": "Водится в  Blazing Volcano.",
+  "Found in the  Mystic Marsh.": "Водится в  Mystic Marsh.",
+  "Found in the  Lotus Highlands.": "Водится в  Lotus Highlands.",
+  "Found in the  Lotus Eater's Cave.": "Водится в  Lotus Eater's Cave.",
+  "Gear Score: {n} ({n})": "Оценка снаряжения: {n} ({n})",
+  "You have: {n} SkyBlock Gems": "У тебя есть: {n} SkyBlock Gems",
+  "You have: {n} Magical Power": "У тебя есть: {n} Magical Power",
+  "You have: {n} extra page": "У тебя есть: {n} доп. страница",
+  "You have: {n} extra pages": "У тебя есть: доп. страниц — {n}",
+  "You have: {n} extra slots": "У тебя есть: доп. ячеек — {n}",
+  "At {n} Magical Power:": "При {n} Magical Power:",
+  "Click the PORTAL FRAME ABOVE to": "Нажми на РАМКУ ПОРТАЛА ВЫШЕ, чтобы",
+  "combine.": "объединить.",
+  "Status: ACTIVE {n}h{n}m{n}s": "Статус: АКТИВНО {n} ч {n} м {n} с",
+  "Status: ACTIVE {n}s": "Статус: АКТИВНО {n} с",
+  "Status: ENABLED": "Статус: ВКЛЮЧЕНО",
+  "Status: CHARGING": "Статус: ЗАРЯЖАЕТСЯ",
+  "Stat has: {n} point": "У характеристики: {n} очко",
+  "{n}th Carnival": "{n}-я Ярмарка",
+  "{n}st Carnival": "{n}-я Ярмарка",
+  "{n}nd Carnival": "{n}-я Ярмарка",
+  "{n}rd Carnival": "{n}-я Ярмарка",
+  "Only appears during The Carnival Event": "Появляется только во время Ярмарки",
+  "Active Event: {n}th Carnival": "Активное событие: {n}-я Ярмарка",
+  "Pet skins change the look and": "Скин питомца меняет облик и",
+  "particle trail of your pet but only": "след частиц твоего питомца, но активным",
+  "one skin can be active at a time!": "может быть только один скин!",
+  "This skin can only be applied to": "Скин можно применить только к",
+  "pets.": "(питомцам).",
+  "Right-click on your summoned pet to": "ПКМ по призванному питомцу, чтобы",
+  "apply this skin!": "применить этот скин!",
+  "give it this item!": "дать ему этот предмет!",
+  "Item skins give your gear a fresh": "Скин предмета придаёт снаряжению",
+  "new look! Apply them just like an": "свежий вид! Применяется как книга",
+  "enchant book using the anvil.": "зачарований — на наковальне.",
+  "You can only have {n} Ultimate": "На предмет можно наложить только {n}",
+  "Enchantment on an item!": "абсолютное зачарование!",
+  "Retains watering status of adjacent": "Удерживает воду у соседних",
+  "Reduces watering status of nearby": "Снижает полив у ближайших",
+  "Increases Farming XP of adjacent": "Повышает опыт фермерства от соседних",
+  "Reduces Farming XP of adjacent": "Снижает опыт фермерства от соседних",
+  "crops by +{n}%": "культур: +{n}%",
+  "crops by -{n}%": "культур: -{n}%",
+  "Harvested items additionally roll": "Урожай даёт ещё одну попытку",
+  "from an extra loot pool.": "на добычу из доп. набора.",
+  "Spreads other buffs and debuffs on": "Передаёт прочие усиления и ослабления",
+  "the current crop to adjacent crops.": "этой культуры соседним.",
+  "This crop's effects are locked to": "Эффекты этой культуры остались такими,",
+  "what they were when it first became": "какими были, когда её впервые стало",
+  "harvestable.": "можно собрать.",
+  "Shows what effects adjacent crops": "Показывает, какие эффекты соседние",
+  "apply to this crop.": "культуры дают этой.",
+  "Shows what effects this crop applies": "Показывает, какие эффекты эта культура",
+  "✔ Talk to Ryan to upgrade your": "✔ Поговори с Ryan, чтобы улучшить свой",
+  "✖ Talk to Ryan to upgrade your": "✖ Поговори с Ryan, чтобы улучшить свой",
+  "Increases  Mining Speed with part": "Повышает  Mining Speed при",
+  "Increases ⸕ Mining Speed with part": "Повышает ⸕ Mining Speed при",
+  "Increases fuel capacity with part": "Повышает запас топлива при",
+  "Applies a passive upgrade with part": "Даёт пассивное улучшение при",
+  "installed.": "установленной детали.",
+  "Grants +{n} Defense towards Sea": "Даёт +{n} защиты против морских",
+  "Grants +{n} Defense against Sea": "Даёт +{n} защиты против морских",
+  "Grants +{n} Magic Find on Lava Sea": "Даёт +{n} Magic Find с лавовых морских",
+  "Take {n}% less damage from Sea": "Получаешь на {n}% меньше урона от морских",
+  "Deal {n}➜{n}% more damage to Sea": "Наносишь на {n}➜{n}% больше урона против морских",
+  "Creatures.": "существ.",
+  "Earn +{n}% Gemstone Powder from all": "Даёт +{n}% Gemstone Powder из всех",
+  "Gain +{n}% Gemstone Powder from all": "Даёт +{n}% Gemstone Powder из всех",
+  "Earn {n}➜+{n}% XP Orbs from all": "Даёт {n}➜+{n}% сфер опыта из всех",
+  "Grants +{n}% ᠅ Mithril Powder from all": "Даёт +{n}% ᠅ Mithril Powder из всех",
+  "sources.": "источников.",
+  "+{n} Farming XP": "+{n} опыта фермерства",
+  "+{n}k Farming XP": "+{n}k опыта фермерства",
+  "+{n}M Farming XP": "+{n}M опыта фермерства",
+  "+{n} Mining XP": "+{n} опыта добычи",
+  "+{n}k Mining XP": "+{n}k опыта добычи",
+  "+{n}M Mining XP": "+{n}M опыта добычи",
+  "+{n} Combat XP": "+{n} опыта Combat",
+  "+{n}k Combat XP": "+{n}k опыта Combat",
+  "+{n}M Combat XP": "+{n}M опыта Combat",
+  "+{n} Foraging XP": "+{n} опыта лесоруба",
+  "+{n}k Foraging XP": "+{n}k опыта лесоруба",
+  "+{n}M Foraging XP": "+{n}M опыта лесоруба",
+  "+{n} Fishing XP": "+{n} опыта рыбалки",
+  "+{n}k Fishing XP": "+{n}k опыта рыбалки",
+  "+{n}M Fishing XP": "+{n}M опыта рыбалки",
+  "+{n} Enchanting XP": "+{n} опыта зачарования",
+  "+{n}k Enchanting XP": "+{n}k опыта зачарования",
+  "+{n}M Enchanting XP": "+{n}M опыта зачарования",
+  "+{n} Alchemy XP": "+{n} опыта алхимии",
+  "+{n}k Alchemy XP": "+{n}k опыта алхимии",
+  "+{n}M Alchemy XP": "+{n}M опыта алхимии",
+  "+{n} Taming XP": "+{n} опыта приручения",
+  "+{n}k Taming XP": "+{n}k опыта приручения",
+  "+{n}M Taming XP": "+{n}M опыта приручения",
+  "+{n} Carpentry XP": "+{n} опыта Carpentry",
+  "+{n}k Carpentry XP": "+{n}k опыта Carpentry",
+  "+{n}M Carpentry XP": "+{n}M опыта Carpentry",
+  "+{n} Runecrafting XP": "+{n} опыта Runecrafting",
+  "+{n}k Runecrafting XP": "+{n}k опыта Runecrafting",
+  "+{n}M Runecrafting XP": "+{n}M опыта Runecrafting",
+  "+{n} Social XP": "+{n} опыта Social",
+  "+{n}k Social XP": "+{n}k опыта Social",
+  "+{n}M Social XP": "+{n}M опыта Social",
+  "+{n} Hunting XP": "+{n} опыта охоты",
+  "+{n}k Hunting XP": "+{n}k опыта охоты",
+  "+{n}M Hunting XP": "+{n}M опыта охоты",
+  "+{n} Catacombs XP": "+{n} опыта Catacombs",
+  "+{n}k Catacombs XP": "+{n}k опыта Catacombs",
+  "+{n}M Catacombs XP": "+{n}M опыта Catacombs",
+  "Progress to Level {n}:": "§7Прогресс до уровня {n}:",
+  "Your base limit: ✌ {n} guest": "§7Твой базовый предел: §a✌ {n} гость",
+  "Your base limit: ✌ {n} guests": "§7Твой базовый предел гостей: §a✌ {n}",
+  "Edition {n}": "Издание {n}",
+  "Limit on this island: {n} guest": "Предел на этом острове: {n} гость",
+  "You don't have enough Gemstone": "Не хватает Gemstone",
+  "You don't have enough Glacite": "Не хватает Glacite",
+  "You don't have enough Desert": "Не хватает Desert",
+  "You don't have enough Forest": "Не хватает Forest",
+  "Left-click to claim into inventory!": "ЛКМ — забрать в инвентарь",
+  "Shift Left-click to claim into Sacks!": "Shift+ЛКМ — забрать в мешки",
+  "Right-click for options!": "ПКМ — настройки",
+  "Right-click for more trading options!": "ПКМ — больше вариантов обмена",
+  "Right-click to preview!": "ПКМ — предпросмотр",
+  "Right Click to preview!": "ПКМ — предпросмотр",
+  "At {n}% HP and {n}% HP": "При {n}% и {n}% здоровья",
+  "Last Seen: a few seconds ago": "Был в сети: несколько секунд назад",
+  "Last Seen: about {n} seconds ago": "Был в сети: около {n} с назад",
+  "Click to report this player.": "Нажми, чтобы пожаловаться на игрока",
+  "Show all pets": "Показывать всех питомцев",
+  "Never Visited": "Не посещено ни разу",
+  "Alphabetical": "По алфавиту",
+  "Not Made": "Не приготовлено",
+  "Fishing Level Requirement": "Требование к уровню рыбалки",
+  "Enabled/Disabled": "Включено/Выключено",
+  "God Potion Effects": "Эффекты God Potion",
+  "Non-God Potion Effects": "Эффекты не от God Potion",
+  "Completed Quest But Not Added": "Задание выполнено, но не добавлено",
+  "Stop after failed quest": "Остановиться после проваленного задания",
+  "Do Not Disturb First": "Сначала «Не беспокоить»",
+  "Show all Eagle Pets": "Показывать всех питомцев Eagle",
+  "Hide all Eagle Pets": "Скрыть всех питомцев Eagle",
+  "Only your Eagle Pet": "Только твой питомец Eagle",
+  "Bows": "Луки",
+  "Boots": "Ботинки",
+  "Chestplates": "Нагрудники",
+  "Hoes": "Мотыги",
+  "Throwing Axe": "Метательный топор",
+  "Grants +{n}⛃ Treasure Chance while": "Даёт +{n}⛃ Шанса сокровищ под",
+  "Sea Frogs can only be found": "Морских лягушек можно найти только под",
+  "{n} Sweep needed to cut {n} Log": "{n} Sweep нужно, чтобы срубить {n} бревно",
+  "{n} Sweep needed to cut {n} Logs": "{n} Sweep нужно, чтобы срубить {n} брёвен",
+  "+{n} Sweep per log until {n} Logs": "+{n} Sweep за бревно до {n} брёвен",
+  "+{n} Sweep per log until {n} Logs (MAX!)": "+{n} Sweep за бревно до {n} брёвен (МАКС.!)",
+  "Grants +{n}  Speed.": "§7Даёт §f+{n}  к скорости§7.",
+  "Grants +{n} Attack Speed.": "§7Даёт §e+{n} к скорости атаки§7.",
+  "Grants +{n}  Health.": "§7Даёт §c+{n}  к здоровью§7.",
+  "Grants +{n}  Defense.": "§7Даёт §a+{n}  к защите§7.",
+  "Grants +{n} Health Regen.": "§7Даёт §c+{n} к восстановлению здоровья§7.",
+  "Grants +{n} Crit Chance.": "§7Даёт §9+{n} к шансу крита§7.",
+  "Grants +{n} Health and +{n} Defense.": "§7Даёт §c+{n} к здоровью§7 и §a+{n} к защите§7.",
+  "Grants +{n} Intelligence.": "§7Даёт §b+{n} к интеллекту§7.",
+  "Grants +{n} Attack Speed Cap.": "§7Даёт §e+{n} к пределу скорости атаки§7.",
+  "Grants +{n} True Defense.": "§7Даёт §f+{n} к истинной защите§7.",
+  "Grants +{n} Crit Damage.": "§7Даёт §9+{n} к урону крита§7.",
+  "Grants +{n} Speed Cap.": "§7Даёт §f+{n} к пределу скорости§7.",
+  "Grants +{n} Defense.": "§7Даёт §a+{n} к защите§7.",
+  "Grants +{n}  True Defense.": "§7Даёт §f+{n}  к истинной защите§7.",
+  "Grants +{n}  Intelligence.": "§7Даёт §b+{n}  к интеллекту§7.",
+  "Grants +{n}  Strength.": "§7Даёт §c+{n}  к силе§7.",
+  "Grants {n}→+{n}  Speed.": "§7Даёт §f{n}→+{n}  к скорости§7.",
+  "Grants {n}→+{n}  Strength.": "§7Даёт §c{n}→+{n}  к силе§7.",
+  "Grants +{n}  Attack Speed.": "§7Даёт §e+{n}  к скорости атаки§7.",
+  "Grants +{n}✎ Intelligence.": "§7Даёт §b+{n}✎ к интеллекту§7.",
+  "Grants +{n} ❤ Health.": "§7Даёт §c+{n} ❤ к здоровью§7.",
+  "Grants +{n} ❈ Defense.": "§7Даёт §a+{n} ❈ к защите§7.",
+  "Gain +{n}❂ True Defense.": "§7Даёт §f+{n}❂ к истинной защите§7.",
+  "Grants +{n} ✦ Speed.": "§7Даёт §f+{n} ✦ к скорости§7.",
+  "Grants +{n}❈ Defense.": "§7Даёт §a+{n}❈ к защите§7.",
+  "Grants +{n} ❣ Health Regen.": "§7Даёт §c+{n} ❣ к восстановлению здоровья§7.",
+  "Grants +{n}☠ Crit Damage.": "§7Даёт §9+{n}☠ к урону крита§7.",
+  "Grants +{n}❣ Health Regen.": "§7Даёт §c+{n}❣ к восстановлению здоровья§7.",
+  "Grants +{n} ❁ Strength.": "§7Даёт §c+{n} ❁ к силе§7.",
+  "Grants +{n} ✎ Intelligence.": "§7Даёт §b+{n} ✎ к интеллекту§7.",
+  "Grants +{n}✦ Speed Cap.": "§7Даёт §f+{n}✦ к пределу скорости§7.",
+  "Grants +{n}  Health Regen.": "§7Даёт §c+{n}  к восстановлению здоровья§7.",
+  "Grants {n}→+{n}  Attack Speed.": "§7Даёт §e{n}→+{n}  к скорости атаки§7.",
+  "Grants +{n}❂ True Defense.": "§7Даёт §f+{n}❂ к истинной защите§7.",
+  "Grants +{n}%  Defense.": "§7Даёт §a+{n}%  к защите§7.",
+  "Grants {n}→+{n}  Health Regen.": "§7Даёт §c{n}→+{n}  к восстановлению здоровья§7.",
+  "Grants +{n} ➡ {n} Speed Cap.": "§7Даёт §f+{n} ➡ {n} к пределу скорости§7.",
+  "Grants +{n}%  Intelligence.": "§7Даёт §b+{n}%  к интеллекту§7.",
+  "Grants +{n}➡{n} Speed Cap.": "§7Даёт §f+{n}➡{n} к пределу скорости§7.",
+  "Grants +{n} → {n} Speed Cap.": "§7Даёт §f+{n} → {n} к пределу скорости§7.",
+  "Grants +{n} Max Speed Cap.": "§7Даёт §f+{n} к пределу максимальной скорости§7.",
+  "Kill Ghasts to accumulate  Defense.": "§7Убивай гастов, чтобы накопить §a защиту§7.",
+  "Requires a Class at Level {n}!": "Нужен класс уровня {n}!",
+  "Necklace: None": "Ожерелье: нет",
+  "Cloak: None": "Плащ: нет",
+  "Belt: None": "Пояс: нет",
+  "Gloves/Bracelet: None": "Перчатки/Браслет: нет",
+  "Helmet: None": "Шлем: нет",
+  "Chestplate: None": "Нагрудник: нет",
+  "Leggings: None": "Поножи: нет",
+  "Boots: None": "Ботинки: нет",
+  "Selected: None": "Выбрано: ничего",
+  "Your Allowance: None": "Твой лимит: нет",
+  "Your Allowance: {n} coins": "Твой лимит: {n} монет",
+  "Most valuable drop doubled: None": "Самая ценная добыча удвоена: нет",
+  "Most valuable drop deleted: None": "Самая ценная добыча удалена: нет",
+  "Current Speed Cap: None": "Текущий предел скорости: нет",
+  "Selected Rarity: None": "Выбранная редкость: нет",
+  "Your current position: None": "Твоё текущее место: нет",
+  "Your current position: #{n}": "Твоё текущее место: №{n}",
+  "Your current bid: None": "Твоя текущая ставка: нет",
+  "Your current bid: {n} Coins": "Твоя текущая ставка: {n} монет",
+  "Results: None": "Результаты: нет",
+  "Note: None": "Заметка: нет",
+  "Note: None!": "Заметка: нет!",
+  "Age: Less than an hour": "Возраст: меньше часа",
+  "Level {n} Rewards:": "Награды за уровень {n}:",
+  "- Liquid: Water": "- Жидкость: вода",
+  "- Liquid: Lava": "- Жидкость: лава",
+  "- Island: Any Island": "- Остров: любой",
+  "+{n}% Hunting XP gain": "+{n}% к получению опыта охоты",
+  "Garden Visitors Served: {n}": "Обслужено посетителей Garden: {n}",
+  "Profile: Current!": "Профиль: текущий!",
+  "Access to /bank (Requires Cookie": "Доступ: /bank (нужен Cookie",
+  "Found in the endless maze of the Catacombs.": "Находится в бесконечном лабиринте Catacombs.",
+  "Redstone collection: {n} Slots": "За коллекцию Redstone: ячеек {n}",
+  "Adding: +{n} slots": "Добавляет ячеек: +{n}",
+  "Yogs Killed: {n}": "Убито Yog: {n}",
+  "Total Enchanting EXP: {n}": "Всего опыта зачарования: {n}",
+  "Taming Cap Increases": "Повышения предела приручения",
+  "Source: Fishing": "Источник: рыбалка",
+  "▶ Foraging Boosters": "▶ Усилители лесоруба",
+  "Instantly sell all Foraging Boosters": "Мгновенно продать все усилители лесоруба",
+  "Gain {n}❤ per Fishing level.": "§7Даёт §c{n}❤§7 за каждый уровень рыбалки.",
+  "Next Event: {n}st Election Booth Opens": "Следующее событие: открытие {n}-й Election Booth",
+  "Next Event: {n}nd Election Booth Opens": "Следующее событие: открытие {n}-й Election Booth",
+  "Next Event: {n}rd Election Booth Opens": "Следующее событие: открытие {n}-й Election Booth",
+  "Active Event: Traveling Zoo": "Активное событие: Бродячий зоопарк",
+  "You gain Farming XP.": "Ты получаешь опыт фермерства.",
+  "You gain Mining XP.": "Ты получаешь опыт добычи.",
+  "You gain Fishing XP.": "Ты получаешь опыт рыбалки.",
+  "You gain Foraging XP.": "Ты получаешь опыт лесоруба.",
+  "You gain Enchanting XP.": "Ты получаешь опыт зачарования.",
+  "You gain Alchemy XP.": "Ты получаешь опыт алхимии.",
+  "You gain Taming XP.": "Ты получаешь опыт приручения.",
+  "You gain Hunting XP.": "Ты получаешь опыт охоты.",
+  "View your Hunting Collections!": "Посмотреть свои коллекции охоты!",
+  "Traveling Zoo {n}d": "Бродячий зоопарк {n} д",
+  "Traveling Zoo {n}h": "Бродячий зоопарк {n} ч",
+  "Traveling Zoo {n}m": "Бродячий зоопарк {n} м",
+  "Traveling Zoo {n}m {n}s": "Бродячий зоопарк {n} м {n} с",
+  "Traveling Zoo {n}h {n}m": "Бродячий зоопарк {n} ч {n} м",
+  "Traveling Zoo {n}h {n}m {n}s": "Бродячий зоопарк {n} ч {n} м {n} с",
+  "Traveling Zoo {n}d {n}h": "Бродячий зоопарк {n} д {n} ч",
+  "✖ Reach Fishing Skill V. ({n}k/{n}k)": "✖ Достигни уровня рыбалки V. ({n}k/{n}k)",
+  "+{n} Farming Exp": "+{n} опыта фермерства",
+  "+{n}k Farming Exp": "+{n}k опыта фермерства",
+  "- +{n} Farming Exp": "- +{n} опыта фермерства",
+  "- +{n}k Farming Exp": "- +{n}k опыта фермерства",
+  "- Farming Level {n}": "- Уровень фермерства {n}",
+  "Requires Farming Level {n}": "Нужен уровень фермерства {n}",
+  "Total Farming EXP: {n}": "Всего опыта фермерства: {n}",
+  "+{n} Mining Exp": "+{n} опыта добычи",
+  "+{n}k Mining Exp": "+{n}k опыта добычи",
+  "- +{n} Mining Exp": "- +{n} опыта добычи",
+  "- +{n}k Mining Exp": "- +{n}k опыта добычи",
+  "- Mining Level {n}": "- Уровень добычи {n}",
+  "Requires Mining Level {n}": "Нужен уровень добычи {n}",
+  "Total Mining EXP: {n}": "Всего опыта добычи: {n}",
+  "+{n} Fishing Exp": "+{n} опыта рыбалки",
+  "+{n}k Fishing Exp": "+{n}k опыта рыбалки",
+  "- +{n} Fishing Exp": "- +{n} опыта рыбалки",
+  "- +{n}k Fishing Exp": "- +{n}k опыта рыбалки",
+  "- Fishing Level {n}": "- Уровень рыбалки {n}",
+  "Requires Fishing Level {n}": "Нужен уровень рыбалки {n}",
+  "Total Fishing EXP: {n}": "Всего опыта рыбалки: {n}",
+  "+{n} Foraging Exp": "+{n} опыта лесоруба",
+  "+{n}k Foraging Exp": "+{n}k опыта лесоруба",
+  "- +{n} Foraging Exp": "- +{n} опыта лесоруба",
+  "- +{n}k Foraging Exp": "- +{n}k опыта лесоруба",
+  "- Foraging Level {n}": "- Уровень лесоруба {n}",
+  "Requires Foraging Level {n}": "Нужен уровень лесоруба {n}",
+  "+{n} Enchanting Exp": "+{n} опыта зачарования",
+  "- +{n} Enchanting Exp": "- +{n} опыта зачарования",
+  "- +{n}k Enchanting Exp": "- +{n}k опыта зачарования",
+  "- Enchanting Level {n}": "- Уровень зачарования {n}",
+  "Requires Enchanting Level {n}": "Нужен уровень зачарования {n}",
+  "+{n} Alchemy Exp": "+{n} опыта алхимии",
+  "+{n}k Alchemy Exp": "+{n}k опыта алхимии",
+  "- +{n} Alchemy Exp": "- +{n} опыта алхимии",
+  "- +{n}k Alchemy Exp": "- +{n}k опыта алхимии",
+  "- Alchemy Level {n}": "- Уровень алхимии {n}",
+  "Requires Alchemy Level {n}": "Нужен уровень алхимии {n}",
+  "+{n} Taming Exp": "+{n} опыта приручения",
+  "+{n}k Taming Exp": "+{n}k опыта приручения",
+  "- +{n} Taming Exp": "- +{n} опыта приручения",
+  "- +{n}k Taming Exp": "- +{n}k опыта приручения",
+  "- Taming Level {n}": "- Уровень приручения {n}",
+  "Requires Taming Level {n}": "Нужен уровень приручения {n}",
+  "Total Taming EXP: {n}": "Всего опыта приручения: {n}",
+  "+{n} Hunting Exp": "+{n} опыта охоты",
+  "+{n}k Hunting Exp": "+{n}k опыта охоты",
+  "- +{n} Hunting Exp": "- +{n} опыта охоты",
+  "- +{n}k Hunting Exp": "- +{n}k опыта охоты",
+  "- Hunting Level {n}": "- Уровень охоты {n}",
+  "Requires Hunting Level {n}": "Нужен уровень охоты {n}",
+  "Total Hunting EXP: {n}": "Всего опыта охоты: {n}",
+  "+{n} Combat Exp": "+{n} опыта Combat",
+  "+{n}k Combat Exp": "+{n}k опыта Combat",
+  "- +{n} Combat Exp": "- +{n} опыта Combat",
+  "- +{n}k Combat Exp": "- +{n}k опыта Combat",
+  "- Combat Level {n}": "- Уровень Combat {n}",
+  "Requires Combat Level {n}": "Нужен уровень Combat {n}",
+  "Opened Chest: Wood": "Открыт сундук: деревянный",
+  "Opened Chest: Gold": "Открыт сундук: золотой",
+  "Opened Chest: Diamond": "Открыт сундук: алмазный",
+  "Opened Chest: Emerald": "Открыт сундук: изумрудный",
+  "Opened Chest: Obsidian": "Открыт сундук: обсидиановый",
+  "Opened Chest: Bedrock": "Открыт сундук: бедроковый",
+  "Max Rabbit Rarity: COMMON": "Макс. редкость кролика: ОБЫЧНЫЙ",
+  "Max Rabbit Rarity: EPIC": "Макс. редкость кролика: ЭПИЧЕСКИЙ",
+  "Max Rabbit Rarity: LEGENDARY": "Макс. редкость кролика: ЛЕГЕНДАРНЫЙ",
+  "Max Rabbit Rarity: MYTHIC": "Макс. редкость кролика: МИФИЧЕСКИЙ",
+  "Max Rabbit Rarity: DIVINE": "Макс. редкость кролика: БОЖЕСТВЕННЫЙ",
+  "Time Remaining: {n} days": "Осталось времени: {n} д",
+  "Time Remaining: {n} day": "Осталось времени: {n} д",
+  "Time Remaining: {n} hour": "Осталось времени: {n} ч",
+  "Time Remaining: {n} minutes": "Осталось времени: {n} м",
+  "Time Remaining: {n} minute": "Осталось времени: {n} м",
+  "Time Remaining: {n} seconds": "Осталось времени: {n} с",
+  "Adds up to: +{n} Magic Find": "Добавляет до: +{n} Magic Find",
+  "Adds up to: +{n} Speed": "Добавляет до: +{n} к скорости",
+  "Adds up to: +{n} Treasure Chance": "Добавляет до: +{n} Treasure Chance",
+  "Adds up to: +{n} Fishing Speed": "Добавляет до: +{n} Fishing Speed",
+  "Adds up to: +{n} Pet Luck": "Добавляет до: +{n} Pet Luck",
+  "Grants +{n}➜{n}  Farming": "Даёт +{n}➜{n}  Farming Fortune,",
+  "Grants +{n}➜{n}  Foraging": "Даёт +{n}➜{n}  Foraging Fortune,",
+  "Collection {n}.": "уровня {n}.",
+  "{n} in {n} order": "{n} в {n} заказе",
+  "With {n} auction from co-op!": "Включая {n} лот от кооператива!",
+  "Kills: {n} (Top {n}%)": "Убийств: {n} (топ {n}%)",
+  "Overall Progress: {n}% (MAX!)": "§7Общий прогресс: §b{n}% (МАКС.!)",
+  "Total Fortune: +{n}": "Всего Fortune: +{n}",
+  "Total Fortune: +{n}": "Всего Fortune: +{n}",
+  "Total Fortune: +{n}": "Всего Fortune: +{n}",
+  "Upgrading to: {n} coins": "Станет: {n} монет",
+  "Upgrading: +{n} slot": "Добавится: +{n} ячейка",
+  "Upgrading: +{n} slots": "Добавится ячеек: +{n}",
+  "Longest Chain: {n} notes": "Самая длинная цепочка: {n} нот",
+  "Longest Chain: {n} note": "Самая длинная цепочка: {n} нота",
+  "Price per unit: -{n} coins": "Цена за единицу: -{n} монет",
+  "Your bonus: +{n}  Farming Fortune": "Твой бонус: +{n}  Farming Fortune",
+  "Max balance: {n} Million Coins": "Предел счёта: {n} млн монет",
+  "Max balance: {n} Billion Coins": "Предел счёта: {n} млрд монет",
+  "Balance limit: {n} Billion": "Предел счёта: {n} млрд",
+  "New bid: {n} coins": "Новая ставка: {n} монет",
+  "Minimum bid: {n} coins": "Минимальная ставка: {n} монет",
+  "You pay: {n} coins": "Ты платишь: {n} монет",
+  "Extra fee: {n} coins": "Доплата: {n} монет",
+  "Distance Travelled: {n} blocks": "Пройдено: {n} блоков",
+  "Oldest Profile: Less than an hour": "Старейший профиль: меньше часа",
+  "Tier: I": "Ступень: I",
+  "You found: {n}/{n} Souls": "Найдено душ: {n}/{n}",
+  "Currently selected: Nothing": "Сейчас выбрано: ничего",
+  "Current Bonus: +{n} Growth Stages": "Текущий бонус: +{n} стадий роста",
+  "All day: Traveling Zoo": "Весь день: Бродячий зоопарк",
+  "You have a co-op with them!": "У вас общий кооператив!",
+  "You have an invite!": "У тебя есть приглашение!",
+  "You made: {n} contribution": "Твоих вкладов: {n}",
+  "You made: {n} contributions": "Твоих вкладов: {n}",
+  "Called: {n} times": "Звонков: {n}",
+  "Called: {n} time": "Звонков: {n}",
+  "Last called: Never!": "Последний звонок: никогда!",
+  "Clicked wrong number": "Нажато не то число",
+  "Clicked empty cell": "Нажата пустая клетка",
+  "Out of time": "Время вышло",
+  "Unlocked at Level {n}": "Открывается на уровне {n}",
+  "Current Speed Cap: {n}": "Текущий предел скорости: {n}",
+  "Chance for double blocks: {n}%": "Шанс двойных блоков: {n}%",
+  "Chance for triple drops: {n}%": "Шанс тройной добычи: {n}%",
+  "Chance for triple blocks: {n}%": "Шанс тройных блоков: {n}%",
+  "Reach SkyBlock Level {n}": "Достигни уровня SkyBlock {n}",
+  "Base Mana Cost: {n}": "Базовая стоимость маны: {n}",
+  "Unlocked: {n} recipe": "Открыто рецептов: {n}",
+  "Requires {n} Gifts Given": "Нужно подарить подарков: {n}",
+  "Daily Bonus claimed: {n}/{n}": "Ежедневных бонусов получено: {n}/{n}",
+  "Supercraft requires [VIP] or higher!": "Для суперкрафта нужен [VIP] или выше!",
+  "This item has {n}x Accessory Power.": "У этого предмета {n}x силы аксессуаров.",
+  "This item has a higher upgrade level!": "У этого предмета выше уровень улучшения!",
+  "You can't upgrade to this level yet!": "Улучшить до этого уровня пока нельзя!",
+  "Skill Exp Reward": "Награда: опыт навыка",
+  "Left-click to upgrade!": "ЛКМ — улучшить!",
+  "Also accessible via /backpack {n}": "Ещё открывается командой /backpack {n}",
+  "Duration: {n} days!": "Длительность: {n} д!",
+  "When complete: +{n} Rift Time": "За выполнение: +{n} Rift Time",
+  "Time until next prestige: Now": "До следующего престижа: сейчас",
+  "Browse all variants of this skin.": "Посмотреть все варианты этого скина.",
+  "Tree Gifts participated in: {n}": "Участий в Tree Gifts: {n}",
+  "ore. Minions also work when you are": "руду. Миньоны работают, даже когда ты",
+  "Next Event: {n}rd Election Over!": "Следующее событие: окончание {n}-х выборов",
+  "Next Event: {n}th Election Over!": "Следующее событие: окончание {n}-х выборов",
+  "Time Between Actions: {n}s": "Время между действиями: {n} с",
+  "Ends in: Soon!": "Заканчивается: скоро!",
+  "Interest in: {n} Minutes": "Проценты через {n} мин",
+  "Total Collection: {n}": "Всего в коллекции: {n}",
+  "attribute.": "этот атрибут.",
+  "Syphon {n} shard to unlock!": "Вытяни {n} осколок, чтобы открыть!",
+  "Syphon {n} shards to unlock!": "Вытяни осколков: {n}, чтобы открыть!",
+  "Syphon {n} more to max!": "Вытяни ещё {n} до максимума!",
+  "ൠ Pests spawn {n}% more often.": "§2ൠ Pests§7 появляются на §a{n}%§7 чаще.",
+  "Look:": "§7Смотри:"
  },
  "regex": [
+  {
+   "_": "25.12: счётчик зачарования: единица измерения оставалась английской",
+   "p": "^((?:Compact|Cultivating|Expertise|Hecatomb|Champion|Toxophilite|Absorb|Paleontologist) [IVXLC]+): ([\\d,.]+[kKMB]?)/([\\d,.]+[kKMB]?) fossils$",
+   "r": "$1: $2/$3 окаменелостей",
+   "tg": true
+  },
+  {
+   "_": "25.12: счётчик зачарования: единица измерения оставалась английской",
+   "p": "^((?:Compact|Cultivating|Expertise|Hecatomb|Champion|Toxophilite|Absorb|Paleontologist) [IVXLC]+): ([\\d,.]+[kKMB]?)/([\\d,.]+[kKMB]?) S runs$",
+   "r": "$1: $2/$3 забегов на S",
+   "tg": true
+  },
+  {
+   "_": "25.12: счётчик зачарования: единица измерения оставалась английской",
+   "p": "^((?:Compact|Cultivating|Expertise|Hecatomb|Champion|Toxophilite|Absorb|Paleontologist) [IVXLC]+): ([\\d,.]+[kKMB]?)/([\\d,.]+[kKMB]?) logs$",
+   "r": "$1: $2/$3 брёвен",
+   "tg": true
+  },
+  {
+   "_": "25.12: счётчик зачарования: единица измерения оставалась английской",
+   "p": "^((?:Compact|Cultivating|Expertise|Hecatomb|Champion|Toxophilite|Absorb|Paleontologist) [IVXLC]+): ([\\d,.]+[kKMB]?)/([\\d,.]+[kKMB]?) kills$",
+   "r": "$1: $2/$3 убийств",
+   "tg": true
+  },
+  {
+   "_": "25.12: счётчик зачарования: единица измерения оставалась английской",
+   "p": "^((?:Compact|Cultivating|Expertise|Hecatomb|Champion|Toxophilite|Absorb|Paleontologist) [IVXLC]+): ([\\d,.]+[kKMB]?)/([\\d,.]+[kKMB]?) crops$",
+   "r": "$1: $2/$3 культур",
+   "tg": true
+  },
+  {
+   "_": "25.12: счётчик зачарования: единица измерения оставалась английской",
+   "p": "^((?:Compact|Cultivating|Expertise|Hecatomb|Champion|Toxophilite|Absorb|Paleontologist) [IVXLC]+): ([\\d,.]+[kKMB]?)/([\\d,.]+[kKMB]?) blocks$",
+   "r": "$1: $2/$3 блоков",
+   "tg": true
+  },
   {
    "p": "^([✔✖] )?((?:Farming|Mining|Combat|Foraging|Fishing|Enchanting|Alchemy|Taming|Carpentry|Runecrafting|Social|Hunting) Skill) ([IVXLC]{1,6})$",
    "r": "$1$2 $3",
@@ -312,7 +1390,7 @@
    "r": "Нужен Ⓑ Bingo Rank $1!"
   },
   {
-   "p": "^Requires ([\\d,]+[kKMB]?) gold collection!$",
+   "p": "^Requires ([\\d,.]+[kKMB]?) gold collection!$",
    "r": "Нужна коллекция золота $1!"
   },
   {
@@ -376,7 +1454,7 @@
   },
   {
    "_": "Всего N единиц (задания Сада и шахт).",
-   "p": "^Totalling ([\\d,]+[kKmM]?) ([A-Za-z' ]+)\\.$",
+   "p": "^Totalling ([\\d,.]+[kKmM]?) ([A-Za-z' ]+)\\.$",
    "r": "Всего $1 $2."
   },
   {
@@ -459,32 +1537,32 @@
   },
   {
    "p": "^Tank: \\+([\\d,.]+)(.) Health, \\+([\\d,.]+)(.) Defense$",
-   "r": "§bTank:§7 +§c$1$2 к здоровью§7, +§a$3$4 к защите"
+   "r": "§bТанк:§7 +§c$1$2 к здоровью§7, +§a$3$4 к защите"
   },
   {
    "p": "^Tank: \\+([\\d,.]+)(.) Defense and reduces damage$",
-   "r": "§bTank:§7 +§a$1$2 к защите§7 и снижает получаемый"
+   "r": "§bТанк:§7 +§a$1$2 к защите§7 и снижает получаемый"
   },
   {
    "p": "^Archer: \\+([\\d,.]+)(.) Crit Chance, \\+([\\d,.]+)(.) Crit Damage$",
-   "r": "§bArcher:§7 +§9$1$2 к шансу крита§7, +§9$3$4 к урону крита"
+   "r": "§bЛучник:§7 +§9$1$2 к шансу крита§7, +§9$3$4 к урону крита"
   },
   {
    "p": "^Mage: \\+([\\d,.]+)(.) Intelligence$",
-   "r": "§bMage:§7 +§b$1$2 к интеллекту"
+   "r": "§bМаг:§7 +§b$1$2 к интеллекту"
   },
   {
    "p": "^Healer: \\+([\\d,.]+)(.) Health, \\+([\\d,.]+)(.) Mending$",
-   "r": "§bHealer:§7 +§c$1$2 к здоровью§7, +§a$3$4 Mending"
+   "r": "§bЛекарь:§7 +§c$1$2 к здоровью§7, +§a$3$4 Mending"
   },
   {
    "p": "^Healer: \\+([\\d,.]+)(.) Mending, \\+([\\d,.]+)(.) Health$",
-   "r": "§bHealer:§7 +§a$1$2 Mending§7, +§c$3$4 к здоровью"
+   "r": "§bЛекарь:§7 +§a$1$2 Mending§7, +§c$3$4 к здоровью"
   },
   {
    "_": "бонусы классов подземелья: цвет из dump/preview.json",
    "p": "^Berserk: \\+([\\d,.]+)(.) Strength$",
-   "r": "§bBerserk:§7 +§c$1$2 к силе"
+   "r": "§bБерсерк:§7 +§c$1$2 к силе"
   },
   {
    "p": "^All Contributors - ([\\d,]+) Bingo Points?$",
@@ -637,23 +1715,23 @@
   {
    "_": "Таймер события. Форм много (d+m+s, d+h+m, d+h+s…), поэтому разбираем части по отдельности, а не перечисляем сочетания.",
    "p": "^Starts? in: ([\\d,]+)d ([\\d,]+)h ([\\d,]+)m$",
-   "r": "Начало через: $1д $2ч $3м"
+   "r": "Начало через: $1 д $2 ч $3 м"
   },
   {
    "p": "^Starts? in: ([\\d,]+)d ([\\d,]+)h ([\\d,]+)s$",
-   "r": "Начало через: $1д $2ч $3с"
+   "r": "Начало через: $1 д $2 ч $3 с"
   },
   {
    "p": "^Starts? in: ([\\d,]+)d ([\\d,]+)m ([\\d,]+)s$",
-   "r": "Начало через: $1д $2м $3с"
+   "r": "Начало через: $1 д $2 м $3 с"
   },
   {
    "p": "^Starts? in: ([\\d,]+)h ([\\d,]+)m ([\\d,]+)s$",
-   "r": "Начало через: $1ч $2м $3с"
+   "r": "Начало через: $1 ч $2 м $3 с"
   },
   {
    "p": "^Starting in: ([\\d,]+)d ([\\d,]+)h ([\\d,]+)s$",
-   "r": "Начало через: $1д $2ч $3с"
+   "r": "Начало через: $1 д $2 ч $3 с"
   },
   {
    "_": "Контест Jacob'а: имя события не переводим, хвост со временем переносим как есть.",
@@ -719,6 +1797,11 @@
   {
    "p": "^Progress to Unlock: ([\\d,.]+)%$",
    "r": "Прогресс до открытия: $1%"
+  },
+  {
+   "_": "то же",
+   "p": "^Progress to milestone ([IVXLC]+): (.+)$",
+   "r": "Прогресс до вехи $1: $2"
   },
   {
    "_": "Общее правило семьи: имя коллекции — это имя ПРЕДМЕТА, его не переводим (по нему ищут на аукционе), поэтому tg тут нет. Tier исключён проверкой вперёд: у него свой перевод «ступень» в 60-chat-rules.json, а тот файл идёт ПОЗЖЕ по priority (20 против 25) — без исключения он не сработал бы уже никогда.",
@@ -988,16 +2071,21 @@
   {
    "_": "Цвета записаны прямо в перевод: иначе мод угадывает их по уцелевшим кускам, и переведённое «Нужна ступень» теряет красный — предупреждение перестаёт выглядеть предупреждением.",
    "p": "^❣ Requires Heart of the Mountain Tier ([\\d,]+)\\.$",
-   "r": "§4❣ §cНужна ступень §dHeart of the Mountain $1§c."
+   "r": "§4❣ §cНужна ступень §5Heart of the Mountain $1§c."
   },
   {
    "p": "^❣ Requires Kuudra (.+) Tier Completion\\.$",
    "r": "❣ Нужно прохождение ступени $1 в Kuudra."
   },
   {
+   "_": "25.12: коллекции боссов подземелий: ступень числом, в игре вся строка красная",
+   "p": "^❣ Requires (.+) Collection ([\\d,]+)\\.$",
+   "r": "§4❣ §cНужна коллекция $1 $2."
+  },
+  {
    "_": "Коллекция: имя коллекции не переводим (по нему ищут в меню), уровень римский.",
    "p": "^❣ Requires (.+) Collection ([IVXLC]{1,6})\\.$",
-   "r": "❣ Нужна коллекция $1 $2."
+   "r": "§4❣ §cНужна коллекция §a$1 $2§c."
   },
   {
    "p": "^❣ Requires (.+) Completion\\.$",
@@ -1022,6 +2110,12 @@
    "_": "Истребитель: имя моба не переводим, оно остаётся латиницей — проверено, словарь его не знает и подставит как есть.",
    "p": "^Requires (.+) Slayer ([\\d,]+)([.!])$",
    "r": "Нужен истребитель $1 $2$3",
+   "tg": true
+  },
+  {
+   "_": "25.12: «Requires Mining Skill Level XVI!» — навык называем как в соседних «❣ Нужен навык Добыча 22»; общее правило ниже давало «Нужен уровень Навык Добыча XVI!»",
+   "p": "^Requires (.+) Skill Level ([IVXLC]{1,6}|[\\d,]+)([.!])$",
+   "r": "§7Нужен §aнавык $1 $2§7$3",
    "tg": true
   },
   {
@@ -1057,7 +2151,7 @@
   },
   {
    "p": "^❣ Requires (.+)$",
-   "r": "❣ Требуется $1"
+   "r": "§4❣ §cТребуется §r$1"
   },
   {
    "p": "^Rewards:$",
@@ -1155,6 +2249,16 @@
    "r": "$1$2Способность: $3$4КЛИК"
   },
   {
+   "_": "25.12: приём той же строкой; два пробела — без жирного, стоит ПЕРЕД общим правилом",
+   "p": "^Ability: ([A-Z].*?)  DOUBLE TAP JUMP$",
+   "r": "§6Способность: $1  §eДВОЙНОЕ НАЖАТИЕ ПРЫЖКА"
+  },
+  {
+   "_": "25.12: приём той же строкой, стоит ПЕРЕД общим правилом",
+   "p": "^Ability: ([A-Z].*?) DOUBLE TAP JUMP$",
+   "r": "§6Способность: $1 §e§lДВОЙНОЕ НАЖАТИЕ ПРЫЖКА"
+  },
+  {
    "_": "Без хвоста — самая частая форма (397). Имя способности начинается с заглавной латинской буквы: так правило не залезает на «Ability: +5%» из 11-stat-forms, где Ability — название характеристики.",
    "p": "^([∙•] )?(⦾ )?Ability: ([A-Z].*)$",
    "r": "$1$2Способность: $3"
@@ -1235,7 +2339,8 @@
   {
    "_": "Подпись уровня навыка на предмете: «Fishing: Level XIII». Слово Level переводим, имя навыка оставляем — по нему ищут в меню.",
    "p": "^([A-Za-z]+): Level ([IVXLC]{1,6})$",
-   "r": "$1: уровень $2"
+   "r": "$1: уровень $2",
+   "tg": true
   },
   {
    "_": "⚠️ НАБОРЫ ОСКОЛКОВ — комбинаторика, абзацем их не закрыть. Куплен вариант «Forest, Water and Combat», а у игрока на питомце «Forest and Water» — ключ не совпал, и вся фраза осталась английской. Сочетаний столько, сколько их придумал Hypixel, поэтому закрываем ПОСТРОЧНО: первая строка отдельно, хвост с набором отдельно. Имена осколков НЕ переводим (без tg) — по ним ищут на аукционе, а падеж в перечислении машинно не вывести (та же причина, что у категорий мобов).",
@@ -1403,6 +2508,11 @@
    "tg": true
   },
   {
+   "_": "25.12: одинокая цифра после стрелки теряла цвет — «Grants §a+§80.9➜§a1»",
+   "p": "^Grants \\+([\\d.,]+)➜([0-9])$",
+   "r": "§fДаёт §a+§8$1➜§a$2"
+  },
+  {
    "_": "«Grants +2⸎ Double Hook Chance.» Точных записей хватало на 48 строк из 164, остальные глоссарий переводил наполовину — оставляя английское «Grants» посреди русской фразы. tg переводит и хвост.",
    "p": "^Grants (\\+\\S*(?:\\s+(?![^A-Za-z\\s]*[a-z])\\S+)*)$",
    "r": "Даёт $1",
@@ -1472,7 +2582,7 @@
   {
    "_": "Список призванных душ у Summoning Ring: «- Tank Zombie Lv12 (30 Mana)». Имя моба не переводим — оно же стоит в бестиарии и на самом мобе.",
    "p": "^- (.+) Lv([\\d,]+) \\(([\\d,]+) Mana\\)$",
-   "r": "- $1 Ур.$2 ($3 маны)"
+   "r": "§8- §r$1 §7Ур.$2 §8(§3$3 маны§8)"
   },
   {
    "_": "«Selected Emblem: ✿» — выбранный знак игрока. Правило для этой строки в 11-stat-forms уже есть, но оно ждёт ЧИСЛО ([\\d,.]+), а тут ЗНАЧОК, и не совпадает никогда. Записанная грабля проекта: форма значения у характеристики бывает не только числом — так же было с «Gemstones: [] [⚔]». Приоритет этого файла выше (25 против 12), поэтому оно и выиграет; перевод взят у соседнего, чтобы не разъехаться.",
@@ -1482,7 +2592,7 @@
   {
    "_": "НАВИГАЦИЯ МЕНЮ «раздел ➜ подраздел». Широкое правило «(.+) ➜ (.+)» с tg пробовал и отверг: на 101 купленной записи из 144 оно давало ХУЖЕ (левая часть словарю неизвестна целиком) и заводило разнобой — «Базар ➜ Фермерство» против купленного «Bazaar ➜ Фермерство». Поэтому подсемьи по одной, с предсказуемым результатом.",
    "p": "^UPGRADE ➜ (.+)$",
-   "r": "УЛУЧШЕНИЕ ➜ $1"
+   "r": "§aУЛУЧШЕНИЕ §8➜ §r$1"
   },
   {
    "_": "Меню зачарования: правая часть уходит в словарь (tg), и ванильные имена приезжают @ключом — движок развернёт его переводом клиента.",
@@ -1774,7 +2884,8 @@
   },
   {
    "p": "^Rarity: (COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|VERY SPECIAL)$",
-   "r": "Редкость: $1"
+   "r": "Редкость: $1",
+   "tg": true
   },
   {
    "p": "^Equip: (\\[Lvl [\\d,]+\\] (?:[A-Z][\\w'\\-]*)(?: [A-Z][\\w'\\-]*)*)$",
@@ -1885,7 +2996,7 @@
   {
    "_": "21.12, семьи строк: 48 строк — заголовок бонуса перековки; формулировка купленных «Renowned (легендарный):»",
    "p": "^([A-Z][A-Za-z' -]*) \\(Legendary\\):$",
-   "r": "$1 (легендарный):"
+   "r": "§9$1 §7(§6легендарный§7):"
   },
   {
    "_": "21.12, семьи строк: 44 строки — заказ посетителя; «Заказ», как в «Ordering: {n}x»",
@@ -2140,9 +3251,14 @@
    "r": ">-------   Ставки по вкладу   -------<"
   },
   {
+   "_": "ПАРА: сама строка не встречается, но по ней мод находит кусок «0 Accs.» в строке таблицы и возвращает ему цвет сервера — а цвет там по редкости аксессуара, из текста его не вывести (25.12)",
+   "p": "^([\\d,.]+) Accs\\.$",
+   "r": "$1 акс."
+  },
+  {
    "_": "24.12, строки таблиц: мод таблицу не клеит, перевод абзаца до экрана не доходил — Magical Power",
    "p": "^([\\d,.]+[kKMBmb]?) MP x ([\\d,.]+[kKMBmb]?) Accs\\. = ([\\d,.]+[kKMBmb]?) MP$",
-   "r": "$1 MP x $2 акс. = $3 MP"
+   "r": "§6$1 MP §7x §r$2 акс. §7= §6$3 MP"
   },
   {
    "_": "24.12, строки таблиц: мод таблицу не клеит, перевод абзаца до экрана не доходил — опыт SkyBlock",
@@ -2188,6 +3304,27 @@
    "_": "24.12, строки таблиц: мод таблицу не клеит, перевод абзаца до экрана не доходил — время на островах",
    "p": "^Totalling ([\\d,.]+[kKMBmb]?) hours? on this profile!$",
    "r": "Всего $1 ч на этом профиле!"
+  },
+  {
+   "_": "25.12: цвет ступени задаёт сама ступень (I зелёная, II жёлтая, III красная, IV тёмно-красная, V фиолетовая)",
+   "p": "^([\\d.]+[kKMB]?)/([\\d.]+[kKMB]?) from Tier (I)$",
+   "r": "§a$1§7/§a$2 §7со §aступени $3"
+  },
+  {
+   "p": "^([\\d.]+[kKMB]?)/([\\d.]+[kKMB]?) from Tier (II)$",
+   "r": "§a$1§7/§a$2 §7со §eступени $3"
+  },
+  {
+   "p": "^([\\d.]+[kKMB]?)/([\\d.]+[kKMB]?) from Tier (III)$",
+   "r": "§a$1§7/§a$2 §7со §cступени $3"
+  },
+  {
+   "p": "^([\\d.]+[kKMB]?)/([\\d.]+[kKMB]?) from Tier (IV)$",
+   "r": "§a$1§7/§a$2 §7со §4ступени $3"
+  },
+  {
+   "p": "^([\\d.]+[kKMB]?)/([\\d.]+[kKMB]?) from Tier (V)$",
+   "r": "§a$1§7/§a$2 §7со §5ступени $3"
   },
   {
    "_": "24.12, строки таблиц: мод таблицу не клеит, перевод абзаца до экрана не доходил — ступени",
@@ -2432,7 +3569,7 @@
   {
    "_": "25.12, строки таблиц и списков, видимые по-английски",
    "p": "^([\\d][\\d,.]*[kKMBmb]?)/([\\d][\\d,.]*[kKMBmb]?) from (.+ (?:Gifts|Critters))$",
-   "r": "$1/$2 из $3"
+   "r": "§a$1§7/§a$2 §7из §r$3"
   },
   {
    "_": "25.12, строки таблиц и списков, видимые по-английски",
@@ -2531,7 +3668,7 @@
   },
   {
    "_": "25.12, строки, оставшиеся английскими в живых подсказках",
-   "p": "^Purchased for: ([\\d,]+) Coins$",
+   "p": "^Purchased for: ([\\d,.]+[kKMB]?) +[Cc]oins$",
    "r": "Куплено за: $1 монет"
   },
   {
@@ -2551,18 +3688,18 @@
   },
   {
    "_": "25.12, строки, оставшиеся английскими в живых подсказках",
-   "p": "^Mana Cost: (\\d+)% of max$",
+   "p": "^Mana Cost: ([\\d.]+)% of max$",
    "r": "Стоимость маны: $1% от максимума"
   },
   {
    "_": "25.12, строки, оставшиеся английскими в живых подсказках",
    "p": "^Time to spawn: (\\d+)m(\\d+)s$",
-   "r": "Время до появления: $1м$2с"
+   "r": "Время до появления: $1 м $2 с"
   },
   {
    "_": "25.12, строки, оставшиеся английскими в живых подсказках",
    "p": "^Time to kill: (\\d+)m(\\d+)s$",
-   "r": "Время боя: $1м$2с"
+   "r": "Время боя: $1 м $2 с"
   },
   {
    "_": "25.12, строки, оставшиеся английскими в живых подсказках",
@@ -2575,43 +3712,52 @@
    "r": "$1: ячеек +$2"
   },
   {
+   "_": "25.12: у событий свой цвет — Season of Jerry красный, New Year Celebration розовый",
+   "p": "^All day: (\\d+)(?:st|nd|rd|th) Season of Jerry \\((\\d+)d\\)$",
+   "r": "§7Весь день: §c$1-й Season of Jerry §7(§e$2 д§7)"
+  },
+  {
+   "p": "^All day: (\\d+)(?:st|nd|rd|th) New Year Celebration \\((\\d+)d\\)$",
+   "r": "§7Весь день: §d$1-й New Year Celebration §7(§e$2 д§7)"
+  },
+  {
    "_": "25.12, строки, оставшиеся английскими в живых подсказках",
    "p": "^All day: (\\d+)(?:st|nd|rd|th) (.+) \\((\\d+)d\\)$",
    "r": "Весь день: $1-й $2 ($3 д)"
   },
   {
    "_": "25.12, строки, оставшиеся английскими в живых подсказках",
-   "p": "^([\\d.]+[kKMB]?)/([\\d.]+[kKMB]?) from ((?:Common|Uncommon|Rare|Epic|Legendary|Mythic|Special)(?:, (?:Common|Uncommon|Rare|Epic|Legendary|Mythic|Special))*)$",
-   "r": "$1/$2 из $3"
+   "p": "^([\\d,.]+[kKMB]?)/([\\d,.]+[kKMB]?) from ((?:Common|Uncommon|Rare|Epic|Legendary|Mythic|Special)(?:, (?:Common|Uncommon|Rare|Epic|Legendary|Mythic|Special))*)$",
+   "r": "§a$1§7/§a$2 §7из §r$3"
   },
   {
    "_": "25.12, строки, оставшиеся английскими в живых подсказках",
-   "p": "^COMMON: ([\\d,]+) coins$",
+   "p": "^COMMON: ([\\d,.]+[kKMB]?) coins$",
    "r": "ОБЫЧНЫЙ: $1 монет"
   },
   {
    "_": "25.12, строки, оставшиеся английскими в живых подсказках",
-   "p": "^UNCOMMON: ([\\d,]+) coins$",
+   "p": "^UNCOMMON: ([\\d,.]+[kKMB]?) coins$",
    "r": "НЕОБЫЧНЫЙ: $1 монет"
   },
   {
    "_": "25.12, строки, оставшиеся английскими в живых подсказках",
-   "p": "^RARE: ([\\d,]+) coins$",
+   "p": "^RARE: ([\\d,.]+[kKMB]?) coins$",
    "r": "РЕДКИЙ: $1 монет"
   },
   {
    "_": "25.12, строки, оставшиеся английскими в живых подсказках",
-   "p": "^EPIC: ([\\d,]+) coins$",
+   "p": "^EPIC: ([\\d,.]+[kKMB]?) coins$",
    "r": "ЭПИЧЕСКИЙ: $1 монет"
   },
   {
    "_": "25.12, строки, оставшиеся английскими в живых подсказках",
-   "p": "^LEGENDARY: ([\\d,]+) coins$",
+   "p": "^LEGENDARY: ([\\d,.]+[kKMB]?) coins$",
    "r": "ЛЕГЕНДАРНЫЙ: $1 монет"
   },
   {
    "_": "25.12, строки, оставшиеся английскими в живых подсказках",
-   "p": "^MYTHIC: ([\\d,]+) coins$",
+   "p": "^MYTHIC: ([\\d,.]+[kKMB]?) coins$",
    "r": "МИФИЧЕСКИЙ: $1 монет"
   },
   {
@@ -2633,6 +3779,1051 @@
    "_": "25.12, заголовок и условие своей строкой: по этому варианту мод отрезает его от описания",
    "p": "^Requires Heart of the Mountain Tier (\\d+)$",
    "r": "Нужен Heart of the Mountain ступени $1"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Next Upgrade: ([+-]?[\\d,.]+%?(?:[\\uE000-\\uF8FF\\u2100-\\u2E7F])?) (\\([\\d,.]+/[\\d,.]+\\))$",
+   "r": "Следующее улучшение: $1 $2"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Next Upgrade: ([A-Z][A-Za-z' -]+) (\\([\\d,.]+/[\\d,.]+\\))$",
+   "r": "Следующее улучшение: $1 $2"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Mana Cost: ([\\d,.]+(?:[\\uE000-\\uF8FF\\u2100-\\u2E7F])?) (\\([\\d,.]+\\u16C3\\))$",
+   "r": "Стоимость маны: $1 $2"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Mana Drain: ([\\d,.]+(?:[\\uE000-\\uF8FF\\u2100-\\u2E7F])?) per second$",
+   "r": "Расход маны: $1 в секунду"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Item Ability: (.+?)(\\s+)SNEAK RIGHT CLICK$",
+   "r": "Способность предмета: $1$2Shift+ПКМ"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Item Ability: (.+?)(\\s+)SNEAK LEFT CLICK$",
+   "r": "Способность предмета: $1$2Shift+ЛКМ"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Item Ability: (.+?)(\\s+)RIGHT CLICK$",
+   "r": "Способность предмета: $1$2ПКМ"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Item Ability: (.+?)(\\s+)LEFT CLICK$",
+   "r": "Способность предмета: $1$2ЛКМ"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Item Ability: (.+?)(\\s+)SNEAK$",
+   "r": "Способность предмета: $1$2Shift"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Item Ability: ([A-Z].*)$",
+   "r": "Способность предмета: $1"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Pickaxe Ability: (.+?)(\\s+)SNEAK RIGHT CLICK$",
+   "r": "Способность кирки: $1$2Shift+ПКМ"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Pickaxe Ability: (.+?)(\\s+)SNEAK LEFT CLICK$",
+   "r": "Способность кирки: $1$2Shift+ЛКМ"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Pickaxe Ability: (.+?)(\\s+)RIGHT CLICK$",
+   "r": "Способность кирки: $1$2ПКМ"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Pickaxe Ability: (.+?)(\\s+)LEFT CLICK$",
+   "r": "Способность кирки: $1$2ЛКМ"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Pickaxe Ability: (.+?)(\\s+)SNEAK$",
+   "r": "Способность кирки: $1$2Shift"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Pickaxe Ability: ([A-Z].*)$",
+   "r": "Способность кирки: $1"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Axe Ability: (.+?)(\\s+)SNEAK RIGHT CLICK$",
+   "r": "Способность топора: $1$2Shift+ПКМ"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Axe Ability: (.+?)(\\s+)SNEAK LEFT CLICK$",
+   "r": "Способность топора: $1$2Shift+ЛКМ"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Axe Ability: (.+?)(\\s+)RIGHT CLICK$",
+   "r": "Способность топора: $1$2ПКМ"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Axe Ability: (.+?)(\\s+)LEFT CLICK$",
+   "r": "Способность топора: $1$2ЛКМ"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Axe Ability: (.+?)(\\s+)SNEAK$",
+   "r": "Способность топора: $1$2Shift"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Axe Ability: ([A-Z].*)$",
+   "r": "Способность топора: $1"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Orb Buff: ([A-Z][A-Za-z' -]+)$",
+   "r": "Бонус сферы: $1"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Flare Buff: ([A-Z][A-Za-z' -]+)$",
+   "r": "Бонус вспышки: $1"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^([A-Z][a-z]+) Bonus(\\s+)SNEAK$",
+   "r": "Бонус $1$2Shift"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Cooldown on hit: ([\\d,.]+)s$",
+   "r": "Перезарядка при ударе: $1 с"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Shot Cooldown: ([\\d,.]+)s$",
+   "r": "Перезарядка выстрела: $1 с"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Cooldown: ([\\d,.]+)h$",
+   "r": "Перезарядка: $1 ч"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Charges: ([\\d,.]+) / ([\\d,.]+)s$",
+   "r": "Заряды: $1 / $2 с"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Cost: ([\\d,.]+)% Health$",
+   "r": "Стоимость: $1% здоровья"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Selected Nozzle: ([A-Z].*)$",
+   "r": "Выбранная насадка: $1"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Selected Material: ([A-Z].*)$",
+   "r": "Выбранный материал: $1"
+  },
+  {
+   "_": "25.12, шапки и хвосты способностей: ряды, которые мод оставляет построчному проходу",
+   "p": "^Attracts: ([A-Z].*)$",
+   "r": "Привлекает: $1"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^Boosters: (.*[\\u2190-\\u2E7F\\uA000-\\uABFF].*)$",
+   "r": "Усилители: $1"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^Capacity: ([\\d,]+) of each gemstone type$",
+   "r": "Вместимость: $1 каждого вида самоцветов"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^Capacity: ([\\d,]+) of each rune tier$",
+   "r": "Вместимость: $1 рун каждой ступени"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^Capacity: ([\\d,]+) per item$",
+   "r": "Вместимость: $1 на каждый предмет"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^Capacity: ([\\d,]+) per trophy$",
+   "r": "Вместимость: $1 на каждый трофей"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^Storage space: ([\\d,]+) items$",
+   "r": "Вместимость: $1 предметов"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^Your channel: (.+)$",
+   "r": "Твой канал: $1"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^Today's region: (.+)$",
+   "r": "Сегодняшний район: $1"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^between (#[0-9A-F]{6}) and (#[0-9A-F]{6})!$",
+   "r": "между $1 и $2!"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^- Heart of the Mountain Tier (\\d+)$",
+   "r": "- Heart of the Mountain ступени $1"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^(\\+[\\d,.]+[\\uE000-\\uF8FF\\u2741]) Strength per ([\\d,]+) wood$",
+   "r": "$1 силы за каждые $2 древесины"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^Kills to next upgrade: ([\\d,]+/[\\d,]+)$",
+   "r": "Убийств до улучшения: $1"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^([\\d,]+)x Other items for ([\\d,.]+) coins$",
+   "r": "$1x прочих предметов за $2 монет"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^((?:[\\uE000-\\uF8FF\\u0D20] )?Pests) spawn ([\\d,.]+)% more often\\.$",
+   "r": "$1 появляются на $2% чаще."
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^Earn \\+([\\d,.]+)% Brass from Visitors\\.$",
+   "r": "Даёт +$1% Brass от посетителей."
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^Gain ([\\d,.]+)% more Copper from Garden Visitors\\.$",
+   "r": "Даёт на $1% больше Copper от посетителей Garden."
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^([\\u2726\\u2727]) Spring$",
+   "r": "$1 Весна"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^([\\u2726\\u2727]) Summer$",
+   "r": "$1 Лето"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^([\\u2726\\u2727]) Autumn$",
+   "r": "$1 Осень"
+  },
+  {
+   "_": "25.12, проверка всех предметов: строки, оставшиеся английскими",
+   "p": "^([\\u2726\\u2727]) Winter$",
+   "r": "$1 Зима"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Per unit: ([\\d,.]+[kKMBmb]?) +[Cc]oins$",
+   "r": "За единицу: $1 монет"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Creation fee: ([\\d,.]+[kKMBmb]?) +[Cc]oins$",
+   "r": "Плата за создание: $1 монет"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Total: ([\\d,.]+[kKMBmb]?) +[Cc]oins$",
+   "r": "Итого: $1 монет"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Sold for: ([\\d,.]+[kKMBmb]?) +[Cc]oins$",
+   "r": "Продано за: $1 монет"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Sell Offer: ([\\d,.]+[kKMBmb]?) +[Cc]oins$",
+   "r": "Предложение о продаже: $1 монет"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Buy Order: ([\\d,.]+[kKMBmb]?) +[Cc]oins$",
+   "r": "Заказ на покупку: $1 монет"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Bazaar Sell Order: ([\\d,.]+[kKMBmb]?) +[Cc]oins$",
+   "r": "Предложение о продаже на Bazaar: $1 монет"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Bazaar Buy Order: ([\\d,.]+[kKMBmb]?) +[Cc]oins$",
+   "r": "Заказ на покупку на Bazaar: $1 монет"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Total price: ([\\d,.]+[kKMBmb]?) +[Cc]oins$",
+   "r": "Общая цена: $1 монет"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Current unit price: ([\\d,.]+[kKMBmb]?) +[Cc]oins$",
+   "r": "Цена за единицу сейчас: $1 монет"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Your bid: ([\\d,.]+[kKMBmb]?) +[Cc]oins$",
+   "r": "Твоя ставка: $1 монет"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Chest Price: ([\\d,.]+[kKMBmb]?) +[Cc]oins$",
+   "r": "Цена сундука: $1 монет"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Last Interest: ([\\d,.]+[kKMBmb]?) +[Cc]oins$",
+   "r": "Последние проценты: $1 монет"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Last Co-op Interest: ([\\d,.]+[kKMBmb]?) +[Cc]oins$",
+   "r": "Последние проценты кооператива: $1 монет"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Last Solo Interest: ([\\d,.]+[kKMBmb]?) +[Cc]oins$",
+   "r": "Последние проценты (личные): $1 монет"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Top bid: ([\\d,.]+[kKMBmb]?) coins by (\\S.*)$",
+   "r": "Высшая ставка: $1 монет — $2"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Total bids: ([\\d,]+) bids?$",
+   "r": "Всего ставок: $1"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Can buy in:? ([\\d,.]+)s$",
+   "r": "Купить можно через $1 с"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Can sell in:? ([\\d,.]+)s$",
+   "r": "Продать можно через $1 с"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Starting cost: ([\\d,]+) XP Levels?$",
+   "r": "Начальная стоимость: $1 уровней опыта"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Cost to skip: ([\\d,]+) Gems$",
+   "r": "Цена пропуска: $1 Gems"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Selected class: ([A-Z]\\w+)$",
+   "r": "Выбранный класс: $1",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Class Level Required: ([\\d,]+)$",
+   "r": "Нужный уровень класса: $1"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Dungeon Level Required: ([\\d,]+)$",
+   "r": "Нужный уровень подземелий: $1"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^\\+([\\d,.]+)% chance for \\+([\\d,.]+) XP Orbs$",
+   "r": "+$1% шанс на +$2 сфер опыта"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^\\+([\\d,.]+)% chance for extra XP Orbs$",
+   "r": "+$1% шанс на дополнительные сферы опыта"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^\\+([\\d,.]+)% ([A-Z]\\w+) XP gain$",
+   "r": "+$1% к получению опыта $2"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Chance for double drops: ([\\d,.]+)%$",
+   "r": "Шанс двойной добычи: $1%"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^([IVXL]+ [A-Z]\\w+): ([\\d,.]+[kKMBmb]?)/([\\d,.]+[kKMBmb]?) kills$",
+   "r": "$1: $2/$3 убийств"
+  },
+  {
+   "_": "25.12: «5 to 7» оставалось английским",
+   "p": "^Tier ([IVXL]+) amount: ([\\d,.kM]+) to ([\\d,.kM]+)$",
+   "r": "Количество на ступени $1: от $2 до $3"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Tier ([IVXL]+) amount: (.+)$",
+   "r": "Количество на ступени $1: $2"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Damage: ([\\d,.]+[kKMB]?) per second$",
+   "r": "Урон: $1 в секунду"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Rare drops found: ([\\d,]+)$",
+   "r": "Редкой добычи найдено: $1"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Also accessible via (/\\w+)$",
+   "r": "Открывается и командой $1"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Increases melee damage dealt by ([\\d,.]+)%\\.$",
+   "r": "§7Повышает урон в ближнем бою на §a$1%§7."
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Increases bow damage by ([\\d,.]+)%\\.$",
+   "r": "§7Повышает урон лука на §a$1%§7."
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^New candies on pet: ([\\d,]+)/([\\d,]+)$",
+   "r": "Конфет у питомца станет: $1/$2"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^You have: \\+([\\d,]+) slots$",
+   "r": "У тебя: +$1 слотов"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Your bonus: \\+([\\d,]+) minion slots$",
+   "r": "Твой бонус: +$1 слотов миньонов"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Your bonus: \\+([\\d,]+) minion slot$",
+   "r": "Твой бонус: +$1 слот миньонов"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^([A-Z][a-z]+): No level$",
+   "r": "$1: нет уровня"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Cost per CPS: ([\\d,.]+[kKMBmb]?)$",
+   "r": "Цена за CPS: $1"
+  },
+  {
+   "_": "25.12: навык в требовании — по-русски",
+   "p": "^Requires: (Farming|Mining|Fishing|Foraging|Enchanting|Alchemy|Taming|Hunting) ([IVXLC]+|\\d+)$",
+   "r": "Требуется: $1 $2",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Requires: ([A-Z][a-z]+ (?:[IVXL]+|\\d+))$",
+   "r": "Требуется: $1"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Found in: (.+)$",
+   "r": "Найдено в: $1",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Next Event: ([\\d,]+)(?:st|nd|rd|th) Election Over!$",
+   "r": "Следующее событие: выборы $1 завершены!"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Next Event: ([\\d,]+)(?:st|nd|rd|th) (.+)$",
+   "r": "Следующее событие: $1-й $2",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Next Event: (.+)$",
+   "r": "Следующее событие: $1",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Auction duration: ([\\d,.]+) [Hh]ours?$",
+   "r": "Длительность аукциона: $1 ч"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Completed: ([\\d,.]+) [Hh]ours? ago$",
+   "r": "Пройдено: $1 ч назад"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Time left: ([\\d,.]+) [Hh]ours?$",
+   "r": "Осталось: $1 ч"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Cooldown: ([\\d,.]+) [Hh]ours?$",
+   "r": "Перезарядка: $1 ч"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Auction duration: ([\\d,.]+) [Dd]ays?$",
+   "r": "Длительность аукциона: $1 д"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Completed: ([\\d,.]+) [Dd]ays? ago$",
+   "r": "Пройдено: $1 д назад"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Time left: ([\\d,.]+) [Dd]ays?$",
+   "r": "Осталось: $1 д"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Cooldown: ([\\d,.]+) [Dd]ays?$",
+   "r": "Перезарядка: $1 д"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Auction duration: ([\\d,.]+) (?:[Mm]inutes?|mins?)$",
+   "r": "Длительность аукциона: $1 мин"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Completed: ([\\d,.]+) (?:[Mm]inutes?|mins?) ago$",
+   "r": "Пройдено: $1 мин назад"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Time left: ([\\d,.]+) (?:[Mm]inutes?|mins?)$",
+   "r": "Осталось: $1 мин"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Cooldown: ([\\d,.]+) (?:[Mm]inutes?|mins?)$",
+   "r": "Перезарядка: $1 мин"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Auction duration: ([\\d,.]+) (?:[Ss]econds?|secs?)$",
+   "r": "Длительность аукциона: $1 с"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Completed: ([\\d,.]+) (?:[Ss]econds?|secs?) ago$",
+   "r": "Пройдено: $1 с назад"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Time left: ([\\d,.]+) (?:[Ss]econds?|secs?)$",
+   "r": "Осталось: $1 с"
+  },
+  {
+   "_": "25.12, служебные строки, видимые по-английски (общая мерка нехватки)",
+   "p": "^Cooldown: ([\\d,.]+) (?:[Ss]econds?|secs?)$",
+   "r": "Перезарядка: $1 с"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^([A-Z][A-Za-z' ]+) Widgets Preview$",
+   "r": "Превью виджетов: $1"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Mob Types?: (\\S+ [A-Z][a-z]+)$",
+   "r": "Тип моба: $1",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Mob Types?: (\\S+ [A-Z][a-z]+) \\(Phase ([\\d,]+)\\)$",
+   "r": "Тип моба: $1 (фаза $2)",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Mob Types?: (\\S+ [A-Z][a-z]+), (\\S+ [A-Z][a-z]+)$",
+   "r": "Типы мобов: $1, $2",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Mob Types?: (\\S+ [A-Z][a-z]+), (\\S+ [A-Z][a-z]+) \\(Phase ([\\d,]+)\\)$",
+   "r": "Типы мобов: $1, $2 (фаза $3)",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Mob Types?: (\\S+ [A-Z][a-z]+), (\\S+ [A-Z][a-z]+), (\\S+ [A-Z][a-z]+)$",
+   "r": "Типы мобов: $1, $2, $3",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Mob Types?: (\\S+ [A-Z][a-z]+), (\\S+ [A-Z][a-z]+), (\\S+ [A-Z][a-z]+) \\(Phase ([\\d,]+)\\)$",
+   "r": "Типы мобов: $1, $2, $3 (фаза $4)",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Mob Types?: (\\S+ [A-Z][a-z]+), (\\S+ [A-Z][a-z]+), (\\S+ [A-Z][a-z]+), (\\S+ [A-Z][a-z]+)$",
+   "r": "Типы мобов: $1, $2, $3, $4",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Mob Types?: (\\S+ [A-Z][a-z]+), (\\S+ [A-Z][a-z]+), (\\S+ [A-Z][a-z]+), (\\S+ [A-Z][a-z]+) \\(Phase ([\\d,]+)\\)$",
+   "r": "Типы мобов: $1, $2, $3, $4 (фаза $5)",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Capped at Tier ([IVXLC]+)$",
+   "r": "Предел — ступень $1"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Progress to Tier ([IVXLC]+): ([\\d,.]+%)$",
+   "r": "§7Прогресс до ступени $1: §b$2"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^(Farming|Foraging|Mining|Taming|Enchanting|Combat|Fishing|Alchemy|Carpentry|Hunting|Runecrafting|Social|Dungeoneering): Level ([IVXLC\\d]+)$",
+   "r": "$1: уровень $2",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Level ([\\d,]+) -> ([\\d,]+) {3}\\(([\\d,.]+[kKMB]?)/([\\d,.]+[kKMB]?)\\)$",
+   "r": "§7Уровень §a$1 §8-> §6$2   §8($3/$4)"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^✖ LVL ([\\d,]+)$",
+   "r": "✖ УР. $1"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^✔ LVL ([\\d,]+)$",
+   "r": "✔ УР. $1"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^(Revenant Horror|Tarantula Broodfather|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend): Tier ([IVX]+)$",
+   "r": "$1: ступень $2"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^(Revenant Horror|Tarantula Broodfather|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend): No kills$",
+   "r": "$1: нет убийств"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^(Revenant Horror|Tarantula Broodfather|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend): N/A$",
+   "r": "$1: нет данных"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^✓ The Catacombs Entrance Completion\\.$",
+   "r": "✓ Пройден The Catacombs Entrance"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Reward: ([\\d,]+) (Wolf|Spider|Enderman|Vampire|Blaze) Slayer XP$",
+   "r": "Награда: $1 опыта $2 Slayer"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^([A-Z][A-Za-z' ]+) Exp Discount$",
+   "r": "Скидка на опыт $1"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^([A-Z][a-z]+ [IVX]+): ([\\d,.]+[kKMB]?)/([\\d,.]+[kKMB]?) Combat XP$",
+   "r": "$1: $2/$3 опыта Combat"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^PROMOTE ➜ (\\[[\\d,]+\\]) (.+)$",
+   "r": "ПОВЫСИТЬ ➜ $1 $2"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^HIRE ➜ (\\[[\\d,]+\\]) (.+)$",
+   "r": "НАНЯТЬ ➜ $1 $2"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^(▶ )?Max Employee: (\\[[\\d,]+\\]) ➜ (\\[[\\d,]+\\]) (.+)$",
+   "r": "$1Макс. сотрудник: $2 ➜ $3 $4"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Max Employee: (\\[[\\d,]+\\]) (Board Member|Director|Executive)$",
+   "r": "Макс. сотрудник: $1 $2"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Growth Surface: (.+)$",
+   "r": "Поверхность для роста: $1"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Attuned: (Spirit|Ashen|Crystal|Auric)$",
+   "r": "Настроен: $1"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Selected Power: ([A-Z][a-z]+)$",
+   "r": "Выбранная сила: $1"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Your Class: (Berserk|Mage|Archer|Healer|Tank)$",
+   "r": "Твой класс: $1",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Stored Weapon: (.+)$",
+   "r": "Сохранённое оружие: $1"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Source: (.+)$",
+   "r": "Источник: $1"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Location: ([A-Z].*)$",
+   "r": "Место: $1"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Current Bonus: (\\+[\\d,.]+%?\\S? (?:[A-Z][a-z]+ )*(?:Fortune|Wisdom|Speed|Sweep|Spread))$",
+   "r": "Текущий бонус: $1"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Bonus: (\\+[\\d,.]+%?\\S? (?:[A-Z][a-z]+ )*(?:Fortune|Wisdom|Speed|Sweep|Spread))$",
+   "r": "Бонус: $1"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Active Event: (The Great Spook|Year of the [A-Z][a-z]+|[A-Z][A-Za-z' ]+)$",
+   "r": "Активное событие: $1"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^(Wheat|Carrot|Potato|Pumpkin|Melon|Melon Slice|Mushroom|Cactus|Sugar Cane|Nether Wart|Cocoa Beans|Sunflower|Moonflower|Wild Rose) Contest$",
+   "r": "Состязание: $1"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^✿ (.+ Dye) Donated$",
+   "r": "✿ $1 передан"
+  },
+  {
+   "_": "25.12, служебные строки, второй заход",
+   "p": "^Player: (\\w{2,16})$",
+   "r": "Игрок: $1"
+  },
+  {
+   "_": "25.12, заголовки абзацев своей строкой",
+   "p": "^or ([\\d,]+/[\\d,]+) (.+)$",
+   "r": "или $1 $2"
+  },
+  {
+   "_": "25.12, заголовки абзацев своей строкой",
+   "p": "^Mini-Boss: (.+)$",
+   "r": "Минибосс: $1"
+  },
+  {
+   "_": "25.12, заголовки абзацев своей строкой",
+   "p": "^Dowsing Mode: (Mines|Anchor|Treasure)$",
+   "r": "Режим поиска: $1"
+  },
+  {
+   "_": "25.12, заголовки абзацев своей строкой",
+   "p": "^C([\\d,]+) — ([a-z]+)$",
+   "r": "C$1 — $2"
+  },
+  {
+   "_": "25.12, служебные строки, третий заход",
+   "p": "^This skin can only be applied to ([A-Z].*)$",
+   "r": "Скин можно применить только к $1"
+  },
+  {
+   "_": "25.12: общее правило обрывка давало «питомцам Can be applied to X.»",
+   "p": "^Can be applied to ([A-Z][A-Za-z' ]+) pets\\.$",
+   "r": "Можно применить к питомцам $1."
+  },
+  {
+   "_": "25.12, служебные строки, третий заход",
+   "p": "^([A-Z][A-Za-z' ]+) pets\\.$",
+   "r": "питомцам $1."
+  },
+  {
+   "_": "25.12, служебные строки, третий заход",
+   "p": "^Current Hotspot: (.+)$",
+   "r": "Текущий Hotspot: $1",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, третий заход",
+   "p": "^Adding: \\+(.+)$",
+   "r": "Добавляет: +$1",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, третий заход",
+   "p": "^You have: ([\\d,.]+) \\+ ([\\d,.]+) ([\\uE000-\\uF8FF])$",
+   "r": "У тебя есть: $1 + $2 $3"
+  },
+  {
+   "_": "25.12, служебные строки, третий заход",
+   "p": "^You have: \\+([\\d,.]+%? ?[\\uE000-\\uF8FF] .+)$",
+   "r": "У тебя: +$1",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, третий заход",
+   "p": "^Effect: (\\+?[\\d,.]+%? ?[\\uE000-\\uF8FF☘] .+)$",
+   "r": "Эффект: $1",
+   "tg": true
+  },
+  {
+   "_": "25.12, служебные строки, третий заход",
+   "p": "^MAX LEVEL \\[([\\d,]+)✦\\]$",
+   "r": "МАКС. УРОВЕНЬ [$1✦]"
+  },
+  {
+   "_": "25.12, служебные строки, третий заход",
+   "p": "^♲ (Ironman|Stranded|Bingo) Profile: (.+)$",
+   "r": "Профиль ♲ $1: $2"
+  },
+  {
+   "_": "25.12, медали состязаний: цвет медали у слова и у числа, как в игре",
+   "p": "^GOLD medals: ([\\d,.]+)$",
+   "r": "§6ЗОЛОТЫХ §7медалей: §6$1"
+  },
+  {
+   "_": "25.12, медали состязаний",
+   "p": "^SILVER medals: ([\\d,.]+)$",
+   "r": "§fСЕРЕБРЯНЫХ §7медалей: §f$1"
+  },
+  {
+   "_": "25.12, медали состязаний",
+   "p": "^BRONZE medals: ([\\d,.]+)$",
+   "r": "§cБРОНЗОВЫХ §7медалей: §c$1"
+  },
+  {
+   "_": "25.12, ступени вех сада",
+   "p": "^Harvest ([\\d,.]+[kM]?) crops for Tier ([IVXLC]+)$",
+   "r": "Собери $1 урожая для ступени $2"
+  },
+  {
+   "_": "25.12, ступени вех подземелий",
+   "p": "^Complete ([\\d,.]+[kM]?) S runs for Tier ([IVXLC]+)$",
+   "r": "Пройди $1 забегов на S для ступени $2"
+  },
+  {
+   "_": "25.12: «Прогресс Chapter II» и «Прогресс до milestone II» — слово оставалось английским",
+   "p": "^Chapter ([IVXLC]+) Progress: (.+)$",
+   "r": "Прогресс главы $1: $2"
+  },
+  {
+   "_": "25.12: остальные «X Enchantment» в наградах",
+   "p": "^([A-Z][A-Za-z' -]+) Enchantment$",
+   "r": "Зачарование $1",
+   "tg": true
+  },
+  {
+   "_": "25.12: «Wheat Collection: 5k» оставалось английским",
+   "p": "^((?:[A-Z][\\w'-]*)(?: (?:[A-Z][\\w'-]*|of|the))*) Collection: ([\\d,.]+[kKMB]?)$",
+   "r": "Коллекция $1: $2"
+  },
+  {
+   "_": "25.12: вместо «II уровня Redstone Collection»",
+   "p": "^([✔✖]) Reach (.+) Collection ([IVXLC]+)\\. \\((.+)\\)$",
+   "r": "$1 Достигни ступени $3 коллекции $2. ($4)"
+  },
+  {
+   "_": "25.12: то же, что «Mob Type», со строчной",
+   "p": "^Mob type: (.+)$",
+   "r": "Тип моба: $1",
+   "tg": true
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Health: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Здоровье: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Defense: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Защита: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^True Defense: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Истинная защита: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Strength: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Сила: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Intelligence: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Интеллект: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Speed: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Скорость: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Crit Chance: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Шанс крита: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Crit Damage: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Урон крита: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Damage: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Урон: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Ability Damage: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Урон способностей: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Attack Speed: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Скорость атаки: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Bonus Attack Speed: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Доп. скорость атаки: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Swing Range: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Дальность удара: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Health Regen: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Восстановление здоровья: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Cold Resistance: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Сопротивление холоду: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Respiration: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Подводное дыхание: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Treasure Chance: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Шанс сокровищ: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Mending: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Лечение: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Max Storage: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Макс. хранение: $1$2$3"
+  },
+  {
+   "_": "25.12: характеристика промежутком: «Health: +1 ➡ 100» (питомцы в модах-справочниках, улучшения миньонов)",
+   "p": "^Stack Limit: ([+\\-]?[\\d,.]+%?)( ?[➡→➜] ?)([+\\-]?[\\d,.]+%?)$",
+   "r": "Предел стопки: $1$2$3"
+  },
+  {
+   "_": "25.12: особый предмет барахолки (рядом — «Особых предметов: N»)",
+   "p": "^Specialty: (.+)$",
+   "r": "Особый предмет: $1",
+   "tg": true
+  },
+  {
+   "_": "25.12: атрибут осколка усилен другим",
+   "p": "^Buffed by ((?:Queenly|Almighty) Echo|Echo of [A-Z][a-z]+) attribute\\.$",
+   "r": "$1 усиливает этот атрибут.",
+   "tg": true
+  },
+  {
+   "_": "25.12: та же фраза двумя строками, вторая — «attribute.»",
+   "p": "^Buffed by ((?:Queenly|Almighty) Echo|Echo of [A-Z][a-z]+)$",
+   "r": "$1 усиливает",
+   "tg": true
+  },
+  {
+   "_": "25.12: жук в банке (Bottled Odonata)",
+   "p": "^There's an? ([A-Z][A-Za-z' ]*) in there!$",
+   "r": "§7Там внутри §9$1§7!",
+   "tg": true
   }
  ],
  "paragraphs": {
@@ -2695,8 +4886,8 @@
   "Original Increases the chance of a Monster dropping an item by {n}%.": "§7Оригинал §7Повышает шанс выпадения предмета с монстра на §a{n}%§7.",
   "Оригинал Grants +{n} Farming Fortune when vacuuming  Pests.": "§7Оригинал §7Даёт §6+{n} Farming Fortune§7 при засасывании §2 Pests§7.",
   "Original Grants +{n} Farming Fortune when vacuuming  Pests.": "§7Оригинал §7Даёт §6+{n} Farming Fortune§7 при засасывании §2 Pests§7.",
-  "Оригинал Grants +{n} Mining Fortune, which increases your chance for multiple drops.": "§7Оригинал §7Даёт §a+{n}§7 §6 Mining Fortune§7, повышая шанс получить несколько предметов.",
-  "Original Grants +{n} Mining Fortune, which increases your chance for multiple drops.": "§7Оригинал §7Даёт §a+{n}§7 §6 Mining Fortune§7, повышая шанс получить несколько предметов.",
+  "Оригинал Grants +{n} Mining Fortune, which increases your chance for multiple drops.": "§7Оригинал §7Даёт §6+{n} Mining Fortune§7, повышая шанс получить несколько предметов.",
+  "Original Grants +{n} Mining Fortune, which increases your chance for multiple drops.": "§7Оригинал §7Даёт §6+{n} Mining Fortune§7, повышая шанс получить несколько предметов.",
   "Оригинал Shortens the maximum time it takes to catch something by {n}%.": "§7Оригинал §7Сокращает максимальное время до поклёвки на §a{n}%§7.",
   "Original Shortens the maximum time it takes to catch something by {n}%.": "§7Оригинал §7Сокращает максимальное время до поклёвки на §a{n}%§7.",
   "Оригинал Grants +{n} True Defense against fire and lava.": "§7Оригинал §7Даёт §f+{n} истинной защиты§7 от огня и лавы.",
@@ -2760,7 +4951,7 @@
   "Original Increases melee damage dealt by {n}% for the first hit on a mob.": "§7Оригинал §7Увеличивает урон ближнего боя на §a{n}%§7 при первом ударе по мобу.",
   "Оригинал Grants +{n} Fear on Great Spook Armor.": "§7Оригинал §7Даёт §a+{n}§7 §5Fear§7 на §5Great Spook Armor§7.",
   "Original Grants +{n} Fear on Great Spook Armor.": "§7Оригинал §7Даёт §a+{n}§7 §5Fear§7 на §5Great Spook Armor§7.",
-  "Оригинал Grants +{n} Sweep on melee Log Breaks, and your first melee Log Break on a tree grants you +{n} Sweep.": "§7Оригинал §7mpression V§7 Даёт §2+{n} Sweep§7 при разрушении брёвен в ближнем бою, а первое такое разрушение бревна у дерева даёт +{n} §2Sweep§7.",
+  "Оригинал Grants +{n} Sweep on melee Log Breaks, and your first melee Log Break on a tree grants you +{n} Sweep.": "§7Оригинал §7Даёт §2+{n} Sweep§7 при разрушении брёвен в ближнем бою, а первое такое разрушение бревна у дерева даёт §2+{n} Sweep§7.",
   "Оригинал Increases  Crit Damage by {n}%.": "Оригинал Повышает  Урон крита на {n}%.",
   "Original Increases  Crit Damage by {n}%.": "Оригинал Повышает  Урон крита на {n}%.",
   "Оригинал Grants +{n} Health Regen.": "§7Оригинал §7Даёт §c+{n} к восстановлению здоровья§7.",
@@ -2866,8 +5057,8 @@
   "Original Gain +{n}% more Dragon Essence.": "§7Оригинал §7Даёт §a+{n}%§7 больше §5Dragon Essence§7.",
   "Оригинал Your Sharpening Attributes are +{n}% stronger.": "§7Оригинал §7Твои атрибуты Sharpening на §a+{n}%§7 сильнее.",
   "Original Your Sharpening Attributes are +{n}% stronger.": "§7Оригинал §7Твои атрибуты Sharpening на §a+{n}%§7 сильнее.",
-  "Оригинал Convert {n}% of  Vitality used as  Defense for {n}s. (Max {n} Defense).": "§7Оригинал §7itality V§7 Превращает §a{n}%§7 использованной §4 Vitality§7 в  §aЗащиту§7 на §a{n} с§7. §8(Макс. {n} Защиты).§7",
-  "Original Convert {n}% of  Vitality used as  Defense for {n}s. (Max {n} Defense).": "§7Оригинал §7itality V§7 Превращает §a{n}%§7 использованной §4 Vitality§7 в  §aЗащиту§7 на §a{n} с§7. §8(Макс. {n} Защиты).§7",
+  "Оригинал Convert {n}% of  Vitality used as  Defense for {n}s. (Max {n} Defense).": "§7Оригинал §7Превращает §a{n}%§7 использованной §4 Vitality§7 в §a защиту§7 на §a{n} с§7. §8(Не больше {n} защиты).§7",
+  "Original Convert {n}% of  Vitality used as  Defense for {n}s. (Max {n} Defense).": "§7Оригинал §7Превращает §a{n}%§7 использованной §4 Vitality§7 в §a защиту§7 на §a{n} с§7. §8(Не больше {n} защиты).§7",
   "Оригинал Makes fish swim {n}% faster towards your bobber.": "§7Оригинал §7Рыба плывёт к твоему поплавку на §a{n}%§7 быстрее.",
   "Оригинал Block and mob drops go directly into your inventory.": "§7Оригинал §7Дроп с блоков и мобов попадает прямо в твой инвентарь.",
   "Original Block and mob drops go directly into your inventory.": "§7Оригинал §7Дроп с блоков и мобов попадает прямо в твой инвентарь.",
@@ -2885,8 +5076,8 @@
   "Original Grants +{n} Overbloom.": "§7Оригинал §7Даёт §e+{n} Overbloom§7.",
   "Оригинал Gain +{n}% more Ice Essence.": "§7Оригинал §7ce I§7 Даёт §a+{n}%§7 больше §bIce Essence§7.",
   "Original Gain +{n}% more Ice Essence.": "§7Оригинал §7ce I§7 Даёт §a+{n}%§7 больше §bIce Essence§7.",
-  "Оригинал Convert {n}% of  Vitality used as  Attack Speed for {n}s. (Max {n} Attack Speed).": "§7Оригинал §7itality V§7 Превращает §a{n}%§7 использованной §4 Vitality§7 в  §eСкорость атаки§7 на §a{n} с§7. §8(Макс. {n}§7 §8Скорость атаки).§7",
-  "Original Convert {n}% of  Vitality used as  Attack Speed for {n}s. (Max {n} Attack Speed).": "§7Оригинал §7itality V§7 Превращает §a{n}%§7 использованной §4 Vitality§7 в  §eСкорость атаки§7 на §a{n} с§7. §8(Макс. {n}§7 §8Скорость атаки).§7",
+  "Оригинал Convert {n}% of  Vitality used as  Attack Speed for {n}s. (Max {n} Attack Speed).": "§7Оригинал §7Превращает §a{n}%§7 использованной §4 Vitality§7 в §e скорость атаки§7 на §a{n} с§7. §8(Не больше {n} скорости атаки).§7",
+  "Original Convert {n}% of  Vitality used as  Attack Speed for {n}s. (Max {n} Attack Speed).": "§7Оригинал §7Превращает §a{n}%§7 использованной §4 Vitality§7 в §e скорость атаки§7 на §a{n} с§7. §8(Не больше {n} скорости атаки).§7",
   "Оригинал Increases the chance for Monsters to drop their armor by {n}%": "§7Оригинал §7Повышает шанс выпадения брони с монстров на §a{n}%§7",
   "Original Increases the chance for Monsters to drop their armor by {n}%": "§7Оригинал §7Повышает шанс выпадения брони с монстров на §a{n}%§7",
   "Оригинал Increases chances of finding a Suspicious Scrap when mining in Glacite Mineshafts by {n}%.": "§7Оригинал §7Повышает шанс найти §9Suspicious Scrap§7 при добыче в §bGlacite Mineshafts§7 на §a{n}%§7.",
@@ -2926,8 +5117,8 @@
   "Original Heal {n}❤/s per enemy within {n} blocks, up to {n}❤/s.": "§7Оригинал §7Восстанавливает §c{n}❤§7/с за каждого врага в радиусе §a{n}§7 блоков, вплоть до {n}❤/с.",
   "Оригинал Grants +{n}☘ Wheat Fortune.": "§7Оригинал §7Даёт §6+{n}☘ Wheat Fortune§7.",
   "Original Grants +{n}☘ Wheat Fortune.": "§7Оригинал §7Даёт §6+{n}☘ Wheat Fortune§7.",
-  "Оригинал Grants +{n}∮ Sweep on melee Log Breaks, and your first melee Log Break on a tree grants you +{n}∮ Sweep.": "§7Оригинал §7mpression I§7 Даёт §2+{n}∮ Sweep§7 при разрушении брёвен в ближнем бою, а первое такое разрушение бревна у дерева даёт §2+{n}∮§7 Sweep.",
-  "Original Grants +{n}∮ Sweep on melee Log Breaks, and your first melee Log Break on a tree grants you +{n}∮ Sweep.": "§7Оригинал §7mpression I§7 Даёт §2+{n}∮ Sweep§7 при разрушении брёвен в ближнем бою, а первое такое разрушение бревна у дерева даёт §2+{n}∮§7 Sweep.",
+  "Оригинал Grants +{n}∮ Sweep on melee Log Breaks, and your first melee Log Break on a tree grants you +{n}∮ Sweep.": "§7Оригинал §7Даёт §2+{n} Sweep§7 при разрушении брёвен в ближнем бою, а первое такое разрушение бревна у дерева даёт §2+{n} Sweep§7.",
+  "Original Grants +{n}∮ Sweep on melee Log Breaks, and your first melee Log Break on a tree grants you +{n}∮ Sweep.": "§7Оригинал §7Даёт §2+{n} Sweep§7 при разрушении брёвен в ближнем бою, а первое такое разрушение бревна у дерева даёт §2+{n} Sweep§7.",
   "Оригинал Removes all other enchants but increases your weapon damage by {n}%.": "§7Оригинал §7Убирает все прочие чары, но повышает урон твоего оружия на §a{n}%§7.",
   "Original Removes all other enchants but increases your weapon damage by {n}%.": "§7Оригинал §7Убирает все прочие чары, но повышает урон твоего оружия на §a{n}%§7.",
   "Оригинал Increases damage dealt to  Airborne mobs by {n}%.": "Оригинал Повышает урон по мобам типа  Летающий на {n}%.",
@@ -3732,8 +5923,8 @@
   "Original Increases damage dealt to Sea Creatures by {n}%.": "Оригинал Увеличивает урон по морским существам на {n}%.",
   "Оригинал Increases damage dealt to Slimes, Creepers, and Magma Cubes by {n}%.": "Оригинал Увеличивает урон по слизням, криперам и лавовым кубам на {n}%.",
   "Original Increases damage dealt to Slimes, Creepers, and Magma Cubes by {n}%.": "Оригинал Увеличивает урон по слизням, криперам и лавовым кубам на {n}%.",
-  "Оригинал Grants +{n}☘ Mining Fortune, which increases your chance for multiple drops.": "§7Оригинал §7Даёт §a+{n}§7 §6☘ Mining Fortune§7, повышая шанс получить несколько предметов.",
-  "Original Grants +{n}☘ Mining Fortune, which increases your chance for multiple drops.": "§7Оригинал §7Даёт §a+{n}§7 §6☘ Mining Fortune§7, повышая шанс получить несколько предметов.",
+  "Оригинал Grants +{n}☘ Mining Fortune, which increases your chance for multiple drops.": "§7Оригинал §7Даёт §6+{n}☘ Mining Fortune§7, повышая шанс получить несколько предметов.",
+  "Original Grants +{n}☘ Mining Fortune, which increases your chance for multiple drops.": "§7Оригинал §7Даёт §6+{n}☘ Mining Fortune§7, повышая шанс получить несколько предметов.",
   "Оригинал Increases how high you can fall": "Оригинал Увеличивает высоту, с которой ты можешь упасть",
   "Original Increases how high you can fall": "Оригинал Увеличивает высоту, с которой ты можешь упасть",
   "Оригинал Increases damage dealt by {n}% for each percent of health your target has up to {n}% damage.": "Оригинал Увеличивает наносимый урон на {n}% за каждый процент здоровья цели, вплоть до {n}% урона.",
@@ -4134,6 +6325,8 @@
   "Original Grants +{n}  Farming Fortune, which increases your chance for multiple crops. Source: I-V: Enchantment Table, Wheat Collection Applied To: - Hoe": "Оригинал Даёт +{n}  Farming Fortune, что повышает шанс получить несколько единиц урожая. Источник: I-V: стол зачарования, коллекция пшеницы Применено к: - Мотыга",
   "Byron's Compassion (Gilded) Upon killing an enemy, you have a rare chance to grant coins to a player around you. Gifted coins: {n}M": "§7§9Byron's Compassion§7 §8(Gilded)§7 При убийстве врага есть редкий шанс даровать монеты игроку рядом с тобой. §7§7Подарено монет: §6{n}M",
   "Byron's Compassion (Gilded) Upon killing an enemy, you have a rare chance to grant coins to a player around you. Gifted coins: {n}": "§7§9Byron's Compassion§7 §8(Gilded)§7 При убийстве врага есть редкий шанс даровать монеты игроку рядом с тобой. §7§7Подарено монет: §6{n}",
-  "Next Reward: +{n}  Health at Level {n}": "Следующая награда: +{n}  здоровья на уровне {n}"
+  "Next Reward: +{n}  Health at Level {n}": "§7Следующая награда: §8+§a{n} §c здоровья §8на уровне {n}",
+  "Оригинал Increases chances of finding a Suspicious Scrap when mining in  Glacite Mineshafts by {n}%.": "§7Оригинал §7Повышает шанс найти §9Suspicious Scrap§7 при добыче в  §bGlacite Mineshafts§7 на §a{n}%§7.",
+  "Original Increases chances of finding a Suspicious Scrap when mining in  Glacite Mineshafts by {n}%.": "§7Оригинал §7Повышает шанс найти §9Suspicious Scrap§7 при добыче в  §bGlacite Mineshafts§7 на §a{n}%§7."
  }
 }

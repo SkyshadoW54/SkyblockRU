@@ -10,6 +10,7 @@ import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
+import ru.skyblockru.SkyblockRuClient;
 import ru.skyblockru.core.TextTranslator;
 import ru.skyblockru.core.Translator;
 
@@ -113,6 +115,60 @@ final class Tips {
 		Bench.log("подсказок %d за %.1f с, второй показ отличается у %d", out.size(),
 				(System.nanoTime() - start) / 1e9, differs);
 		neighbour(client);
+	}
+
+	/**
+	 * Все предметы игры ({@code tools/all_items.py}): у каждого свой номер, свои цвета и
+	 * жирность. Оба режима перевода — за один запуск: старт клиента дороже самого вывода.
+	 */
+	static void writeItems(Minecraft client) throws Exception {
+		List<ItemStack> items = new ArrayList<>();
+		for (String line : Files.readAllLines(Path.of(System.getProperty("bench.data")).resolve("items-all.tsv"))) {
+			String[] cells = line.split("\t", 2);
+			List<Component> lore = new ArrayList<>();
+			for (String row : cells[1].split("\u0004", -1)) {
+				lore.add(styled(Bench.pieces(row)));
+			}
+			ItemStack stack = new ItemStack(Items.PAPER);
+			stack.set(DataComponents.CUSTOM_NAME, lore.remove(0));
+			stack.set(DataComponents.LORE, new ItemLore(lore));
+			CompoundTag tag = new CompoundTag();
+			tag.putInt("bench", items.size());
+			if (!cells[0].isEmpty()) {
+				tag.putString("id", cells[0]);
+			}
+			CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
+			items.add(stack);
+		}
+		for (boolean full : new boolean[] {false, true}) {
+			Translator.setGroup(Translator.FULL_GROUP, full);
+			Translator.reload(SkyblockRuClient.packsDir());
+			TextTranslator.clearCache();
+			long start = System.nanoTime();
+			List<String> out = new ArrayList<>();
+			for (ItemStack stack : items) {
+				out.add(flat(tip(client, stack)));
+			}
+			Files.write(Path.of(System.getProperty("bench.out") + (full ? ".items-full" : ".items-normal")), out,
+					StandardCharsets.UTF_8);
+			Bench.log("режим %s: предметов %d за %.1f с", full ? "full" : "обычный", out.size(),
+					(System.nanoTime() - start) / 1e9);
+		}
+	}
+
+	/** Строка предмета с жирностью ({@code gold+b}); курсив сервер снимает сам. */
+	private static Component styled(String[][] pieces) {
+		MutableComponent out = Component.empty();
+		for (String[] piece : pieces) {
+			String[] look = piece[0].split("\\+");
+			Style style = Style.EMPTY.withItalic(false)
+					.withColor(TextColor.parseColor(look[0]).result().orElse(null));
+			for (int i = 1; i < look.length; i++) {
+				style = look[i].equals("b") ? style.withBold(true) : style;
+			}
+			out.append(Component.literal(piece[1]).setStyle(style));
+		}
+		return out;
 	}
 
 	/** Сосед дописывает прямо в нашу строку: из кадра в кадр копиться не должно. */

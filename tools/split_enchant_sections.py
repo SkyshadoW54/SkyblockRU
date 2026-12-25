@@ -47,7 +47,7 @@ import pkey  # noqa: E402
 
 CORPUS = ROOT / "data" / "work" / "paragraphs.json"
 
-ENCHANT_HEAD = re.compile(r"^[A-Z][A-Za-z' -]*\s[IVXLC]+$")
+ENCHANT_HEAD = pkey.ENCHANT_HEAD
 # Между словом и уровнем разметка вставляет §-коды — та же грабля, что
 # с «§bМагического§7 §bпоиска§7»: обычный \s+ не совпадёт.
 GAP = r"(?:§.|\s)+"

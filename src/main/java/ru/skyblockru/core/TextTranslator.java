@@ -723,7 +723,7 @@ public final class TextTranslator {
 
 				Diagnostics.hit(origin, Diagnostics.KIND_SEGMENT);
 
-				return perSegment;
+				return ServerColors.keep(source, perSegment);
 
 			}
 
@@ -818,7 +818,7 @@ public final class TextTranslator {
 
 				Diagnostics.hit(origin, Diagnostics.KIND_SEGMENT);
 
-				return perSegment;
+				return ServerColors.keep(source, perSegment);
 
 			}
 
@@ -866,7 +866,7 @@ public final class TextTranslator {
 
 			Diagnostics.hit(origin, Diagnostics.KIND_SEGMENT);
 
-			return perSegment;
+			return ServerColors.keep(source, perSegment);
 
 		}
 
@@ -985,32 +985,6 @@ public final class TextTranslator {
 
 
 
-		// Считаем ПОСЛЕ переноса стилей: жалуемся только на цвета, которые
-
-		// действительно потерялись. Раньше проверка стояла до и ругалась на всё
-
-		// подряд — из-за этого настоящие потери («Кошелёк» с белой суммой вместо
-
-		// золотой) тонули в шуме и дошли до игры.
-
-		if (countColors(result) < countColors(source)) {
-
-			Diagnostics.colorLoss(plain.strip());
-
-		}
-
-
-
-		// ⚠️ Проверяем СВОЙ ЖЕ вывод на смесь языков. Такие строки весь день
-
-		// находил игрок и присылал скриншотами; признак механический, и мод
-
-		// вполне может заметить их сам.
-
-		UnknownStrings.noteMixed(plain, result.getString());
-
-
-
 		Style events = firstEventStyle(source);
 
 		if (events != null) {
@@ -1033,7 +1007,37 @@ public final class TextTranslator {
 
 		}
 
-		return result;
+
+
+		Component done = ServerColors.keep(source, result);
+
+
+
+		// Считаем ПОСЛЕ переноса стилей: жалуемся только на цвета, которые
+
+		// действительно потерялись. Раньше проверка стояла до и ругалась на всё
+
+		// подряд — из-за этого настоящие потери («Кошелёк» с белой суммой вместо
+
+		// золотой) тонули в шуме и дошли до игры.
+
+		if (countColors(done) < countColors(source)) {
+
+			Diagnostics.colorLoss(plain.strip());
+
+		}
+
+
+
+		// ⚠️ Проверяем СВОЙ ЖЕ вывод на смесь языков. Такие строки весь день
+
+		// находил игрок и присылал скриншотами; признак механический, и мод
+
+		// вполне может заметить их сам.
+
+		UnknownStrings.noteMixed(plain, done.getString());
+
+		return done;
 
 	}
 

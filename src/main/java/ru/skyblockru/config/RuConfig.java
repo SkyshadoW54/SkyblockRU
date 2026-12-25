@@ -117,6 +117,14 @@ public final class RuConfig {
 	 */
 	public boolean paragraphRows = true;
 
+	/**
+	 * Искать перевод ЧАСТЕЙ куска, у которого целиком его нет ({@code core/Seams}, 0.2.45).
+	 *
+	 * <p>Выключатель на случай беды: с {@code false} слипшийся кусок переводится построчно,
+	 * как в 0.2.44.
+	 */
+	public boolean paragraphParts = true;
+
 	/** Записывать непереведённые строки в config/skyblockru/dump/. */
 	public boolean dumpUntranslated = true;
 

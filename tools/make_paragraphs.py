@@ -173,11 +173,6 @@ def strip_foreign_tail(lines: list[str]) -> list[str]:
 # «Sharpness VII», «Bane of Arthropods VII», «Ultimate Wise V» — название и римская цифра
 ENCHANT = re.compile(r"[A-Z][A-Za-z'-]*(?: [A-Za-z][A-Za-z'-]*){0,3} [IVXLC]{1,6}\b")
 
-# ⚠️ Строка ЦЕЛИКОМ из имени и уровня — копия Paragraphs.ENCHANT_HEAD.
-# Такую строку мод не считает именем предмета (у книги зачарования они
-# совпадают), и корпус обязан вести себя так же — иначе ключи разойдутся.
-ENCHANT_HEAD = re.compile(r"^[A-Z][A-Za-z' -]*\s[IVXLC]+$")
-
 
 # Кириллица в ОРИГИНАЛЕ: строку уже перевёл кто-то другой — Minecraft или Hypixel
 NOT_ENGLISH = re.compile(r"[А-Яа-яЁё]")
@@ -369,12 +364,16 @@ def main() -> int:
     # один генератор словарей их не подхватил. Пересборка обязана их переносить: иначе абзац
     # снова встанет в очередь и будет куплен второй раз.
     held: dict[str, dict] = {}
+    # Разметка рядов («rows», «cut»): какая строка перевода где кончается. Её ставят и `gen_abilities.py`,
+    # и руки; без неё описание слипается с хвостом. 25.12 пересборка стёрла её у 397 описаний из 1 543.
+    rowed: dict[str, dict] = {}
     if out.exists():
         try:
             old = json.loads(out.read_text(encoding="utf-8")).get("paragraphs") or []
             done = {p["text"]: p["ru"] for p in old if p.get("ru") and p.get("text")}
             nothing = {p["text"] for p in old if p.get("nothing") and p.get("text")}
             held = {p["text"]: p for p in old if p.get("ru_held") and p.get("text")}
+            rowed = {p["text"]: p for p in old if p.get("rows") and p.get("text")}
         except (json.JSONDecodeError, OSError, KeyError):
             print("! старый корпус не прочитался — переводы перенести не смогу")
 
@@ -457,6 +456,13 @@ def main() -> int:
             carried_deliberate += 1
     if carried_deliberate:
         print(f"перенесено абзацев с полем source (сделаны намеренно): {carried_deliberate}")
+
+    for key, para in rowed.items():
+        if key in seen:
+            seen[key].update({k: para[k] for k in ("source", "rows", "cut") if k in para})
+    if rowed:
+        kept = sum(1 for p in seen.values() if p.get("rows"))
+        print(f"разметка рядов перенесена: {kept} из {len(rowed)}")
 
     # Придержанный абзац, которого в источниках больше нет (дамп редеет), оставляем целиком:
     # перевод оплачен, и другого места у него нет.

@@ -119,10 +119,27 @@ MOBS = {
 }
 
 
+# ВИДЫ СНАРЯЖЕНИЯ в фильтре меню («▶ Shovel»). Это не имя вещи, а раздел списка: соседние строки того же
+# фильтра (Sword, Axe, Pickaxe) переведены давно, и эти стояли среди них по-английски.
+#
+# ⚠️ Место им здесь, а не в `40`: у этого словаря `only: item_lore`, поэтому имя ванильной вещи в заголовке
+# подсказки он не тронет — по нему ищут на аукционе. «Armor» не берём: 261 из 310 его показов — хвост
+# перенесённой строки («used with the Zombie Knight / Armor»), там нужен другой падеж (25.12).
+KINDS = {
+    "Fishing Rod": "Удочка",
+    "Bow": "Лук",
+    "Vacuum": "Пылесос",
+    "Shovel": "Лопата",
+    "Wand": "Жезл",
+    "Shears": "Ножницы",
+}
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     exact = {k: v for k, v in MATERIALS.items() if v}
     exact.update({k: v for k, v in MOBS.items() if v})
+    exact.update(KINDS)
 
     pack = {
         "id": "materials",
@@ -138,7 +155,8 @@ def main() -> int:
     }
     OUT.write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{OUT.name}: {len(exact)} записей "
-          f"({len([v for v in MATERIALS.values() if v])} материалов, {len(MOBS)} мобов)")
+          f"({len([v for v in MATERIALS.values() if v])} материалов, {len(MOBS)} мобов, "
+          f"{len(KINDS)} видов снаряжения)")
 
     skipped = [k for k, v in MATERIALS.items() if not v]
     if skipped:

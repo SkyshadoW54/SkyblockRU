@@ -211,6 +211,35 @@ class LineCover:
         return self._cache[key]
 
 
+_SECTION = re.compile(r"^(?:([A-Z][A-Za-z' -]*?) )?(?:[{]x[}]|[IVXLC]+)(?: [{]n[}][kM]?)? (.+)$")
+_SECTION_NAMES: set[str] = set()
+
+
+def enchant_section(key: str) -> bool:
+    """Шаблон — одно описание зачарования («Luck {x} Increases…», «{x} Convert {n}% of…»).
+
+    ⚠️ 25.12: такие шаблоны не нужны и вредны. Секции на все уровни пишет `gen_enchant_sections.py`
+    точными ключами и с цветом, а «{x} Convert {n}% of Mana…» в начале абзаца съедал в дырку ВСЕ
+    зачарования выше вместе с описаниями: они оставались английскими и слипались в прозу.
+    """
+    import enchant_bodies
+    import gen_abilities
+
+    if not _SECTION_NAMES:
+        path = PACKS / "ru_ru" / "97-enchant-sections.json"
+        entries = json.loads(path.read_text(encoding="utf-8")).get("paragraphs") or {} if path.exists() else {}
+        _SECTION_NAMES.update(m.group(1) for m in map(re.compile(r"^([A-Z][A-Za-z' -]*?) [IVXLC]+ ").match, entries) if m)
+        _SECTION_NAMES.add("")
+    match = _SECTION.match(key)
+    if match is None:
+        return False
+    name, body = match.groups()
+    if name in _SECTION_NAMES:
+        return True
+    body = gen_abilities.canon(body)
+    return enchant_bodies.russian(body) is not None
+
+
 def captures(template: pt.Template, source: str) -> list[str]:
     m = template.pattern.match(source)
     if not m:
@@ -256,7 +285,7 @@ def candidates(paragraphs: list[dict], lines: LineCover) -> list[Candidate]:
         options: list[Candidate] = []
         for sample in done[:SAMPLES]:
             made = build(sample["text"], sample["ru"], varying)
-            if not made or made[0] in seen:
+            if not made or made[0] in seen or enchant_section(made[0]):
                 continue
             seen.add(made[0])
             template = pt.compile_template(made[0], made[1], {ORIGIN})
@@ -330,7 +359,7 @@ def hand_made(found: list[Candidate], decisions: dict) -> list[Candidate]:
     known = {c.key for c in found}
     made: list[Candidate] = []
     for key, decision in decisions.items():
-        if decision.get("status") != "ok" or key in known or not decision.get("ru"):
+        if decision.get("status") != "ok" or key in known or not decision.get("ru") or enchant_section(key):
             continue
         template = pt.compile_template(key, decision["ru"], {ORIGIN})
         if template is None:

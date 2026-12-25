@@ -271,7 +271,7 @@ def prepare_game(mod: Path, bench: Path, full: bool | None) -> None:
 
 
 def run(mode: str, mod: Path, bench: Path, libs: list[str], full: bool | None = None,
-        system_gpu: bool = False, limit: int = 240) -> Path:
+        system_gpu: bool = False, limit: int = 240, window: tuple[int, int] = (1920, 1080)) -> Path:
     GAME = game_dir()
     prepare_game(mod, bench, full)
     result = WORK / f"result-{VERSION}.txt"
@@ -283,7 +283,7 @@ def run(mode: str, mod: Path, bench: Path, libs: list[str], full: bool | None = 
                "-cp", ";".join(libs), "net.fabricmc.loader.impl.launch.knot.KnotClient",
                "--username", "Bench", "--version", VERSION, "--gameDir", str(GAME),
                "--assetsDir", str(MULTIMC / "assets"), "--assetIndex", "32", "--uuid", "0" * 31 + "1",
-               "--accessToken", "0", "--versionType", "release", "--width", "1920", "--height", "1080"]
+               "--accessToken", "0", "--versionType", "release", "--width", str(window[0]), "--height", str(window[1])]
     command[command.index("--assetIndex") + 1] = json.loads(
         (MULTIMC / "meta/net.minecraft" / f"{VERSION}.json").read_text(encoding="utf-8"))["assetIndex"]["id"]
     env = dict(os.environ) | ({} if system_gpu else NVIDIA)

@@ -38,6 +38,14 @@ CODE = re.compile("§.")
 
 MIN_LINES = 2
 
+# Строка-заголовок зачарования: имя, римский уровень и, бывает, счётчик до следующей ступени
+# («Compact VII 103,406», «Champion IX 2.7M») — ровно `Paragraphs.ENCHANT_HEAD`, сверяет check_contract.
+# Число — как в строке или уже дыркой {n}: инструменты держат и то и другое. Группы: имя, уровень.
+# ⚠️ Одна строка ничего не доказывает: «Sheep Minion I» неотличим от «Sharpness I». Мод ещё спрашивает
+# зачарования предмета, а инструменты требуют ДВУХ таких строк в куске.
+# ⚠️ До 25.12 копий было десять, и две из них уже разошлись с модом по счётчику.
+ENCHANT_HEAD = re.compile(r"^([A-Z][A-Za-z' -]*)\s([IVXLC]+)(?: (?:[\d,.]+|\{n\})[kM]?)?$", re.ASCII)
+
 
 def strip_codes(text: str) -> str:
     """Снять §-коды: ключ строится по чистому тексту."""
@@ -118,6 +126,34 @@ def every_line_marked(lines) -> bool:
             if script in ("LATIN", "CYRILLIC"):
                 return False
     return True
+
+
+def moved_icons(ru: str, have: list[str], want: list[str], icon: re.Pattern, skip: str = "") -> str | None:
+    """
+    Перевод, где значки ключа `have` заменены значками ключа `want` (тот же текст, другой набор значков).
+
+    Порядок значков в переводе тот же, что в ключе, — меняем по порядку. Другой (по-русски слова
+    переставлены) — по самому значку, если он в ключе всегда заменяется одним и тем же. Иначе None.
+    """
+    marks = [c for c in ru if icon.match(c) and c not in skip]
+    if len(have) != len(want):
+        return None
+    if marks == have:
+        turn = iter(want)
+        return "".join(next(turn) if icon.match(c) and c not in skip else c for c in ru)
+    pairs: dict[str, set[str]] = {}
+    for old, new in zip(have, want):
+        pairs.setdefault(old, set()).add(new)
+    if sorted(marks) != sorted(have) or any(len(new) > 1 for new in pairs.values()):
+        return None
+    return "".join(next(iter(pairs[c])) if icon.match(c) and c not in skip else c for c in ru)
+
+
+_ICONS = re.compile("[❁❈❤✦ab]")
+assert moved_icons("❈ защита от ❁ силы", ["❁", "❈"], ["a", "b"], _ICONS) == "b защита от a силы"
+assert moved_icons("❁ сила и ❈ защита", ["❁", "❈"], ["a", "b"], _ICONS) == "a сила и b защита"
+assert moved_icons("❤ и ❤ ✦", ["❤", "✦", "❤"], ["a", "✦", "b"], _ICONS) is None
+assert moved_icons("❤ одно", ["❤", "✦"], ["a", "b"], _ICONS) is None
 
 
 def main() -> int:

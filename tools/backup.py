@@ -69,6 +69,14 @@ TRANSLATIONS = [
     # (`merge_menu_paragraphs`), 2 694 знака кириллицы, правится
     # `fix_split_name_colors`. В копии его не было.
     "menu_paragraphs.json",      # абзацы меню (merge_menu_paragraphs)
+    # 25.12 — таблицы, написанные руками при проверке всех предметов: каждая — единственный источник.
+    "item_bodies.json",          # описания способностей и бонусов (gen_abilities)
+    "repaint_pairs.json",        # пары «слово оригинала — слово перевода» для перекраски (repaint)
+    "full_rows_ru.json",         # ряды описаний режима full (gen_full_rows)
+    "full_rule_twins.json",      # какие обычные правила повторить в режиме full (gen_full_twins)
+    "paragraph_templates.json",  # ручные решения о шаблонах описаний (gen_paragraph_templates)
+    "color-cases-known.json",    # принятые случаи раскраски (check_colors)
+    "screen_audit_baseline.json",  # точка отсчёта ревизии экрана (screen_audit --accept)
 ]
 
 

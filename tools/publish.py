@@ -4,6 +4,10 @@
 
     python tools/publish.py --dry     показать, что изменилось, ничего не слать
     python tools/publish.py           залить изменившееся и обновить манифест
+    python tools/publish.py --keep-version   то же, но номер версии мода не поднимать
+
+⚠️ `--keep-version` — когда версия в gradle.properties уже поднята, а релиза у людей ещё нет:
+иначе мод позовёт их обновляться на файл, которого не существует (25.12).
 
 ⚠️ ЛЬЁМ ТОЛЬКО ИЗМЕНИВШЕЕСЯ. Сравниваем sha256 локального файла с тем, что
 записан в выложенном манифесте: словари меняются по одному, а гонять все
@@ -289,6 +293,8 @@ def main() -> int:
     parser.add_argument("--dry", action="store_true", help="показать, ничего не слать")
     parser.add_argument("--all", action="store_true", help="залить всё заново")
     parser.add_argument("--note", default="", help="строка, которую мод покажет игроку")
+    parser.add_argument("--keep-version", action="store_true",
+                        help="номер версии мода оставить облачным: релиз ещё не выложен")
     args = parser.parse_args()
 
     files, refused = collect()
@@ -299,7 +305,8 @@ def main() -> int:
         print()
 
     try:
-        was = published_hashes(remote_manifest())
+        cloud = remote_manifest()
+        was = published_hashes(cloud)
     except CloudSilent as silent:
         print(f"{silent} — ничего не отправлено, повторите позже")
         return 1
@@ -356,7 +363,12 @@ def main() -> int:
         ],
     }
     version = mod_version()
-    if version:
+    if args.keep_version:
+        if not (cloud.get("mod") or {}).get("version"):
+            print("в облаке нет номера версии — сохранять нечего; ничего не записано в манифест")
+            return 1
+        manifest["mod"] = cloud["mod"]
+    elif version:
         # Про новую версию мода мод только СООБЩАЕТ — jar по сети не качается.
         manifest["mod"] = {"version": version}
         # ⚠️ БЕЗ ССЫЛКИ СОВЕТ НЕВЫПОЛНИМ. Мод читал `mod.url`, а сюда его
@@ -372,7 +384,8 @@ def main() -> int:
     body = json.dumps(manifest, ensure_ascii=False, indent=1).encode("utf-8")
     s3.put(MANIFEST_KEY, body)
     print(f"\nманифест обновлён: {s3.public_url(MANIFEST_KEY)}")
-    print(f"  словарей в нём: {len(manifest['packs'])}, справки: {len(manifest['wiki'])}")
+    print(f"  словарей в нём: {len(manifest['packs'])}, справки: {len(manifest['wiki'])}, "
+          f"версия мода: {(manifest.get('mod') or {}).get('version')}")
     print("\nэтот адрес и нужно прописать в RuConfig.DEFAULT_UPDATE_URL")
     return 0
 

@@ -37,6 +37,12 @@ PRIVATE = [
                         r"|\by0_[\w-]{20,}|BEGIN [A-Z ]*PRIVATE KEY")),
 ]
 
+# Ник с «_» в коде: словарь виденных ников его не знает, если он стоял ВНУТРИ описания, а не на месте
+# имени, — так в комментарий попал игрок с аукциона (25.12, до коммита). Имена в коде — snake_case и
+# CONST_CASE, смешанный регистр с «_» бывает только у ника. Свои примеры — с пометкой, что выдуманы.
+UNDERSCORED = re.compile(r"(?<![\w.$/{])(?=\w*[A-Z])(?=\w*[a-z])[A-Za-z0-9]\w*_\w*(?![\w(/}])", re.A)
+INVENTED = re.compile(r"example|invented|player|nick|some|dark_aqua|n_i_c_k", re.I)
+
 
 def git(*args: str) -> str:
     done = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True,
@@ -66,11 +72,15 @@ def texts_of(line: str) -> list[str]:
         return []
 
 
+COMMENT = re.compile(r'\s*"_(?:[a-z_]*comment)?":')
+
+
 def findings(rows: list[tuple[str, str]], known: set[str], words: set[str]) -> list[tuple[str, str, str]]:
     """(файл, что нашли, образец) по добавленным строкам."""
     found = []
     for name, line in rows:
-        if name.startswith(DATA):
+        # пояснение внутри словаря — наш текст, как комментарий в коде: «enchant_bodies.py» не ник, а чужое имя ловит словарь имён
+        if name.startswith(DATA) and not COMMENT.match(line):
             for text in texts_of(line):
                 for nick in cn.nicks_in(text, known):
                     found.append((name, "ник", nick))
@@ -78,6 +88,9 @@ def findings(rows: list[tuple[str, str]], known: set[str], words: set[str]) -> l
             for word in cn.NICK_SHAPE.findall(line):
                 if word in words:
                     found.append((name, "ник", word))
+            for word in UNDERSCORED.findall(line):
+                if 3 <= len(word) <= 16 and not INVENTED.search(word):
+                    found.append((name, "похоже на ник (выдуманный — назови Example)", word))
         for kind, rule in PRIVATE:
             for hit in rule.finditer(line):
                 found.append((name, kind, hit.group(0)))
@@ -90,14 +103,19 @@ def probe(known: set[str], words: set[str], loud: bool) -> bool:
     slash = chr(92)  # примеры собраны из частей: иначе сторож найдёт их в самом себе
     bad = {
         "ник в комментарии": [("tools/x.py", f"    # форма «{nick}» — слово без цифр")],
+        "ник в пояснении словаря": [(DATA + "packs/ru_ru/40-lore.json", f'    "_": "форма «{nick}»",')],
+        "ник с «_», которого сторож не видел": [("src/main/java/A.java", "/** «Zorble" + "_Quax» — игрок. */")],
         "почта": [("tools/x.py", 'WHO = "someone.else@' + 'mail.test"')],
         "папка пользователя": [("notes.md", "лежит в C:" + slash + "Users" + slash + "someone")],
         "ключ": [("tools/x.py", 'KEY = "sk-ant-' + "a1b2c3d4e5" + '"')],
     }
     good = [("tools/x.py", "import json  # разбираем словарь"),
             ("src/main/java/A.java", "return client.getWindow().getGuiScaledWidth();"),
+            ("tools/x.py", "RETRY_PAUSES = seen_nicks()  # «Flame_Example» и «Player_12» — выдуманы"),
             ("README.md", "Co-Authored-By: Claude <noreply@anthropic.com>"),
             (DATA + "packs/ru_ru/40-lore.json", '    "Grants {n} Defense.": "Даёт {n} к Defense.",'),
+            (DATA + "packs/ru_ru/97-enchant-sections.json", ' "_comment": "собран gen_enchant_sections.py из enchant_bodies.py",'),
+            (DATA + "packs/ru_ru/11-stat-forms.json", '   "p": "^([' + slash * 2 + 'u222E' + slash * 2 + 'u2E15] ?)Cold Resistance$",'),
             (DATA + "packs/ru_ru/99-paragraph-rows.json", '    "Protection V": "@enchantment.minecraft.protection V",')]
     # строка, которую добавил один коммит и убрал следующий, обязана быть видна
     middle = added(f"+++ b/tools/x.py\n+# {nick}\n") + added(f"+++ b/tools/x.py\n-# {nick}\n+# пусто\n")

@@ -120,6 +120,24 @@ public class ParagraphPathRun {
         }
     }
 
+    /** Абзацы и ПОСТРОЧНЫЙ проход за ними — как `TextHooks.translateLines`; строки через «|». */
+    static void screen(String title, List<Component> lines, String want) {
+        List<Component> copy = new ArrayList<>(lines);
+        Set<Component> made = Paragraphs.applyWith(copy, "item_lore", null,
+                new Paragraphs.Widths(c -> c.getString().length() * 6, t -> t.length() * 6));
+        List<String> got = new ArrayList<>();
+        for (Component line : copy) {
+            Component shown = made.contains(line) ? line : TextTranslator.translate(line, "item_lore", null);
+            got.add(LegacyText.strip(shown.getString()).strip());
+        }
+        boolean good = String.join("|", got).equals(want);
+        bad += good ? 0 : 1;
+        out.append(good ? "  [ok]   " : "  [СЛОМАНО] ").append(title).append("\n");
+        if (!good) {
+            out.append("      ждали: ").append(want).append("\n      вышло: ").append(String.join("|", got)).append("\n");
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         RuConfig.get().language = "ru_ru";
         RuConfig.get().onlyOnHypixel = false;
@@ -202,6 +220,94 @@ public class ParagraphPathRun {
                         piece("- Shortens the long wait.", ChatFormatting.GRAY)),
                 "Zzzpath odd bonuses:|- Increases healing a lot.|- Shortens the long wait.");
 
+        // 25.12: ЗАЧАРОВАНИЕ БЕЗ ПЕРЕВОДА РЯДОМ С ПЕРЕВЕДЁННЫМ. `bySections` отдавал «готовыми» все строки
+        // куска, и построчный проход пропускал чужие: 16 566 показов строк шли английскими при готовом переводе.
+        List<Component> two = List.of(piece("Zzzfirst V", ChatFormatting.BLUE),
+                piece("Zzzpath grants a small bonus.", ChatFormatting.GRAY),
+                piece("Zzzsecond III", ChatFormatting.BLUE),
+                piece("Zzzpath heals on every hit.", ChatFormatting.GRAY));
+        screen("зачарование без перевода секции доходит до построчного прохода", two,
+                "Zzzfirst V|Zzzpath даёт небольшой бонус.|Zzzsecond III|Zzzpath лечит при каждом ударе.");
+        // обратный край: строку секции построчный проход НЕ трогает (в словаре стенда на неё лежит «ПОВТОРНО»)
+        screen("готовая строка секции второй раз не переводится", two.subList(0, 3),
+                "Zzzfirst V|Zzzpath даёт небольшой бонус.|Zzzsecond III");
+        List<Component> counted = List.of(piece("Zzzfirst V", ChatFormatting.BLUE),
+                piece("Zzzpath grants a small bonus.", ChatFormatting.GRAY),
+                row(null, piece("Zzzcount VII ", ChatFormatting.BLUE), piece("103,406", ChatFormatting.DARK_GRAY)),
+                piece("Zzzpath drops more of it.", ChatFormatting.GRAY));
+        screen("заголовок со счётчиком начинает своё зачарование", counted,
+                "Zzzfirst V|Zzzpath даёт небольшой бонус.|Zzzcount VII 103,406|Zzzpath роняет больше.");
+        screen("счётчик с буквой («2.7M») — тоже заголовок",
+                List.of(row(null, piece("Zzzcount VII ", ChatFormatting.BLUE), piece("2.7M", ChatFormatting.DARK_GRAY)),
+                        piece("Zzzpath drops more of it.", ChatFormatting.GRAY),
+                        piece("Zzzfirst V", ChatFormatting.BLUE),
+                        piece("Zzzpath grants a small bonus.", ChatFormatting.GRAY)),
+                "Zzzcount VII 2.7M|Zzzpath роняет больше.|Zzzfirst V|Zzzpath даёт небольшой бонус.");
+        // обратный край: число без римского уровня заголовком не становится. Поиск частей выключен:
+        // с ним первое зачарование нашлось бы и само (и это верно), а случай — про признак заголовка
+        RuConfig.get().paragraphParts = false;
+        screen("«Имя 103,406» без уровня — не заголовок",
+                List.of(piece("Zzzfirst V", ChatFormatting.BLUE),
+                        piece("Zzzpath grants a small bonus.", ChatFormatting.GRAY),
+                        piece("Zzzcount 103,406", ChatFormatting.BLUE),
+                        piece("Zzzpath drops more of it.", ChatFormatting.GRAY)),
+                "Zzzfirst V|Zzzpath grants a small bonus.|Zzzcount 103,406|Zzzpath drops more of it.");
+        RuConfig.get().paragraphParts = true;
+        screen("пункты внутри зачарования стоят своими строками",
+                List.of(piece("Zzzfirst V", ChatFormatting.BLUE),
+                        piece("Zzzpath grants a small bonus.", ChatFormatting.GRAY),
+                        piece("Zzztactics V", ChatFormatting.LIGHT_PURPLE),
+                        piece("ℏ Zzzpath heals more.", ChatFormatting.GRAY),
+                        piece("ℏ Zzzpath hits more.", ChatFormatting.GRAY)),
+                "Zzzfirst V|Zzzpath даёт небольшой бонус.|Zzztactics V|ℏ Zzzpath лечит больше.|ℏ Zzzpath бьёт сильнее.");
+
+        // 25.12: СЛИПШИЙСЯ КУСОК. Пустых строк нет (сундук-магазин, часть модов) либо сосед дописал своё, и
+        // ключа у куска нет, а у описания внутри — есть: 73 тысячи показов строк шли английскими (core/Seams).
+        screen("описание под характеристиками без пустой строки",
+                List.of(row(null, piece("Zzzstat: ", ChatFormatting.GRAY), piece("+5", ChatFormatting.RED)),
+                        row(null, piece("Zzzslots: ", ChatFormatting.GRAY), piece("[z]", ChatFormatting.BLUE)),
+                        piece("Zzzpath makes your pet stronger.", ChatFormatting.GRAY),
+                        piece("Works once.", ChatFormatting.DARK_GRAY),
+                        piece("ZZZRARE", ChatFormatting.BLUE)),
+                "Zzzstat: +5|Zzzslots: [z]|Zzzpath усиливает питомца.|Работает один раз.|ZZZRARE");
+        screen("строки соседа над описанием и под ним",
+                List.of(piece("◆ Zzz missing: 5 (hold Shift)", ChatFormatting.GRAY),
+                        piece("Zzzpath grants a bonus to the", ChatFormatting.GRAY),
+                        row(null, piece("Sea Creatures", ChatFormatting.DARK_AQUA), piece(".", ChatFormatting.GRAY)),
+                        piece("Zzzback at: Mon 25 12:30:55", ChatFormatting.GRAY)),
+                "◆ Zzz missing: 5 (hold Shift)|Zzzpath даёт бонус для|морских существ.|Zzzback at: Mon 25 12:30:55");
+        screen("две части подряд, у каждой свой перевод",
+                List.of(piece("Zzzpath makes your pet stronger.", ChatFormatting.GRAY),
+                        piece("Works once.", ChatFormatting.DARK_GRAY),
+                        piece("Zzzfirst V", ChatFormatting.BLUE),
+                        piece("Zzzpath grants a small bonus.", ChatFormatting.GRAY)),
+                "Zzzpath усиливает питомца.|Работает один раз.|Zzzfirst V|Zzzpath даёт небольшой бонус.");
+        screen("под последним зачарованием стоит чужая строка",
+                List.of(piece("Zzzcount VII 5", ChatFormatting.BLUE),
+                        piece("Zzzpath drops more of it.", ChatFormatting.GRAY),
+                        piece("Zzzfirst V", ChatFormatting.BLUE),
+                        piece("Zzzpath grants a small bonus.", ChatFormatting.GRAY),
+                        piece("ZZZRARE", ChatFormatting.BLUE)),
+                "Zzzcount VII 5|Zzzpath роняет больше.|Zzzfirst V|Zzzpath даёт небольшой бонус.|ZZZRARE");
+        // обратные края: ключ нашёлся бы, но стоит внутри чужой фразы или чужого списка
+        screen("описание — середина чужой фразы: сверху не кончено",
+                List.of(piece("While worn by the wearer, each", ChatFormatting.GRAY),
+                        piece("Zzzpath makes your pet stronger.", ChatFormatting.GRAY),
+                        piece("Works once.", ChatFormatting.GRAY)),
+                "While worn by the wearer, each|Zzzpath makes your pet stronger.|Works once.");
+        screen("описание — середина чужой фразы: снизу продолжается",
+                List.of(piece("Zzzstat: +5", ChatFormatting.GRAY),
+                        piece("Zzzpath lets monsters drop armor", ChatFormatting.GRAY),
+                        piece("more often by 7%", ChatFormatting.GRAY),
+                        piece("while in the zzzcave.", ChatFormatting.GRAY)),
+                "Zzzstat: +5|Zzzpath lets monsters drop armor|more often by 7%|while in the zzzcave.");
+        screen("список длиннее, чем у ключа: первый пункт не отрываем",
+                List.of(piece("Zzzstat: +5", ChatFormatting.GRAY),
+                        piece("Zzzpath applied to:", ChatFormatting.GOLD),
+                        row(null, piece("- ", ChatFormatting.GRAY), piece("Bow", ChatFormatting.WHITE)),
+                        row(null, piece("- ", ChatFormatting.GRAY), piece("Zzzsword", ChatFormatting.WHITE))),
+                "Zzzstat: +5|Zzzpath applied to:|- Лук|- Zzzsword");
+
         System.out.print(out);
         System.out.println(bad == 0
                 ? "\nСЛОМАНО: 0 — цвета уцелевших кусков не теряются"
@@ -222,8 +328,21 @@ PROBE = {
     "Zzzpath makes your pet stronger. Works once.": "§7Zzzpath усиливает питомца. §8Работает один раз.§7",
     "Zzzpath healer bonuses: - Increases healing a lot. - Shortens the long wait.":
         "§7§aБонусы лекаря Zzzpath:§7 - Усиливает лечение. - Сокращает ожидание.",
+    "Zzzfirst V Zzzpath grants a small bonus.": "§9Zzzfirst V§7 Zzzpath даёт небольшой бонус.",
+    "Zzzcount VII {n} Zzzpath drops more of it.": "§9Zzzcount VII §8{n}§7 Zzzpath роняет больше.",
+    "Zzzcount VII {n}M Zzzpath drops more of it.": "§9Zzzcount VII §8{n}M§7 Zzzpath роняет больше.",
+    "Zzztactics V ℏ Zzzpath heals more. ℏ Zzzpath hits more.":
+        "§d§lZzztactics V§7 ℏ Zzzpath лечит больше. ℏ Zzzpath бьёт сильнее.",
+    "\u23ceZzztactics V ℏ Zzzpath heals more. ℏ Zzzpath hits more.":
+        "2,4,4\n=Zzztactics V\nℏ Zzzpath лечит больше.\nℏ Zzzpath бьёт сильнее.",
     "Zzzpath odd bonuses: - Increases healing a lot. - Shortens the long wait.":
         "Бонусы - странные: - Усиливает лечение. - Сокращает ожидание.",
+}
+
+# Построчный проход того же стенда: перевод строки, чья секция перевода не имеет, и ловушка на готовую строку.
+PROBE_LINES = {
+    "Zzzpath heals on every hit.": "Zzzpath лечит при каждом ударе.",
+    "Zzzpath даёт небольшой бонус.": "ПОВТОРНО",
 }
 
 
@@ -261,7 +380,7 @@ def main() -> int:
         user = tmp / "user"
         user.mkdir()
         (user / "00-path-probe.json").write_text(json.dumps(
-            {"id": "path-probe", "priority": 0, "only": ["item_lore"], "paragraphs": PROBE},
+            {"id": "path-probe", "priority": 0, "only": ["item_lore"], "paragraphs": PROBE, "exact": PROBE_LINES},
             ensure_ascii=False), encoding="utf-8")
         rc = subprocess.run(
             ["java", "-Dstdout.encoding=UTF-8", "-cp", sep.join([str(tmp), *full]),
